@@ -2,6 +2,12 @@
 
 Can a hard instance be made easier by changing the order of its original variables? This repository separates a poor order from a cost that **every** order incurs. The costs concern explicit triangular representations, not elapsed time inside a particular computer algebra system.
 
+## Manuscript
+
+- **Optimal variable orders for triangular representations of finite point sets** · [English PDF](papers/reachability/en/main.pdf) · [LaTeX](papers/reachability/en/main.tex)
+
+These are research preprints, not peer-reviewed publications. See the [proof index and limitations](LEAN.md). Compile each standalone source three times in its own directory with pdfLaTeX (English).
+
 ## Verified results
 
 - **Cycles.** `Cycle119.A`, `B` and `C` give a family with $2^n$ solutions distinguished by each original coordinate. In the stated univariate cover model the sum of degrees is at least $2^n$ even when different records choose different coordinates. Suitable rational chains attain the bounds.

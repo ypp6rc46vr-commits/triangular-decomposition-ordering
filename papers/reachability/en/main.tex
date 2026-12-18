@@ -1,0 +1,414 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[margin=28mm]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,allcolors=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Optimal variable orders for triangular representations of finite point sets},pdfauthor={Jiming Zhang}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\title{\bfseries Optimal variable orders for triangular\\representations of finite point sets}
+\author{Jiming Zhang}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+How small can a triangular representation become if both the variable order and the splitting into branches are free? We minimize degrees in the original coordinates, charging each displayed equation on each branch. For systems in which a polynomial in one variable specifies its parent or a constant, a local interval certificate makes the optimum computable before solving. Each directed cycle contributes the product of its degrees as one weight. Every other vertex contributes its own degree. The optimal peak is the largest weight, and the optimal sum is the sum of the weights plus the number of vertices removed by cycle contraction. A single monic chain attains both and uses at most $4/3$ times the minimum number of expanded terms, even against branches using different orders. The proof bounds the extra cost of splitting an equiprojectable set. For a separate quadratic family with $2^n$ points, closing a path into a cycle raises the best peak from $2$ to $2^n$. On the path we count all orders meeting a given degree budget.
+\end{abstract}
+
+\section{What can a change of order achieve?}
+
+Consider the three equations
+\[
+ (2x_i-x_{i+1}-1)(2x_i-x_{i+1}-2)=0,\qquad i=1,2,3,\quad x_4=1.
+\]
+Here $x_4$ denotes a constant. Read a triangular chain from its univariate equation upwards. In the order $(3,2,1)$ the input itself gives a chain, after division by $4$ in each row. Each step has two choices. In the order $(1,2,3)$ the first variable takes all eight values $1+j/8$ for $0\le j<8$. Even if we split the output among several chains, the sum of their first degrees must be at least eight. A third order, $(2,3,1)$, admits the following chain, with $y_i=x_i-1$ used to abbreviate the formulas.
+\begin{align*}
+ &\prod_{j=0}^3 (y_2-j/4)=0, \qquad
+ y_3-\tfrac12 R(4y_2)=0,\\
+ &\big(y_1-y_2/2\big)\big(y_1-(y_2+1)/2\big)=0,\qquad
+ R(z)=z-z(z-1)+\tfrac23 z(z-1)(z-2).
+\end{align*}
+On $0,1,2,3$ the values of $R$ are $0,1,0,1$. This recovers the last binary digit of $4y_2$. The degrees in the successive main variables are $4,1,2$. The first degree is forced by the four values of $x_2$. The chain therefore meets a peak budget of four exactly. In these examples the order in which variables are eliminated is the \emph{reverse} of the displayed reading order.
+
+The examples separate two tasks. From a complete point table one can count distinct next values and optimize a degree budget. The harder question is when the input equations reveal these counts without first computing the table. We give one sufficient condition, covering arbitrary directed cycles with trees feeding into them. For this class a graph traversal chooses an order before any large polynomial is composed. We also ask how much a competitor could gain by changing orders from branch to branch. This requires a separate counting argument because different branches need not have comparable prefixes.
+
+\paragraph{Prior work.}
+Equiprojectable sets and triangular representations are classical. Poteaux and Schost discuss the characterization due to Aubry and Valibouze and the decomposition into equiprojectable sets \cite[Sec.~4.1]{ps}. Bostan et al.\ interpolate triangular sets from equiprojectable points \cite[Sec.~3.4]{bostan}. For an injective coordinate projection the shape lemma gives a related ideal-theoretic description under appropriate multiplicity hypotheses \cite[Lemmas 2.1--2.2]{cox}. We work with sets of distinct points. This permits padding short fibers with repeated roots, at the expense of preserving neither the input multiplicities nor, in general, a radical ideal.
+
+Mou, Bai and Lai prove graph containment for intermediate systems of three top-down decomposition algorithms under a perfect elimination order \cite[Theorems 22, 25 and 27]{mou}. Qi and Wang propose an order heuristic based on the average distance to the root in an elimination tree \cite{qi}. Section~\ref{sec:budget} compares this distance criterion with the exact output degree on a path. Chordal networks can represent many chains using shared nodes \cite[Definitions 2.5 and 3.5]{cp}. Our bounds for splitting charge repeated occurrences, so they need not apply to such a network.
+
+The results below concern explicit equations. We do not estimate the number of arithmetic operations in a decomposition algorithm, the bit lengths of its coefficients, or the running time of Maple. A favorable order can permit a small chain even when a particular implementation produces a much larger output.
+
+\section{Costs in the original coordinates}\label{sec:model}
+
+Let $I$ be a set of $n\ge1$ indices and let $X\subset\CC^I$ be finite and nonempty. A branch $b$ uses a permutation $\sigma_b$ of $I$. At step $k$ it gives a polynomial
+\[
+ p_{bk}\in\CC[x_{\sigma_b(1)},\ldots,x_{\sigma_b(k)}].
+\]
+We call $x_{\sigma_b(k)}$ the main variable. Let $Y_b\subseteq X$ be the nonempty set of input points covered by the branch. Each equation $p_{bk}=0$ holds on $Y_b$. For every prefix of length $k-1$ occurring in $Y_b$, substitution of this prefix must leave a \emph{nonzero} univariate polynomial. In particular, the equation cannot merely vanish identically over a difficult prefix. Branches may overlap and may impose additional restrictions. A cover requires $\bigcup_b Y_b=X$. For an exact representation the union of the represented sets must equal $X$, without extraneous complex points. All upper bounds use exact representations by equations alone.
+
+Write $e_{bk}$ for main degree, $\delta_{bk}$ for total degree, and $s_{bk}$ for the number of nonzero monomials after expanding in all original variables and collecting like terms. The principal costs for a table of $r$ branches are
+\[
+ E=\sum_{b,k} e_{bk},\qquad
+ P=\sum_b\max_k e_{bk},\qquad
+ T=\sum_{b,k}s_{bk}.
+\]
+For a common order we also use the peak of the layer sums $D=\max_k\sum_b e_{bk}$. Always $D\le P$ when the layers are aligned, with equality for a single branch. We use $P$ to compare branches with unrelated orders. No auxiliary variables, linear coordinate changes, or shared subexpressions are allowed. Lower-variable coefficients need not be reduced modulo earlier equations. We count each occurrence, even when several branches have the same prefix.
+
+\subsection{The optimum from a complete point table}
+
+For $A\subsetneq I$, $i\notin A$ define
+\[
+ w(A,i)=\max_{x\in X}|\{y_i:y\in X,\ y|_A=x|_A\}|.
+\]
+Write $A_k=\{\sigma(1),\ldots,\sigma(k)\}$, $A_0=\varnothing$,
+$w_k=w(A_{k-1},\sigma(k))$ and $W(\sigma)=\max_k w_k$.
+
+\begin{proposition}[Finite tables]\label{th:table}
+For a fixed common order, the least possible layer sum $\sum_b e_{bk}$ is $w_k$, simultaneously for all $k$. Hence $\min D=\min P=W(\sigma)$ and $\min E=\sum_k w_k$. Over all permutations,
+\[
+ \min_\sigma W(\sigma)=\max_{A\subsetneq I}\min_{i\notin A}w(A,i).
+\]
+Choosing a remaining coordinate of smallest current width at each step attains this minimum, with arbitrary tie breaking.
+\end{proposition}
+
+\begin{proof}
+Fix a prefix attaining $w_k$. Each branch meeting this prefix supplies a nonzero polynomial of degree at most $e_{bk}$ after specialization. The union of their root sets contains all $w_k$ distinct next values. This argument even counts identical equations at a layer just once.
+
+For the converse, at each actual prefix $u$ form the monic product of the linear factors for its different next values. Repeat one factor to bring the degree to $w_k$. Interpolate the coefficients below the leading one on the finite set of prefixes. Explicitly, for each other prefix $v$ choose a coordinate $j(v)$ distinguishing $u,v$. A selector for $u$ is
+\[
+ \prod_{v\ne u}\frac{x_{j(v)}-v_{j(v)}}{u_{j(v)}-v_{j(v)}} .
+\]
+Use the empty product at the first step. Induction shows that the partial solutions are exactly the actual prefixes. This gives a single monic chain over $\CC$. When all table entries belong to a subfield the construction uses only that subfield. It does not generally descend from complex points to rational coefficients.
+
+Increasing $A$ can only decrease the width for a remaining coordinate. The first coordinate read outside any given $A$ therefore costs at least $\min_{i\notin A}w(A,i)$. Conversely every step of the greedy order costs at most the displayed maximum. This is the unrestricted-permutation case of the monotone bottleneck principle of Boyd and Faigle \cite[Theorem 5.1]{bf}.
+\end{proof}
+
+The greedy calculation uses the point table. Even the first width can encode an exponential projection size. We next isolate the condition that permits comparison across different orders.
+
+\subsection{The cost of splitting}
+
+Fix a nonempty set $\Omega$ of allowed orders. Suppose that for each $\sigma\in\Omega$ every actual prefix at level $k-1$ has the same number $f_k(\sigma)$ of distinct next values. This is equiprojectability in each allowed order. In particular $|X|=\prod_k f_k(\sigma)$. Define
+\[
+ L(\sigma)=\sum_k f_k(\sigma),\quad C(\sigma)=\max_k f_k(\sigma),\quad
+ L_*=\min_{\sigma\in\Omega}L(\sigma),\quad C_*=\min_{\sigma\in\Omega}C(\sigma).
+\]
+The two minima need not be taken at the same order in the definition.
+
+\begin{theorem}[Branch costs]\label{th:mixed}
+Let $Y_1,\ldots,Y_r$ be nonempty subsets of $X$ with union of size $\beta |X|$. Each $Y_b$ uses its own order $\sigma_b\in\Omega$. Suppose $m_{bk}$ bounds from above the number of distinct next values at every prefix in $Y_b$ at step $k$. Then
+\begin{equation}\label{eq:partial}
+ \sum_{b,k}m_{bk}\ge \beta L_*+(n-1)(r-\beta),\qquad
+ \sum_b\max_k m_{bk}\ge\beta C_* .
+\end{equation}
+For a full polynomial cover, $E\ge L_*+(n-1)(r-1)$ and $P\ge C_*$. If all coordinates of $X$ are positive real numbers, then also
+\begin{equation}\label{eq:terms}
+ T\ge n+L_*+(2n-1)(r-1).
+\end{equation}
+The two additive penalties for full covers are sharp.
+\end{theorem}
+
+\begin{proof}
+Fix one branch and omit its index. Write $\alpha=|Y|/|X|$, $f_k=f_k(\sigma)$ and $t_k=\min(1,m_k/f_k)$. Counting children in the prefix tree gives $|Y|\le\prod_k f_kt_k$. Consequently
+\[
+ 0<\alpha\le\prod_k t_k\le t_j\le1\quad\text{for every }j.
+\]
+Since $f_kt_k\ge1$, we obtain
+\[
+ m_k-\alpha f_k\ge f_kt_k(1-\alpha/t_k)\ge1-\alpha/t_k.
+\]
+Expanding the product of $1+(1/t_k-1)$ gives
+$\sum_k 1/t_k\le n-1+\prod_k(1/t_k)\le n-1+1/\alpha$.
+Thus $\sum_k m_k\ge\alpha L(\sigma)+(n-1)(1-\alpha)$, and $m_k\ge\alpha f_k$ gives the peak bound. Sum over branches, using $\sum_b\alpha_b\ge\beta$ and $L_*\ge n$. This proves~\eqref{eq:partial}.
+
+Root counting allows $m_{bk}=e_{bk}$. For positive coordinates one can also take $m_{bk}=s_{bk}-1$. Indeed a nonzero real polynomial with $s$ terms has at most $s-1$ distinct positive roots. Divide by its lowest power, differentiate, and induct using Rolle's theorem, starting with a monomial. For complex coefficients take a nonzero real or imaginary part. Substitution in lower variables cannot increase the support. Applying~\eqref{eq:partial} with $\beta=1$ and adding $nr$ yields~\eqref{eq:terms}.
+
+For sharpness, let the first coordinate range over $N$ positive values and fix all other coordinates at positive constants. Partition the first coordinate into $r\le N$ nonempty blocks and use the monic root polynomial of each block, followed by the linear equations for the constants. Each root polynomial has all coefficients nonzero by positivity, and $L_*=N+n-1$. Both sum bounds are equalities.
+\end{proof}
+
+For instance, an $E$-budget $B$ permits coverage of at most
+$(B-r(n-1))/(L_*-n+1)$ of the point set. A negative bound rules out that branch count. Reusing an already paid prefix at zero cost would invalidate the summation over branches.
+
+\section{Polynomial systems with one parent per variable}\label{sec:graph}
+
+Each vertex $v\in I$ has a real polynomial $P_v$ of degree $q_v\ge2$ and one equation
+\[
+ P_v(x_v)=x_{p(v)}\qquad\text{or}\qquad P_v(x_v)=c_v\in\mathbb R .
+\]
+In the second case we call $v$ an anchor. In the first draw the arrow $v\to p(v)$, allowing a loop. No arrow leaves an anchor. Following arrows reaches either an anchor or a directed cycle. Adjacent vertices have the same terminal object, so each weak component has exactly one.
+
+\paragraph{A certificate using intervals.}
+Supply $I_v=[a_v,b_v]$ with $0<a_v<b_v$. Write $J_v=I_{p(v)}$ for a vertex with a parent and $J_v=\{c_v\}$ for an anchor. Give $q_v+1$ strictly increasing points in $I_v$ at which the values of $P_v$ alternate strictly below $\min J_v$ and strictly above $\max J_v$, starting on either side. For rational data, evaluation and comparison suffice to verify the certificate. The same assignment
+\[
+ I_v=[1,3],\qquad P_v(z)=4(z-2)^2,\qquad c_v=2\ \text{at anchors}
+\]
+works on every graph of this type, since the values at $1,2,3$ are $4,0,4$. The condition is sufficient. Without it, degrees alone can overcount even a one-variable solution set, as $x^2=0$ illustrates.
+
+Let $\cl(A)$ contain all vertices reachable from $A$ along arrows, allowing zero steps. For a reading order $\sigma$ put
+\[
+ S_k=\cl(A_k),\qquad B_k=S_k\setminus S_{k-1},\qquad
+ f_k=\prod_{v\in B_k}q_v ,
+\]
+where the empty product is one. The set $B_k$ records the vertices first reached by following arrows from the prefix at step $k$.
+
+\begin{theorem}[Degrees for each order]\label{th:graph}
+Under the interval certificate the complex solution set has exactly $\prod_v q_v$ distinct points, all in $\prod_v I_v$. For every reading order and every actual prefix of length $k-1$, there are exactly $f_k$ different next values. For a common order the minimum $E$ is $L(\sigma)$ and the minima of $D$ and $P$ are both $C(\sigma)$. The same two peak minima hold when total degrees replace main degrees.
+
+A single monic chain attains all these values. Its coefficients belong to the field generated by the input coefficients and constants. Its total number of expanded terms is at most $n(2C(\sigma)+1)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Local choices.}
+For any $y\in J_v$ there is a root of $P_v(z)-y$ in each of the $q_v$ open intervals between consecutive witnesses. Degree forces exactly one root in each, all simple, and leaves no further complex root. Each interval defines a continuous inverse branch on $J_v$. Indeed, for converging targets, any subsequential limit of the corresponding roots in the compact closed interval solves the limiting equation. The strict endpoint inequalities put it in the interior, where it is unique.
+
+\emph{Closing a cycle.}
+On a cycle $\Gamma$ choose one inverse branch at each vertex. Composing them backwards around the cycle yields a continuous self-map of a closed interval. It has a fixed point by the intermediate value theorem. Distinct choices give distinct solutions because some vertex lies in different open intervals. There are $Q_\Gamma=\prod_{v\in\Gamma}q_v$ choices. Conversely, a single vertex determines all others going forward, and its value solves the forward composition minus the identity. This polynomial has degree $Q_\Gamma\ge2$. Thus the list of cycle solutions exhausts the complex solutions, including for self-loops. An anchor has $q_v$ possible values. Moving from each terminal object towards its incoming trees, each vertex has $q_v$ choices once its parent is known. This proves the global count.
+
+\emph{Counting extensions.}
+An actual prefix determines all of $S_{k-1}$ by forward evaluation. If the new vertex is already there, it has one value. Otherwise follow arrows from $\sigma(k)$ until reaching a constant, a vertex of $S_{k-1}$, or a vertex already visited in the current walk. The new vertices, in order of first visit, make up $B_k$. In the first two cases the number of choices in back substitution equals the product of their degrees. In the last case first solve the new cycle, then substitute back along the incoming path. All choices extend to full solutions because old vertices have no arrows to the remaining unknown vertices. Distinct choices give distinct values of $x_{\sigma(k)}$ by forward determination.
+
+\emph{Equations using only earlier variables.}
+For a walk with new vertices $v_1,\ldots,v_s$ define $F_0(z)=z$ and $F_i=P_{v_i}\circ F_{i-1}$. Each time a walk first discovers a vertex $v_i$, store the expression
+$R_{v_i}=F_{i-1}(x_{v_1})$ for it. Thus a previously discovered vertex $w$ has an expression $R_w$ in one variable actually read earlier, even if $w$ itself has yet to be read. Its degree is bounded by the product for that earlier step. With $z=x_{\sigma(k)}$ use the following equation at step $k$.
+\[
+ \begin{array}{ll}
+ z-R_{\sigma(k)}=0 & B_k=\varnothing,\\
+ F_s(z)-c_{v_s}=0 & v_s\text{ is an anchor},\\
+ F_s(z)-R_w=0 & p(v_s)=w\in S_{k-1},\\
+ F_s(z)-F_{i-1}(z)=0 & p(v_s)=v_i\text{ on this walk}.
+ \end{array}
+\]
+In the last row the subtracted polynomial has strictly smaller degree. Divide by the nonzero constant leading coefficient in each case. The main degree is $f_k$ and the total degree is at most $C(\sigma)$. Every actual prefix already has $f_k$ distinct extensions satisfying the equation. Hence no extra extension is possible, and induction gives exactness. Each row is a difference of two univariate polynomials of degree at most $C(\sigma)$, with at most one combined constant term. This proves the term bound. The lower bounds follow from Proposition~\ref{th:table} since $\delta_{bk}\ge e_{bk}$.
+\end{proof}
+
+\paragraph{Example with a cycle.}
+Use the quadratic certificate above and arrows $1\to2$, $2\to1$, $3\to2$. Write $P(z)=4(z-2)^2$. In order $(1,3,2)$ the new blocks are $\{1,2\},\{3\},\varnothing$. The chain before normalization is
+\[
+ P(P(x_1))-x_1=0,\qquad P(x_3)-P(x_1)=0,\qquad x_2-P(x_1)=0.
+\]
+In particular the second equation cannot refer to $x_2$ yet. The degree profile is $(4,2,1)$. Reading $3$ first would force the profile $(8,1,1)$. Both systems of equations describe eight points.
+
+\subsection{Choosing an optimal order}
+
+Contract each cycle to one vertex of weight $Q_\Gamma$ and leave every noncycle vertex, anchors included, as a singleton of weight $q_v$. Call these $m$ groups the blocks of the contraction and denote their weights by $w_1,\ldots,w_m$.
+
+\begin{theorem}[Exact order optimization]\label{th:opt}
+For all permutations as the allowed set,
+\[
+ L_*=n-m+\sum_{j=1}^m w_j,\qquad C_*=\max_{1\le j\le m} w_j,\qquad
+ \max_\sigma C(\sigma)=\max_{v\in I}\prod_{u\in\cl(\{v\})}q_u .
+\]
+Every order minimizing $L$ minimizes $C$. A single chain simultaneously attains the minima of $E$ and $P$ over all covers, including covers with a different order on each branch. For $n\ge2$ every minimizer of $E$ has one effective branch.
+\end{theorem}
+
+\begin{proof}
+Once a cycle is reached it enters the closure in full. Each $B_k$ is therefore a union of whole groups. If groups of products $a,b\ge2$ enter together, splitting their product between two steps in the numerical sum reduces $ab+1$ to $a+b$, a strict saving of $(a-1)(b-1)$. Enough empty steps exist because $m\le n$. This comparison gives the lower bound for $L$, with equality exactly when each step brings in at most one group. The largest weight bounds the peak from below. Read the anchor or cycle of each component first, then each tree parent before its children. This realizes both bounds. Every $B_k$ lies in $\cl(\{\sigma(k)\})$, and placing a maximizing vertex first attains the worst peak. The mixed-order claims follow from Theorems~\ref{th:mixed} and~\ref{th:graph}.
+\end{proof}
+
+\paragraph{How many orders minimize the sum?}
+Let $s_v$ count the vertices in the incoming subtree of a noncycle vertex $v$, including $v$. Let $n_\Gamma$ be the size of the component containing cycle $\Gamma$. Then
+\begin{equation}\label{eq:count}
+ \#\arg\min_\sigma L(\sigma)=
+ \frac{n!\prod_\Gamma |\Gamma|}
+ {\displaystyle\prod_{v\ \mathrm{off\ cycles}}s_v\prod_\Gamma n_\Gamma}.
+\end{equation}
+Indeed, choose the first vertex of each cycle as its representative. Give the remaining cycle vertices and the off-cycle vertices pointing directly to the cycle a common parent, the representative. Keep the other tree edges. An optimal order must read every off-cycle vertex after its parent group has entered. Otherwise it would introduce at least two groups, either now or when it was first reached. Conversely these parent-before-child constraints suffice. Thus we count linear extensions of a rooted forest for each disjoint choice of representatives. The classical forest hook formula gives $n!$ divided by the product of subtree sizes. To see this, place each tree root first within its tree, interleave the child orders by the multinomial coefficient of their sizes, and then interleave the trees. Induction cancels every factorial except $n!$ and one subtree size per vertex in the denominator. Cycle representatives have subtree size $n_\Gamma$, and the remaining cycle vertices are leaves.
+
+\subsection{Choosing a short expanded chain}
+
+The order that attains the degree bounds still leaves a choice of cycle representative. This choice controls which original equation can be omitted after composing around a cycle.
+
+\begin{theorem}[Expanded size]\label{th:terms}
+Let $T_*$ be the minimum expanded term count among all exact branch tables, with arbitrary branch orders. There is an explicit monic chain attaining $E=L_*$ and $P=C_*$ with
+\[
+ T\le \tfrac43(n+L_*)\le\tfrac43 T_* .
+\]
+If there are no cycles, or every cycle vertex has degree two, every table attaining $T_*$ has one effective branch.
+\end{theorem}
+
+\begin{proof}
+Read each component beginning with its anchor or its cycle. For each cycle choose a vertex $b$ of largest degree. Start at $p(b)$ and follow the arrows until $b$ is reached. Use the cycle composition minus the identity at the first vertex and the original relations $x_{p(v)}-P_v(x_v)=0$ for $v\ne b$ on the cycle. The omitted relation follows from the first equation. For a loop use only the first equation. Then read the incoming trees in parent-before-child order, using the original equations for noncycle vertices. Normalize all rows. This gives the claimed degrees and an exact chain by the cycle and tree construction in Theorem~\ref{th:graph}.
+
+A cycle of length $\ell$, product $Q$, and $S=\sum_{v\in\Gamma\setminus\{b\}}q_v$ contributes at most
+\[
+ Q+1+\sum_{v\in\Gamma\setminus\{b\}}(q_v+2)=Q+2\ell-1+S
+\]
+terms. We claim $3S\le Q+2\ell-1$. This holds for a loop. At length two with degrees $a\le d$, it says $3a\le ad+3$, immediate for $d\ge3$ and true for $a=d=2$. At length at least three, keep the omitted index fixed. Increasing any degree by one increases $Q$ by at least four and $3S$ by at most three. At all degrees two the difference $Q+2\ell-1-3S=2^\ell-4\ell+5$ is positive for $\ell\ge3$. Thus the cycle costs at most $\tfrac43(Q+2\ell-1)$. Each noncycle vertex costs at most $q_v+2\le\tfrac43(q_v+1)$. Summing gives the first bound, and~\eqref{eq:terms} gives the second.
+
+An anchor costs at most $q_v+1$. Hence the excess over $n+L_*$ is at most $a+\sum_\Gamma S_\Gamma$, where $a$ counts noncycle vertices other than anchors. For a forest this is at most $n-1$. If $u$ vertices lie on $c\ge1$ cycles, all quadratic, it is at most $n-u+2(u-c)\le2n-2$. In either case a second branch costs at least $2n-1$ extra terms by~\eqref{eq:terms}. This proves the last assertion without claiming that our chain minimizes $T$ exactly.
+\end{proof}
+
+\paragraph{Work before expansion.}
+Trace successor pointers, marking vertices on the current walk and those already finished. Revisiting a current vertex identifies a cycle. Store reverse adjacency lists to visit the trees. Each vertex and arrow is visited a constant number of times. Selecting the cycle starts takes a linear number of degree comparisons. Checking the supplied witnesses requires separate polynomial evaluations. The order itself requires no product expansion. Computing the numerical bounds requires integer arithmetic, and writing even one of the composed polynomials can require exponentially many terms.
+
+For the uniform quadratic example, let $\ell$ be the longest cycle length, zero for a forest. Then $C_*=2^{\max(1,\ell)}$. Along a family of such inputs, polynomial expanded size is possible precisely when $\ell=O(\log n)$, by $C_*\le L_*\le n C_*$ and Theorem~\ref{th:terms}. Every member still has $2^n$ points.
+
+\section{Closing and cutting a quadratic cycle}\label{sec:path}
+
+For $1\le i\le n$ take
+\begin{equation}\label{eq:binary}
+ (2x_i-x_{i+1}-1)(2x_i-x_{i+1}-2)=0.
+\end{equation}
+Closing the cycle means $x_{n+1}=x_1$ with $n\ge3$. Cutting it means $x_{n+1}=1$, with $n\ge1$. Both conventions use only $n$ variables. These equations allow two successors for a given coordinate, so we analyze their projections directly instead of assuming the single-parent model. Write $N=2^n$ and $y_i=x_i-1$. The equations are equivalent to
+\[
+ 2y_i-y_{i+1}=\varepsilon_i,\qquad \varepsilon_i\in\{0,1\}.
+\]
+
+\begin{proposition}[Closed cycle]\label{th:cycle}
+For every order the optimal common-order peak is $N$. More precisely, consider just the first equations of $r$ branches. Their main degrees sum to at least $N$ and their expanded term counts to at least $N+r$. Their respective maxima are at least $\lceil N/r\rceil$ and $1+\lceil N/r\rceil$. These bounds hold even if the first coordinate varies by branch. For every fixed order and $1\le r\le N$, the four bounds are attained simultaneously by an exact disjoint table of rational monic chains.
+\end{proposition}
+
+\begin{proof}
+Iterating around the cycle gives, with indices read cyclically,
+\[
+ x_j=1+\frac{\sum_{k=0}^{n-1}2^{n-1-k}\varepsilon_{j+k}}{N-1}.
+\]
+Conversely, doubling one numerator and subtracting the next gives $(N-1)\varepsilon_j$. Thus the formula produces all solutions bijectively. Each coordinate alone takes every value $1+a/(N-1)$, $0\le a<N$, exactly once. Both endpoints $1,2$ occur.
+
+Each branch must therefore vanish at as many distinct positive first values as it covers points. Degree and the positive-root bound in Theorem~\ref{th:mixed} yield the two sum bounds, and averaging yields the maxima. In a fixed order split the first values into $r$ groups differing in size by at most one. Use the product of the monic linear factors in each group as the first polynomial. Positivity forces all coefficients to be nonzero. Interpolate every other coordinate as a polynomial in the first coordinate on this group, giving linear equations in their own main variables. This proves exactness and all four equalities. Taking $r=1$ also realizes peak $N$.
+\end{proof}
+
+Here only the first equations have the asserted exact term counts. Interpolation in later equations may be expensive. Changing coordinates to $b_i=2x_i-x_{i+1}$ would give $n$ independent quadratics $(b_i-1)(b_i-2)=0$. The same cyclic inversion proves that this linear map is invertible. The lower bounds thus depend essentially on keeping the original coordinates.
+
+\begin{theorem}[Anchored path]\label{th:path}
+For a reading order $\sigma$ let
+\[
+ m_0=n+1,\quad m_k=\min(m_{k-1},\sigma(k)),\quad d_k=m_{k-1}-m_k,\quad h=\max_k d_k .
+\]
+Every actual prefix at step $k$ has $f_k=2^{d_k}$ next values. The optimal common-order costs are
+\[
+ \min E=L(\sigma)=\sum_k2^{d_k},\qquad
+ \min P=\min D=C(\sigma)=2^h.
+\]
+The minimum total number of expanded terms in that order satisfies
+\[
+ n+L(\sigma)\le T(\sigma)\le n\binom{2^h+2}{2}.
+\]
+The minima of $L,C$ over orders are $2n,2$, attained only by $(n,n-1,\ldots,1)$. Their maxima are $2^n+n-1,2^n$, each attained exactly when $\sigma(1)=1$.
+\end{theorem}
+
+\begin{proof}
+Back substitution gives
+\[
+ y_i=\sum_{a=i}^n\varepsilon_a2^{-(a-i+1)}.
+\]
+Each $x_i$ encodes exactly the suffix beginning at $i$, including leading zeros. There are $N$ distinct positive rational points. A prefix through step $k<n$ specifies exactly the suffix beginning at $m_k$. The next step reveals $d_{k+1}$ additional bits, with all completions possible. The degree claims now follow from Proposition~\ref{th:table} and the lower term bound from Theorem~\ref{th:mixed} with a singleton set of orders.
+
+We give a local construction for the upper term bound. Put $u=m_{k-1}$ and $i=\sigma(k)$. If $i<u$, set $d=u-i$ and use
+\[
+ \prod_{a=0}^{2^d-1}\bigl(x_i-1-(y_u+a)/2^d\bigr)=0,
+\]
+where $y_{n+1}=0$. The expression $2^dy_i-y_u$ ranges over all the integers indexing these factors. If $i>u$, an earlier record minimum fell from $w$ to $v$ with $v<i<w$. This record is unique since the intervals of successive strict drops partition the index range and $i$ has yet to occur. The known integer
+$a=2^{w-v}y_v-y_w$ lies between $0$ and $2^{w-v}-1$. On that finite range interpolate a rational polynomial $R$ of degree less than $2^{w-v}$ whose value is the nonnegative remainder modulo $2^{w-i}$. Use
+\[
+ x_i-1-\bigl(R(a)+y_w\bigr)/2^{w-i}=0 .
+\]
+The retained low bits are exactly those from $i$ through $w-1$. Hence these equations give precisely the next values at each step. A strict-drop equation has total degree at most $2^h$ in at most two variables. The other equation has one new variable term and a polynomial of total degree at most $2^h-1$ in at most two lower variables. Expanding in the original $x$ variables gives the stated upper bound.
+
+Finally $\sum_k d_k=n$. The inequality $2^d\ge1+d$ is strict for integers $d\ge2$. Thus minimizing either cost requires every drop to equal one, forcing the descending order. Merging two positive drops $a,b$ into $a+b,0$ increases $L$ by $(2^a-1)(2^b-1)$. Hence the maximum requires a single positive drop of size $n$, precisely the condition for the maximum peak. Such a drop must occur first.
+\end{proof}
+
+By Theorem~\ref{th:mixed}, even different orders on different branches cannot improve the minima of $E$ and $P$ for either family. For a sequence of path orders, the minimum expanded term count is polynomial in $n$ exactly when $h=O(\log n)$.
+
+\subsection{How often does an order meet a budget?}\label{sec:budget}
+
+Consider the path and a peak budget $B\ge2$. Put $H=\min(n,\lfloor\log_2 B\rfloor)$. For $B<2$ no order succeeds. The following counts distinguish a uniform permutation from a uniform perfect elimination order. For the path, a perfect elimination order removes an endpoint of the remaining path at each step. We always reverse this removal order to obtain $\sigma$.
+
+\begin{proposition}[Path budgets]\label{th:budget}
+Hold $H$ fixed and set $A_0=1$. Of the $n!$ labelled orders, the number with $C(\sigma)\le B$ is $A_n$, where
+\[
+ A_j=\sum_{d=1}^{\min(j,H)}\frac{(j-1)!}{(j-d)!}A_{j-d}.
+\]
+Of the $2^{n-1}$ reversed perfect elimination orders the corresponding number is $\sum_{d=0}^{H-1}\binom{n-1}{d}$. If instead the first read vertex is uniform and the order then grows a contiguous interval, the success probability is $H/n$.
+\end{proposition}
+
+\begin{proof}
+For $j$ indices, a first drop $d$ forces the first read vertex to be $j+1-d$. The $d-1$ larger labels can occupy any distinct slots among the $j-1$ remaining slots without changing later records. This gives the factorial ratio, and the smaller labels obey the same recurrence. Equivalently it counts permutations whose cycles all have length at most $H$, since the cycle of the smallest label has $(j-1)!/(j-d)!$ possible realizations at length $d$. The associated probability is studied in \cite{mp}. This is an equality in distribution. The two statistics on the same permutation can differ.
+
+A reversed endpoint removal order grows an interval by adding a left or right neighbor. Starting at $s$, its first drop is $n+1-s$ and later drops are at most one. Thus
+\[
+ C=2^{n+1-s},\qquad L=2^{n+1-s}+n+s-2 .
+\]
+There are $\binom{n-1}{s-1}$ interleavings of left and right additions. Summing over $s\ge n+1-H$ gives the stated count. Exactly $H$ starting vertices succeed, proving the last claim.
+\end{proof}
+
+At $n=6$ and $B=4$, the recurrence gives $1,1,2,4,10,26,76$. The three success fractions are $76/720$, $6/32$ and $2/6$. A uniform first vertex followed by maximum cardinality search has the third law because the chosen vertices always form an interval. No timing measurements enter these fractions.
+
+There is also a direct comparison with the average root distance used as a heuristic objective in \cite{qi}. On this path, the parent of each removed vertex except the last is its unique remaining neighbor. The elimination tree is the path rooted at $s$. Its sum of distances to the root is
+\[
+ \frac{s(s-1)}2+\frac{(n-s)(n+1-s)}2 .
+\]
+Increasing $s$ by one changes this expression by $2s-n$. Every minimizing root is therefore central, with $s\le\lfloor n/2\rfloor+1$ and $n+1-s\ge\lceil n/2\rceil$. Its peak is at least $2^{\lceil n/2\rceil}$, whereas the endpoint $s=n$ gives peak two. This comparison concerns exact minimizers of the distance objective on this graph. It predicts neither the order returned by a particular heuristic nor its runtime.
+
+\section{Scope and further questions}
+
+The distinction between a point table and an input description is decisive. Proposition~\ref{th:table} needs the table for the greedy widths. Theorem~\ref{th:opt} obtains the optimum from the certified arrows and degrees. The path needs only the location of the anchor for the optimal order. For these classes a degree budget below the corresponding minimum is impossible in the specified representation, and a budget at least that large has a constructive witness.
+
+Two restrictions deserve further study. First, rational coefficients can prevent uniform degree padding over a complex point table. Second, a shared representation can store a prefix once even when many branches use it. The branch penalties proved here leave open how much sharing reduces the optimal size. Even in the certified case the exact optimum for the total number of expanded terms is left undetermined by our bounds.
+
+\paragraph{Use of AI and formal verification.}
+Generative AI tools were used in developing theorem proofs, writing Lean code, and drafting the manuscript. Lean~4 checks cover the finite-table minimax and interpolation results, the abstract mixed-order inequalities, the certified graph construction and degree bounds, and the core cycle and path identities. The numerical inequalities for the term approximation have also been checked. The full passage from arbitrary mixed-order polynomial tables to the counting model, the detailed expanded-term construction, the forest count and the unrestricted path recurrence remain paper proofs. No end-to-end solver verification is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{bostan}
+A. Bostan, M. F. I. Chowdhury, J. van der Hoeven and \'E. Schost.
+Homotopy techniques for multiplication modulo triangular sets.
+\emph{J. Symbolic Comput.} 46 (2011), 1378--1402.
+\doi{10.1016/j.jsc.2011.08.015}.
+\href{https://cs.uwaterloo.ca/~eschost/publications/mul.pdf}{Author version}.
+
+\bibitem{bf}
+E. A. Boyd and U. Faigle.
+An algorithmic characterization of antimatroids.
+\emph{Discrete Appl. Math.} 28 (1990), 197--206.
+\doi{10.1016/0166-218X(90)90002-T}.
+
+\bibitem{cp}
+D. Cifuentes and P. A. Parrilo.
+Chordal networks of polynomial ideals.
+\emph{SIAM J. Appl. Algebra Geom.} 1 (2017), 73--110.
+\doi{10.1137/16M106995X}. Numbering follows \arx{1604.02618v2}.
+
+\bibitem{cox}
+D. A. Cox and C. D'Andrea.
+Subresultants and the Shape Lemma.
+\emph{Math. Comp.} 92 (2023), 2355--2379.
+\doi{10.1090/mcom/3840}. Numbering follows \arx{2112.10306v2}.
+
+\bibitem{mp}
+E. Manstavi\v{c}ius and R. Petuchovas.
+Local probabilities for random permutations without long cycles.
+\emph{Electron. J. Combin.} 23 (2016), P1.58.
+\doi{10.37236/4758}. \arx{1501.00136v1}.
+
+\bibitem{mou}
+C. Mou, Y. Bai and J. Lai.
+Chordal graphs in triangular decomposition in top-down style.
+\emph{J. Symbolic Comput.} 102 (2021), 108--131.
+\doi{10.1016/j.jsc.2019.10.011}. Numbering follows \arx{1811.11023v1}.
+
+\bibitem{ps}
+A. Poteaux and \'E. Schost.
+On the complexity of computing with zero-dimensional triangular sets.
+\emph{J. Symbolic Comput.} 50 (2013), 110--138.
+\doi{10.1016/j.jsc.2012.05.008}.
+\href{https://cs.uwaterloo.ca/~eschost/publications/equiproj.pdf}{Author version}.
+
+\bibitem{qi}
+Z. Qi and L. Wang.
+Choosing variable orderings based on elimination tree for sparse triangular decomposition.
+In \emph{Computer Algebra in Scientific Computing}, CASC 2025, LNCS 16235, Springer (2026), 360--379.
+\doi{10.1007/978-3-032-09645-6_19}.
+\end{thebibliography}
+\end{document}
