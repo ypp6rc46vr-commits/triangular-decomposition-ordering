@@ -5,7 +5,7 @@ Can a hard instance be made easier by changing the order of its original variabl
 ## Manuscripts
 
 - **Optimal variable orders for triangular representations of finite point sets** · [English PDF](papers/reachability/en/main.pdf) · [LaTeX](papers/reachability/en/main.tex) · [中文译稿](papers/reachability/zh/main.pdf) · [中文源码](papers/reachability/zh/main.tex)
-- **Fill budgets and the size of triangular and lexicographic representations** · [English PDF](papers/fill-budgets/en/main.pdf) · [LaTeX](papers/fill-budgets/en/main.tex) · [Proofs and scope](papers/fill-budgets/) · [Lean ZIP](papers/fill-budgets/lean-source.zip)
+- **Fill budgets and the size of triangular and lexicographic representations** · [English PDF](papers/fill-budgets/v06/en/main.pdf) · [LaTeX](papers/fill-budgets/v06/en/main.tex) · [中文译稿](papers/fill-budgets/v06/zh/main.pdf) · [中文源码](papers/fill-budgets/v06/zh/main.tex) · [Lemma 3 / 引理 3](papers/fill-budgets/v06/SCOPE_v06_zh_v05.md) · [Proofs](papers/fill-budgets/v06/) · [Lean ZIP](papers/fill-budgets/v06/lean-source.zip)
 - **Triangular equations for affine cubes: degree thresholds, rational descent and the cost of finding an order** · [English PDF](papers/affine-cubes/en/main.pdf) · [LaTeX](papers/affine-cubes/en/main.tex) · [中文译稿](papers/affine-cubes/zh/main.pdf) · [中文源码](papers/affine-cubes/zh/main.tex) · [Scope and quantifiers](papers/affine-cubes/SCOPE.md) · [Clarifications](papers/affine-cubes/SCOPE_ADDENDUM_v05.md) · [Proofs](papers/affine-cubes/) · [Lean ZIP](papers/affine-cubes/lean-source.zip)
 - **Choosing a triangular order with at most three variables per equation** · [English PDF v04](papers/sparse-arity/en/v04/main.pdf) · [LaTeX](papers/sparse-arity/en/v04/main.tex) · [中文译稿](papers/sparse-arity/zh/main.pdf) · [中文源码](papers/sparse-arity/zh/main.tex) · [Scope](papers/sparse-arity/SCOPE_v04_zh_v03.md) · [Proofs](papers/sparse-arity/) · [Lean ZIP](papers/sparse-arity/lean-source.zip)
 - **What coefficient signs reveal about variable order in triangular representations** · [English PDF](papers/coefficient-signs/en/main.pdf) · [LaTeX](papers/coefficient-signs/en/main.tex) · [中文译稿](papers/coefficient-signs/zh/main.pdf) · [中文源码](papers/coefficient-signs/zh/main.tex) · [Lemma 8 clarification](papers/coefficient-signs/CLARIFICATION_v06.md) · [Scope and examples](papers/coefficient-signs/SCOPE.md) · [Proofs](papers/coefficient-signs/) · [Lean ZIP](papers/coefficient-signs/lean-source.zip)
@@ -26,13 +26,15 @@ The [revised English preprint](papers/sparse-arity/en/v04/main.pdf) and [Chinese
 
 ## Fill budgets
 
+[Version 6](papers/fill-budgets/v06/) extends the reduced-basis estimate to both systems. Theorem 10 distinguishes three growth rates among zero-fill orders of the unshifted system. [Version history](papers/fill-budgets/v06/NOTES.md) · [Original archive](papers/fill-budgets/)
+
 **Corrections to the English preprint, version 2** ([source](papers/fill-budgets/en/main.tex)):
 
 - Line 28: the surviving monomials are counted separately in each **record equation**, not in every basis polynomial. A coordinate is a record when its index exceeds all earlier indices. Counting just these equations suffices for the lower bound on the entire reduced basis.
 - Line 172: at most two terminal squares need reduction. When $k=L\ge 2$, the leading power of the second terminal variable has degree $2^L$, so its square is already standard. The upper bound uses only "at most two".
 - Line 324: to recognize the stated family among arbitrary expanded inputs, reject a zero scalar and verify the entire polynomial identity, including the absence of terms of degree above two. Checking only coefficients through degree two would also accept $x^3+x^2-3x+2$. Every input variable must occur as the output of exactly one equation: distinct outputs alone would let the single equation $Q(v-u)=0$ pass even though $u$ is unconstrained. The priority-queue bound counts index operations after coefficient checks.
 
-The numbered results are unchanged. The original files remain available pending a revised edition.
+These corrections do not change the original numbered results. The revised edition incorporates them.
 
 For two families of sparse quadratics, allowing one more fill edge halves the best peak degree until the peak reaches two. An order of elimination width two attains the bounds. The [paper](papers/fill-budgets/) compares triangular representations, lexicographic bases and reduced bases. Its separate Lean package checks selected steps, not the full optimization theorems.
 
