@@ -4,6 +4,10 @@
 
 Jiming Zhang · Research preprint · [English PDF](en/main.pdf) · [LaTeX](en/main.tex) · [Model and quantifiers in Lemma 6.1](SCOPE.md)
 
+[中文译稿](zh/main.pdf) · [中文源码](zh/main.tex) · [Clarifications for the English paper](SCOPE_ADDENDUM_v05.md)
+
+The Chinese translation includes a worked comparison of the prefixes $U$ and $(U,Y)$ in the eight-point example. The algorithm attaining the approximation factor $4/3$ assumes the components and their roles in the construction are given.
+
 For invertible rational affine images of sign cubes, testing a prescribed order and deciding whether a suitable order exists are polynomial-time problems for degree budgets up to three. Both decisions are coNP-complete for each fixed budget of four or more. The paper also separates deciding the value from finding an order, and compares rational and complex coefficients for a different input model. The cost is a property of an explicit representation, not a solver runtime.
 
 ## Scope of formal verification
@@ -30,6 +34,8 @@ shasum -a 256 -c SHA256SUMS
 cd en
 export SOURCE_DATE_EPOCH=1797609600 FORCE_SOURCE_DATE=1 TZ=UTC
 for pass in 1 2 3; do pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error main.tex || exit 1; done
+cd ../zh
+for pass in 1 2 3; do xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error main.tex || exit 1; done
 cd ../lean
 shasum -a 256 -c SHA256SUMS
 lake exe cache get
