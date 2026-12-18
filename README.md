@@ -15,10 +15,9 @@ The chain order in the formalization reads from low to high; an elimination orde
 
 Jiming Zhang · Lean 4.24.0 · [Source archive](lean-source.zip) · [Checked theorem signatures](audit.log)
 
-The archive includes a pinned mathlib revision, the local source modules and their checksums. With Lean installed via elan, run from a clean checkout:
+The [browsable source tree](lean/) and the ZIP contain a pinned mathlib revision, the local source modules and their checksums. With Lean installed via elan, run from a clean checkout:
 
 ```sh
-unzip lean-source.zip
 cd lean
 shasum -a 256 -c SHA256SUMS
 lake exe cache get
@@ -26,8 +25,8 @@ lake build Check119
 lake env lean Audit.lean
 ```
 
-The audit lists the exact hypotheses and axiom dependencies of 24 selected declarations. This does not certify additional claims outside those statements.
+The audit lists the exact hypotheses and axiom dependencies of 29 selected declarations. This does not certify additional claims outside those statements.
 
-Archive SHA-256: `1ae825ea6a105cd3df3497f41fd0af2c26328bdc803a6dd8bc84dd08adccfb27`
+Archive SHA-256: `27ae8718a44bb110825a6eb4a27ea71dc3906d8c5a2d5788b8f256998d62e196`
 
 The original Lean code is MIT-licensed (see `lean/LICENSE`). This does not license papers or third-party dependencies. AI tools assisted with proofs, Lean code and writing.

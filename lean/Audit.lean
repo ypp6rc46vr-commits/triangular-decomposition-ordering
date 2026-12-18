@@ -1,6 +1,16 @@
 import Check119
 #check Cycle119.A
 #print axioms Cycle119.A
+#check FnOpt119.M4
+#print axioms FnOpt119.M4
+#check FnOpt119.M3
+#print axioms FnOpt119.M3
+#check FnOpt119.F4
+#print axioms FnOpt119.F4
+#check Path119.charged
+#print axioms Path119.charged
+#check Path119.peo_C
+#print axioms Path119.peo_C
 #check Cycle119.B
 #print axioms Cycle119.B
 #check Cycle119.C

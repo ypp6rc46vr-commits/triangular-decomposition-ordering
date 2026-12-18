@@ -3,6 +3,34 @@ Cycle119.A (n : ℕ) [NeZero n] :
     (∀ (j : Fin n) (x : Cycle119.Point n), 0 < Cycle119.coord j x ∧ ↑(Cycle119.coord j x) = ↑x j) ∧
       ∀ (j : Fin n), Function.Bijective fun x => ⟨↑x j, ⋯⟩
 'Cycle119.A' depends on axioms: [propext, Classical.choice, Quot.sound]
+FnOpt119.M4 {A V : Type} [Fintype A] (q : V → ℕ) (s : A → Finset V) (b : A → V) (cy tree : Finset A)
+  (ne : ∀ (a : A), (s a).Nonempty) (d : Disjoint cy tree)
+  (gap : FnOpt119.overhead q s b cy tree < 2 * FnOpt119.mass s - 1) {r T : ℕ} (pos : 1 ≤ r)
+  (lower :
+    FnOpt119.mass s + FnOpt119.low (FnOpt119.mass s) (FnOpt119.value q s) + (2 * FnOpt119.mass s - 1) * (r - 1) ≤ T)
+  (best : T ≤ FnOpt119.total q s b cy tree) : r = 1
+'FnOpt119.M4' depends on axioms: [propext, Classical.choice, Quot.sound]
+FnOpt119.M3 {V : Type} (q : V → ℕ) (hq : ∀ (v : V), 2 ≤ q v) {A : Type} [Fintype A] (s : A → Finset V) (b : A → V)
+  (cy tree : Finset A) (ne : ∀ (a : A), (s a).Nonempty) (pick : ∀ a ∈ cy, b a ∈ s a)
+  (mx : ∀ a ∈ cy, ∀ v ∈ s a, q v ≤ q (b a)) :
+  3 * FnOpt119.total q s b cy tree ≤ 4 * (FnOpt119.mass s + FnOpt119.low (FnOpt119.mass s) (FnOpt119.value q s))
+'FnOpt119.M3' depends on axioms: [propext, Classical.choice, Quot.sound]
+FnOpt119.F4 {V : Type} (q : V → ℕ) (hq : ∀ (v : V), 2 ≤ q v) {A : Type} [Fintype A] (s : A → Finset V) (b : A → V)
+  (cy tree : Finset A) (ne : ∀ (a : A), (s a).Nonempty) (pick : ∀ a ∈ cy, b a ∈ s a) :
+  2 * FnOpt119.total q s b cy tree ≤ 3 * (FnOpt119.mass s + FnOpt119.low (FnOpt119.mass s) (FnOpt119.value q s))
+'FnOpt119.F4' depends on axioms: [propext, Classical.choice, Quot.sound]
+Path119.charged {n : ℕ} {B : Type} (τ : Equiv.Perm (Fin n)) (p : B → (i : Fin n) → Fn119.Main i)
+  (h :
+    ∀ (x : ℕ → ℂ),
+      Path119.Solves n x →
+        ∃ b,
+          ∀ (i : Fin n),
+            Fn119.spec (p b i) (Path119.Obs τ x) ≠ 0 ∧
+              Polynomial.eval (Path119.Obs τ x i) (Fn119.spec (p b i) (Path119.Obs τ x)) = 0) :
+  Path119.Records τ (fun b i => Polynomial.natDegree (p b i)) fun b i => (Polynomial.support (p b i)).card
+'Path119.charged' depends on axioms: [propext, Classical.choice, Quot.sound]
+Path119.peo_C {n : ℕ} (τ : Equiv.Perm (Fin n)) [NeZero n] (pe : Path119.Peo τ) : Path119.C τ = 2 ^ (↑(τ 0) + 1)
+'Path119.peo_C' depends on axioms: [propext, Classical.choice, Quot.sound]
 Cycle119.B {n : ℕ} [NeZero n] {I : Type} [Fintype I] (s : I → Finset (Cycle119.Point n))
   (cover : ∀ (x : Cycle119.Point n), ∃ i, x ∈ s i) (j : I → Fin n) (p : I → Polynomial ℂ) (hp : ∀ (i : I), p i ≠ 0)
   (van : ∀ (i : I), ∀ x ∈ s i, Polynomial.eval (↑x (j i)) (p i) = 0) :
