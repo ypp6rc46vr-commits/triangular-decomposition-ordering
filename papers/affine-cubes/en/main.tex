@@ -1,0 +1,1413 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1.08in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Triangular equations for affine cubes},
+ pdfauthor={Jiming Zhang},
+ pdfsubject={Degree thresholds, rational descent and the cost of finding an order}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\sg}{\{-1,1\}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\PP}{\mathsf P}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\title{Triangular equations for affine cubes\\[3pt]
+\large Degree thresholds, rational descent and the cost of finding an order}
+\author{Jiming Zhang}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We ask which orders of the original coordinates of an affine sign cube
+admit monic triangular equations of small main degree, allowing repeated
+roots. For invertible rational affine images, budgets through three
+admit polynomial-time recognition and compact circuits on successful
+instances. For every fixed budget at least four, the prescribed-order
+and existence tests are coNP-complete. The hardness reduction supplies an optimal order on both yes- and no-instances.
+Finding an order alone can also be hard. For each fixed $0<\epsilon<1$,
+a deterministic polynomial-time $2^{n^{1-\epsilon}}$-approximation on $n$-variable
+instances of optimum four would imply $\PP=\NP$, even with bounded
+coefficients and bounded variable occurrences in the input quadratics.
+For squares in a rational algebra that splits over the complex numbers,
+the complex budget-three test still takes polynomial time. Requiring
+rational coefficients makes it coNP-complete. Values at a prefix may
+generate a field containing a square root needed to repeat a root
+in a different component. A deterministic polynomial-time algorithm that selects a relative order of two
+specified coordinates extendible to a rational order of peak three
+whenever one exists would imply $\PP=\NP$.
+\end{abstract}
+
+\section{The order problem}
+
+Consider the eight points given by independent signs $a,b,c$ and
+\[
+ U=a+b,\qquad X=\sqrt2(a-b+2c),\qquad Y=3U+\sqrt2(a-b+5c).
+\]
+At $U=0$ the coordinate $X$ has the three values $0,\pm4\sqrt2$.
+At $U=2$ it has just $\pm2\sqrt2$. Over $\C$ one can repeat either
+member of this pair to make a cubic. Over $\Q$ both members must
+have the same multiplicity. Thus no monic cubic in $\Q[U][X]$
+has exactly the required roots at both prefixes. Reading other coordinates
+first might supply $\sqrt2$ at \emph{every} prefix where it is needed.
+The question of which coordinate to read next can therefore depend
+on another connected component of the equations.
+
+Let $n\ge1$ and let $S\subseteq\C^n$ be finite and nonempty.
+In a permutation $\pi$ of the original coordinates,
+read from low to high, take one polynomial
+\[
+ P_j\in k[x_{\pi(1)},\ldots,x_{\pi(j)}],\qquad
+ P_j\text{ monic of degree }d_j\ge1\text{ in }x_{\pi(j)}
+ \quad (1\le j\le n).
+\]
+Here $k=\Q$ or $\C$. The common complex zero set must be exactly $S$. Repeated roots are
+allowed, and there are no inequations, auxiliary variables or changes
+of output coordinates. Write $C_k(\pi)$ for the least possible
+$\max_j d_j$, called the \emph{peak}, and $C_k^*$ for its minimum over
+orders. Set $C_k(\pi)=+\infty$ if no such chain exists. For example,
+$\{\sqrt2\}$ has no rational chain, since $-\sqrt2$ would also be a root.
+Both input families below have finite peaks for every order by
+Lemmas~\ref{interp} and~\ref{orbit}.
+An elimination order lists the coordinates in reverse.
+The decision questions ask whether the peak is at most a given fixed
+integer $K$, either for a prescribed order or for some order. An order
+algorithm need only return a permutation. We measure bit complexity
+on explicitly given binary rational data.
+
+\paragraph{Two input descriptions.}
+In the \emph{split case} the input consists of
+$A\in\mathrm{GL}_n(\Q)$ and $b\in\Q^n$. The equations and their points are
+\begin{equation}\label{split}
+ ((A(x-b))_j)^2=1\quad (1\le j\le n),\qquad
+ S=b+A^{-1}\sg^n .
+\end{equation}
+Two distinct rational levels per independent linear form reduce
+to this case by centering and scaling.
+In the \emph{algebra case} we are given the multiplication table of
+a commutative unital rational algebra $E$ of dimension $h\ge1$ with
+$E\otimes_\Q\C\simeq\C^h$, a unit $c\in E^\times$, $b\in\Q^n$ and
+linear forms $f_i:E\to\Q$ of joint rank $h$. The points are
+\begin{equation}\label{alg}
+ x_i=b_i+f_i(u),\qquad u^2=c\quad\text{in } E\otimes_\Q\C .
+\end{equation}
+In split coordinates for the algebra, choosing one square root in
+each factor identifies $S$ with $b+M\sg^h$ for a full column rank
+matrix $M$. Computing such coordinates is part of the difficulty.
+The points are algebraic and stable as a set under rational conjugacy.
+Input validity is decidable by rational linear algebra and the algebra
+identities. In particular nonsingularity of $(u,v)\mapsto\Tr_E(uv)$,
+using the trace of multiplication, tests the splitting condition.
+Indeed the commuting multiplication maps over $\C$ are simultaneously
+triangularizable by successively taking common eigenvectors in invariant
+spaces and quotients. Taking their diagonals defines an algebra map
+to $\C^h$ whose kernel is orthogonal to the entire algebra. With
+nonsingular pairing this is an isomorphism, and the converse is immediate.
+
+\begin{theorem}[Decision thresholds]\label{main}
+Both prescribed-order and unrestricted-order decisions have the
+following bounds.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Input and coefficients & $K=1,2$ & $K=3$ & fixed $K\ge4$\\
+\midrule
+\eqref{split}, $\Q$ or $\C$ & $\PP$ & $\PP$ & $\coNP$-complete\\
+\eqref{alg}, $\C$ & $\PP$ & $\PP$ & $\coNP$-hard\\
+\eqref{alg}, $\Q$ & $\PP$ & $\coNP$-complete & $\coNP$-hard\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the polynomial cases a feasible order can be found in polynomial
+time whenever one exists. For \eqref{split} and $K\le3$, given any
+feasible order one can construct a rational chain of peak at most
+$K$ with $O(n^2)$ arithmetic gates with sharing.
+\end{theorem}
+The last column for \eqref{alg} follows from \eqref{split} by taking
+$E=\Q^n$, $c=\mathbf1$ and the rows of $A^{-1}$ as the $f_i$.
+We give no corresponding upper bound there. For the hard decision problems,
+the prescribed order supplied by each reduction is optimal for either outcome.
+The decision question concerns the budget alone. Optimality is a guarantee of the construction.
+Two search problems remain. First, how much of the order has to be
+returned for the choice itself to be hard?
+
+\begin{theorem}[Rational descent and order output]\label{search}
+On a family of integer quadratic systems of type \eqref{alg} with
+components of at most four variables, $C_\C^*=3$ and
+$C_\Q^*\in\{3,4\}$. Consider a deterministic algorithm with a polynomial
+time bound on all inputs. Whenever $C_\Q^*=3$, it must choose
+a relative order of two designated coordinates that extends to
+some order of rational peak three.
+Its existence implies $\PP=\NP$. In particular the implication holds for an algorithm
+returning a permutation of approximation ratio strictly below $4/3$.
+On this family a ratio of $4/3$ is attainable in polynomial time.
+\end{theorem}
+
+Second, is finding an order still hard when every point is rational?
+Section~\ref{splitorder} answers the second question for the split model
+at optimum four. There the obstruction is a large number of distinct
+extensions, even over $\C$. Theorem~\ref{splitsearch} gives the
+approximation bound and Appendix~\ref{splitlists} treats explicit
+lists that need contain only one successful order.
+
+Both search proofs use the principle of choosing a satisfiable
+restriction when at least one of two restrictions is satisfiable.
+Selman \cite{selman} studies polynomial-time selection and its relation
+to self-reducibility. We give the reductions explicitly. The issue
+here is how a coordinate order encodes that choice within each
+of the two algebraic models.
+
+\paragraph{Context.}
+Aubry and Valibouze \cite[Prop.~4.3 and Thm.~4.5]{av} characterize equiprojectability by constant fiber sizes between successive projections.
+For a zero-dimensional variety over a perfect field this is equivalent to its vanishing ideal being generated by a separable triangular set. Poteaux and Schost \cite[Sec.~4.1 of the author version]{ps} develop this
+structure in triangular decomposition, and Bostan et al.\
+\cite[Sec.~3.4, Prop.~3 of the author version]{bst} use interpolation to construct triangular sets
+for equiprojectable sets supporting interpolation, a condition automatic over a field. Here multiplicities allow a single
+degree at a level with varying fiber sizes. This changes both the
+interpolation problem and the role of the coefficient field.
+Boyd and Faigle treat the greedy principle for monotone bottleneck costs in a
+more general setting of feasible words
+\cite[Thm.~5.1]{bf}. Our main tasks are to compute the local tests on
+implicit point sets and to establish their monotonicity after descent.
+
+In top-down triangular decomposition, Mou, Bai and Lai
+\cite[Thms.~22, 25, 27 in the preprint]{mou} analyze preservation of
+graph structure under suitable orders. Chordal networks of Cifuentes
+and Parrilo \cite[Defs.~2.5, 3.5 in the preprint]{cp} represent
+triangular chains with shared nodes. A single monic chain imposes a
+common degree even across unrelated prefixes. Our disconnected
+examples isolate the effect of that requirement. The peak measures
+neither the size of a shared network nor the running time of a
+decomposition algorithm. Section~\ref{size} gives an explicit
+separation from expanded polynomial size.
+
+\section{Projection widths and small degrees}\label{widths}
+
+For a set $I$ of read indices, let $S_I$ be the projection of $S$.
+For $p\in S_I$ and $i\notin I$ put
+\[
+ D_i(p)=\{x_i:x\in S,\ x_I=p\},\qquad
+ w(I,i)=\max_{p\in S_I}|D_i(p)|.
+\]
+We use the empty tuple as the unique empty prefix.
+
+\begin{lemma}\label{interp}
+The peak for a fixed order is bounded below by the maximum of its
+successive widths. Equality holds over a field containing all point
+coordinates. In this case one may read any available coordinate of
+width at most $K$ until all are read or none is available. A stop
+with unread coordinates rules out every order at budget $K$.
+\end{lemma}
+\begin{proof}
+Every distinct next value is a root of the specialized equation.
+Conversely, take all these roots once at each prefix and repeat
+one to fill out the degree to the maximum width at this level.
+Interpolate the lower coefficients of the resulting monic polynomials.
+For a prefix $p$, an indicator on the finite projection is the product,
+over $q\ne p$, of $(x_j-q_j)/(p_j-q_j)$ with a separating index
+$j=j(p,q)\in I$. Every actual prefix thus extends precisely to its
+children, proving exactness by induction. Finally $w(J,i)\le w(I,i)$
+if $I\subseteq J$ and $i\notin J$. At a stop with read set $J$, the
+first coordinate outside $J$ in any purported successful order
+would therefore still be available.
+\end{proof}
+For a fixed reading order $v_1,\ldots,v_n$ over a field containing all point coordinates, the width at step $i$ is also the least $e$ for which $v_i^e$ belongs to the initial ideal of the vanishing ideal in pure lex order $v_n>\cdots>v_1$. This follows from the lex game of Felszeghy, R\'ath and R\'onyai \cite[author version, Lemma 1 and Theorems 2--3]{lexgame}. Give Lea $e$ guesses at $v_i$ and none elsewhere. Given a revealed prefix $p$, she can guarantee a hit there precisely if $e\ge |D_{v_i}(p)|$, identifying each variable with its index. To win the entire game she must do so for every possible prefix, hence the maximum. This counts distinct values and does not settle rational multiplicities, basis size or compact-input order selection.\par
+For rational points allow a finite union of nonempty branches in a common order, each defined solely by one triangular equation per level, of positive main degree but possibly nonmonic. Require the union of their complex zero sets to equal $S$. Sum main degrees at each level over all branches, counting repeated occurrences separately.\par
+Fix a branch and an actual prefix of a point on it. Its next equation specializes to a nonzero univariate polynomial.
+Indeed, let $r$ variables remain, including the next one. Earlier equations vanish at the prefix.
+If the next equation vanished identically, at most $r-1$ equations would define a nonempty finite set in $\C^r$.
+By the Nullstellensatz the radical of their ideal is the intersection of the corresponding point ideals, so its minimal primes are point ideals.
+Each has height at least $r$ by fixing coordinates successively. This contradicts Krull's height theorem in the Noetherian polynomial ring \cite[Lemma 10.60.12(1)]{height}.\par
+At each prefix, take just the branches containing some point above it. The union of their specialized root sets covers all children, giving the width lower bound for the sum of degrees.
+One monic chain attains it. We use this extension only for rational points.
+
+\subsection{Signed blocks}
+
+For $S=b+M\sg^h$ call $I$ \emph{reachable} if it can be read with
+successive widths at most three. Write $M_i$ for row $i$ and put
+$V_I=\bigcap_{i\in I}\ker M_i$ in $\C^h$.
+
+\begin{lemma}\label{block}
+For reachable $I$, $V_I$ has a basis $v_J$ on disjoint nonempty
+blocks $J$, with entries $\pm1$ on $J$ and zero elsewhere.
+For $a_J=M_i v_J$ the width $w(I,i)$ is the number of distinct sums
+$\sum_J a_J t_J$ with $t_J\in\sg$. The complete list for widths at
+most three is
+\[
+\begin{array}{ccl}
+\text{nonzero coefficients}&w&\text{kernel update}\\ \hline
+0&1&\text{unchanged}\\
+a_J&2&\text{delete }v_J\\
+a_J,\ a_K=\tau a_J,\quad \tau=\pm1&3&
+       \text{replace the two by }v_J-\tau v_K .
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+Initially use the standard basis. Given this structure, the fiber
+through a sign word $\epsilon$ is $(\epsilon+V_I)\cap\sg^h$.
+Positions outside all blocks are fixed. On $J$ the two patterns
+$\pm v_J|_J$ are interchangeable. Any other pattern is fixed,
+since a nonzero multiple of $v_J$ separating two sign words changes
+every sign on $J$. Blocks admitting both patterns are called free
+at this prefix. Their choices are independent, and choosing a sign
+pattern along each $v_J$ realizes a prefix with all blocks free.
+This proves the formula for the maximum.
+
+For $r$ nonzero coefficients there are at least $r+1$ sums. Apply
+a real linear functional on $\C$ nonvanishing on each coefficient,
+orient them to have positive image and flip the signs one by one
+from negative to positive. For two coefficients a collision occurs
+exactly when they agree up to sign. Intersecting the kernel with the
+new row gives the updates in the table and completes the induction.
+\end{proof}
+
+Two consequences will be useful. First, the blocks and their directions
+up to sign are intrinsic. Nonzero coordinate functions restricted to
+$V_I$ are proportional exactly within each block. If $I\subseteq J$
+are reachable, then $V_J\subseteq V_I$. Each new block is therefore
+a union of entire old blocks, with the old directions preserved up to
+sign on each. Second, for \eqref{split} after inverting $A$ each test
+needs only signed sums of disjoint entries of a rational row. Scanning
+the remaining rows at each step takes $O(n^3)$ rational operations
+in total. Determinant bounds on the inverse and sums of at most $n$
+entries give polynomial bit complexity. Lemmas~\ref{interp}
+and~\ref{block} prove the small-budget split decision assertions.
+
+\subsection{Computing widths without splitting the algebra}
+
+In \eqref{alg}, the subspace $H=\bigcap_{j\in I}\ker f_j\subseteq E$
+is rational. Consider the trilinear map
+\[
+ T(u,v,w)=uvw/c .
+\]
+After splitting and writing $u_\ell=r_\ell z_\ell$ with
+$r_\ell^2=c_\ell$, the map in $z$-coordinates is coordinatewise
+triple multiplication. In those coordinates $H_\C$ becomes $V_I$.
+At any reachable $I$ the block basis shows $T(H,H,H)\subseteq H$,
+since the triple product of a basis vector with itself gives that
+vector and mixed products vanish.
+
+\begin{proposition}\label{trace}
+Fix a reachable $I$. On $H$ form $G(u,v)=\Tr_H(w\mapsto T(u,v,w))$. Solve
+$G(g,\cdot)=f_i|_H$ and set $L(w)=T(g,g,w)$.
+Ranks zero and one of $L$ give widths one and two, respectively.
+Width three occurs precisely when
+\[
+ \rank L=2,\qquad L^2=\tfrac12(\Tr L)L .
+\]
+All other cases exceed three.
+\end{proposition}
+\begin{proof}
+In the signed block basis $G$ is the identity pairing, so the rational
+system is nonsingular, including the empty case. The components of
+$g$ are $a_J$ and $L$ is diagonal with entries $a_J^2$. The stated
+rank-two identity checks equality of the two nonzero squares.
+Apply Lemma~\ref{block}.
+\end{proof}
+Each test recomputes $H$ from input rows and uses a bounded number of
+stages of rational matrix operations and linear solves of polynomial
+dimensions. Clearing denominators and applying determinant bounds at
+each stage yields polynomial bit lengths. No basis from a sequence
+of field extensions is needed. This proves the complex polynomial
+cases of Theorem~\ref{main}.
+
+\section{Output size in the split case}\label{size}
+
+\subsection{A circuit for every successful small-budget order}
+
+Fix a successful order for \eqref{split} with $K\le3$.
+Use sign variables $z=A(x-b)$ only as intermediate expressions.
+Keep a representative sign $t_J$ on each block and write the signs
+in that block as $z_\ell=p_\ell+s_\ell t_J$ with $s_\ell=\pm1$ and
+$p_\ell$ affine in the prefix. At the representative $p_\ell=0$
+and $s_\ell=1$. Outside the blocks each sign is an affine expression
+in the prefix. Initially all blocks are singletons. Substitution gives
+\[
+ x_i=\beta+\sum_J a_J t_J .
+\]
+With one active coefficient, substitute $t_J=(x_i-\beta)/a_J$.
+With two, put $v=(x_i-\beta)/a_J$ and substitute
+$t_K=\tau(v-t_J)$, retaining the representative of $J$.
+With zero there is no change. These substitutions parameterize
+exactly the linear solutions at actual prefixes. The sign constraints
+therefore separate by block.
+
+Keep two polynomials $I_J(e)$ per block indicating feasibility of
+$t_J=e\in\sg$ at actual prefixes, initially both one.
+Enumerate the at most four assignments to the active representatives.
+For each distinct signed sum $q$ compute its feasibility indicator
+$E_q$ by taking products for conjunction and $1-\prod(1-I)$ for
+disjunction. For no active representatives use $q=0$ and $E_0=1$.
+In any fixed ordering of the sums put
+\[
+ q_*=\sum_q q E_q\prod_{q'\text{ before }q}(1-E_{q'}),\qquad
+ P=\prod_q\bigl(x_i-\beta-E_q q-(1-E_q)q_*\bigr).
+\]
+This repeats the first present root in every absent position.
+At a merge update the retained indicator to
+\[
+ I_J(e)\sum_{f=\pm1} I_K(f)\,\ell_{e+\tau f}(v),
+\]
+where $\ell_r$ is the Lagrange indicator of $r$ on $\{-2,0,2\}$.
+For fixed $e$ the two nodes are different, so this is again a Boolean
+indicator on all actual prefixes. Other surviving blocks are unchanged.
+Induction proves exactness. Computing $\beta$ and updating the affine
+expressions takes $O(n)$ gates per step with sharing. The rest takes
+constant size per step. Divisions use only nonzero rational constants
+of polynomial bit length. This proves the circuit claim.
+
+\subsection{A family requiring exponentially many expanded terms}
+
+The following example uses the common-order branch convention after
+Lemma~\ref{interp}. We count monomials in original variables after
+collection, separately per equation occurrence. The argument above
+ensures nonzero specialization on each branch at its actual prefixes.
+At the last level every root survives since there is no further test.
+
+\begin{proposition}\label{star}
+For every $m\ge2$ there is a split input on $m+1$ variables of optimal
+peak three. At peak three the last polynomial alone needs at least
+$2^m-m-1$ terms if monic, and at least $2^{m/2}/(m+1)^3$ even without
+monicity. At peak four two branches use $6m+4$ terms in total.
+\end{proposition}
+\begin{proof}
+Put $S_y=\sum_{j=1}^m y_j$, $\alpha=m+2$, $U=w+S_y$. Use the equations
+\[
+ U^2=\alpha^2,\qquad (U-\alpha y_j)^2=\alpha^2\quad(1\le j\le m).
+\]
+Thus $z_0=U/\alpha$ and $z_j=z_0-y_j$ are independent signs, and
+$w=2z_0+\sum_j z_j$. At a zero prefix of $k<m$ read $y$'s, each
+remaining $y$ has three values. The contributions $(2+k)z_0$ and
+one unread $z_j$ give $w$ at least four values. Hence $w$ must be
+last at peak three, and any such order succeeds by Lemma~\ref{interp}.
+The three first-coordinate values exhaust the degree budget, so exactly one branch covers zero.
+That branch alone must realize all three second-coordinate values there.
+It uses the entire second-level budget, excluding any other nonempty branch.
+
+Let the last polynomial $P(y,w)$ have $M$ terms. On $\{0,2\}^m$
+it has the root $r(y)=\alpha-S_y$. Away from the origin this is the
+only root, since a nonzero $y_j$ forces $z_0=1$. At the origin the
+roots are $\pm\alpha$. For monic $P$ of degree $d$ in $w$, the
+polynomial $[w^{d-1}]P+d r$ vanishes on the grid except at the
+origin, where it equals $2\alpha$ times the multiplicity of $-\alpha$.
+Such a polynomial needs at least $2^m$ terms. Reducing each positive
+power $y_j^k$ to $2^{k-1}y_j$ never increases support, and successive
+two-point interpolation gives a unique multilinear representative,
+a nonzero multiple of $\prod_j(1-y_j/2)$. Thus $M+m+1\ge2^m$.
+
+In general write $P(y,r(y)+t)=\sum_{j=0}^3 Q_j(y)t^j$. Off the origin
+on the grid this is a nonzero multiple of a power of $t$. At the origin
+it is a nonzero multiple of $t^a(t+2\alpha)^b$ with $a,b\ge1$.
+Then $Q_aQ_{a+b}$ isolates the origin. Each factor has at most
+$M(m+1)^3$ terms by expansion, giving the second bound.
+Finally take two branches indexed by $s=\pm1$ with equations
+$y_j(y_j-2s)=0$ and $w+S_y-\alpha s=0$. These realize $z_0=s$,
+with the claimed count and peak.
+\end{proof}
+Allowing a final filter changes this example. The equations
+$y_j^3-4y_j=0$, $U^2=\alpha^2$ and inequations
+$2U+\alpha y_j\ne0$ exclude precisely the forbidden choices
+$y_j=-2U/\alpha$ and have quadratic total expanded size.
+The two-branch bound at four does not assert a short single chain.
+
+\section{A common large fiber at every budget from four onward}\label{high}
+
+For fixed $K$ both split decisions belong to $\coNP$.
+Write $x(z)=b+A^{-1}z$ for the visible point of a sign word $z$.
+For a prescribed order a violation is witnessed by $K+1$ words
+whose images agree on earlier coordinates and have distinct next values.
+For the unrestricted problem, give a nonempty set $R$ of unread
+coordinate indices. For each $i\in R$ give $K+1$ words whose images
+agree outside $R$ and have pairwise distinct $i$th coordinates.
+Different $i$ may require different words and different common values.
+The first entry into $R$ defeats every order. Conversely, on a
+negative instance greedy selection stops by Lemma~\ref{interp}.
+Its unread set supplies such a certificate. Checking it takes polynomial
+time since the images are rational and $K$ is fixed.
+
+\begin{proposition}\label{gap}
+From a finite simple graph $G$ with at least one vertex and an integer $L\ge3$ one can construct
+a split input and a prescribed order $\pi$ in time polynomial in
+$|G|$ and $L$ such that
+\[
+ C_\Q(\pi)=C_\Q^*=
+ \begin{cases}
+ 4 & \text{if $G$ has no three-coloring},\\
+ 2^L & \text{if $G$ has a three-coloring}.
+ \end{cases}
+\]
+All points have positive integer coordinates. For fixed $L$ each
+quadratic uses boundedly many variables and has bounded integer
+coefficients after denominators are cleared.
+\end{proposition}
+\begin{proof}
+A collision of two distinct sign words corresponds to a nonzero ternary kernel
+vector, the unique-decoding criterion in \cite[Eq.~(1) in the preprint]{ud}.
+A related scalar problem asks for disjoint nonempty subsets of
+integers with equal sum. Woeginger and Yu \cite{wy} prove that problem
+NP-complete. Here we require every fiber to have at most two words
+and a designated sign to distinguish the two whenever a collision occurs.
+
+Use $d=1+10|V(G)|+3|E(G)|$ positions. Name them $h$,
+$x_{ij},y_{ij},t_{ij},p_i$ for vertices $i$ with $j=1,2,3$
+(one $p_i$ per vertex), and $q_{ikj}$ for edges $ik$ and colors $j$.
+These names denote positions of a hidden word. Take as rows of $H$
+the linear forms
+\begin{align*}
+ b_{ij}&=x_{ij}+y_{ij}-h,& g_{ij}&=t_{ij}-x_{ij}+y_{ij},\\
+ r_i&=p_i-x_{i1}-x_{i2},& s_i&=h-p_i-x_{i3},\\
+ f_{ikj}&=q_{ikj}-x_{ij}-x_{kj}.
+\end{align*}
+Appending the coordinate rows $F=\{h\}\cup\{x_{i1},x_{i2}:i\in V(G)\}$
+gives an invertible matrix. Indeed, one recovers successively
+$p_i,x_{i3},y_{ij},t_{ij},q_{ikj}$ by solving their defining rows.
+
+Consider a vector in $\ker H$ with entries $0,\pm1$. If $h=0$ then
+$y=-x$ and $t=2x$, forcing all $x,y,t$ to vanish and hence the
+entire vector to vanish. Otherwise negate if necessary to get $h=1$.
+Then $x+y=1$ makes the two entries complementary bits and $t=x-y$
+is legal. The $r_i,s_i$ rows force exactly one of the three $x$'s
+at vertex $i$ to be one. The edge rows forbid two ones in the same
+color at adjacent vertices. Conversely a coloring provides all entries
+by these formulas with $p_i=x_{i1}+x_{i2}$. Since half-differences of
+sign words realize exactly the ternary vectors, a collision exists
+precisely for a three-colorable graph. Every fiber has at most two words,
+since words with the same $h$ in a fiber coincide.
+
+Use $L$ disjoint copies of the word, denoted $z_{\ell a}$, where
+$a$ indexes a position. Define a square matrix $B$ by all $L$ copies
+of $H$ and the remaining rows
+\[
+ R_{\ell a}=z_{\ell a}+T \quad(a\in F),\qquad
+ T=\sum_{j=1}^L 2^j z_{jh},\qquad D=1+\sum_{j=1}^L 2^j .
+\]
+We recover $T=D^{-1}\sum_j 2^j R_{jh}$, then all positions in $F$,
+then the entire word. Use $A=B^{-1}$ and translate all readings by
+$D+1$ in \eqref{split}. The row absolute sums of $B$ are at most
+$D$, so all coordinates are positive integers.
+
+Read all $H$ rows before all $R$ rows. Each $H$ row has four
+unconditional values. Every $R$ row has at least $2^L$ unconditional
+values by varying the $h$ signs. Different such choices change $T$
+by a nonzero multiple of four, while the direct term changes by at
+most two. If $G$ has no three-coloring, the $H$ rows determine the points
+and the first coordinate of any order costs at least four.
+If $G$ is three-colorable, take the product of the same double fiber in
+each copy. These $2^L$ words agree on all $H$ rows. Each $R$ row
+separates them all by the same argument about $T$, since the two
+words of each double fiber differ in $h$. Thus the first $R$ row
+of \emph{any} order costs at least $2^L$. After all $H$ rows every
+fiber has at most $2^L$ words, giving the matching upper bound.
+
+Finally the inverse formulas use the $L$ common $R_{jh}$ readings
+and at most nine local readings per position. Indeed $x_{i3}$ uses
+$r_i,s_i$ and the two local supplementary $x$ readings besides $h$,
+and the edge formula uses at most two such lists and its own row.
+The $y,t$ formulas add at most two readings to a single list.
+The denominator divides $D$. Substitution, translation, clearing
+denominators and squaring give coefficient bit length
+$O(L+\log(L+1))$, proving the size assertions.
+\end{proof}
+
+Choose a constant $L$ with $2^L>K$ for any fixed $K\ge4$.
+The reduction from the complement of graph three-colorability
+\cite[Thm.~2.1]{gjs} proves the remaining split decisions of
+Theorem~\ref{main}. The displayed order solves the order search
+problem on this construction regardless of colorability.
+
+\section{Descent of a common degree}\label{descent}
+
+Consider a finite set of algebraic points stable over $\Q$. Fix a
+finite Galois extension $F/\Q$ containing the coordinates, with
+group $\Gamma$, and write $\Gamma_p$ for the subgroup fixing a
+prefix $p$ pointwise.
+
+\begin{lemma}\label{orbit}
+A degree $d$ at a level of a rational monic chain is possible precisely
+when, at every actual prefix $p$ of this level, the elements of $D_i(p)$
+can be given positive integer multiplicities summing to $d$ and
+constant on each $\Gamma_p$-orbit. Choices at different levels are
+independent.
+\end{lemma}
+\begin{proof}
+Every root at an actual prefix extends to a complete point because
+every later equation remains monic of positive degree over $\C$.
+The specialized polynomial has coefficients fixed by $\Gamma_p$,
+which forces the multiplicity condition. Conversely choose multiplicities
+at one prefix per orbit and transport them by $\Gamma$. Stabilizer
+invariance makes the transport well defined. Form the corresponding
+monic polynomials and interpolate their lower coefficients over $F$
+as in Lemma~\ref{interp}. Conjugating the interpolants coefficientwise
+still gives the required values, since at $p$ the conjugate evaluates
+to the conjugate of the value at the inverse image of $p$. Average
+over $\Gamma$ to obtain rational polynomials. Exactness follows at
+each level separately by extension from the previous projection.
+\end{proof}
+
+Thus for every Galois-stable finite set of algebraic points, including
+both input models, each order has finite rational peak. At any level a
+common multiple of all child counts permits equal multiplicities
+within each fiber. For widths one and two one can fill the degree to the width
+by repeating singletons as necessary. For width three the only
+possible obstruction to a cubic is a prefix with two children
+interchanged by some element of $\Gamma_p$. Call a coordinate
+\emph{admissible} if it passes these tests at budget three.
+For example, in the opening system $X$ fails after $U$ by conjugation
+over the rational prefix $U=2$.
+
+\begin{proposition}\label{persist}
+For a Galois-stable affine sign cube of algebraic points as above, with full column rank, let
+$I\subseteq J$ both be reachable in the sense of Section~\ref{widths}.
+If $i\notin J$ is admissible at $I$, it is admissible at $J$.
+Consequently arbitrary choices among admissible coordinates decide
+existence of a rational monic order at budget three.
+\end{proposition}
+\begin{proof}
+If the new width is at most two the claim holds. Otherwise both
+widths are three. The two active old blocks have equal weights up
+to sign. They must survive in \emph{different} new blocks, since
+otherwise at most one new weight could be nonzero.
+
+Take a two-child prefix on $J$ and restrict it to $I$. If the old
+prefix also has two children, the pair is unchanged and the stabilizer
+can only shrink. If it has three, both active old blocks were free.
+Their contributions give an arithmetic progression of three distinct
+values. Exactly one of the two active new blocks is now free.
+Its two choices change one old contribution while the other is fixed
+at one of its two old signs. Thus the surviving pair includes the
+middle term of the progression. That term is characterized uniquely
+by twice its value being the sum of the other two. The old stabilizer
+fixes it and so does the new one. No interchange is possible.
+
+At a greedy stop an alleged successful order has a first index
+outside the read set. Its earlier set and the stopped set are
+reachable. Persistence makes that index admissible at the stop,
+a contradiction. Success gives a chain by Lemma~\ref{orbit}.
+\end{proof}
+The argument establishes a choice rule. Efficiently recognizing a
+failed local test requires additional information about the field.
+We next bound the size of that information on negative instances.
+
+\subsection{Recovering square roots after a complex success}
+
+\begin{lemma}\label{roots}
+If \eqref{alg} has a complex order of peak at most three, one can
+compute in polynomial time a list of nonzero rationals of polynomial
+bit length such that each entry of a sign matrix $M$ for the points
+is a sum of at most two rational multiples of products of square
+roots of those rationals and their inverses.
+\end{lemma}
+\begin{proof}
+Find a successful complex order by Proposition~\ref{trace}.
+Using the nonsingular trace pairing, compute $a_i\in E$ with
+$f_i(y)=\Tr_E(a_i y/c)$. In split coordinates the sign coefficient
+at factor $\ell$ is $a_{i,\ell}/r_\ell$, with $r_\ell^2=c_\ell$.
+Assign each factor to the first row $i$ for which this coefficient
+is nonzero. Joint injectivity ensures that this assigns all factors.
+Before first use a factor is still a singleton block by
+Lemma~\ref{block}. Thus each row receives at most two factors, and
+if it receives two their coefficients have equal squares.
+
+Let $L_a$ denote multiplication by $a$ in $E$. The rational ideal
+\[
+ E_i=a_iE\cap\bigcap_{j\text{ earlier than }i}\ker L_{a_j}
+\]
+splits exactly into the factors assigned to $i$. For a nonzero such
+ideal compute its identity $e_i$ by solving the equations for an
+identity on a basis of the ideal. It exists over $\Q$ because they
+are rational linear equations solvable after extension of scalars.
+The equal-squares assertion gives
+\[
+ e_i a_i^2/c=q_i e_i\qquad(q_i\in\Q^\times),
+\]
+where rationality follows by comparing a nonzero coordinate of
+$e_i$. Thus $a_i e_i/\sqrt{q_i}$ squares to $c e_i$.
+For a one-dimensional ideal take $e_i$ itself as primitive idempotent.
+In dimension two choose a nonzero rational trace-zero element $w$ of
+the ideal. Its two components are $(v,-v)$ with $v\ne0$, so
+$w^2=d_i e_i$ for $d_i\in\Q^\times$. Its two primitive idempotents
+over $\C$ are
+\[
+ \tfrac12(e_i+w/\sqrt{d_i}),\qquad
+ \tfrac12(e_i-w/\sqrt{d_i}).
+\]
+Multiply each primitive idempotent by the chosen square root of
+$c e_i$ and apply all $f_j$ to obtain one column of $M$.
+This gives the claimed expressions using the $q_i,d_i$.
+Every ideal is computed directly from input data and trace duals.
+All linear systems and products have polynomial bit bounds by the
+same determinant argument as in Proposition~\ref{trace}.
+\end{proof}
+
+\begin{lemma}\label{signs}
+For any finite list of distinct positive primes, the square roots of
+these primes and of $-1$ admit all independent sign changes over $\Q$.
+The squarefree products of the roots form a basis of the resulting field.
+\end{lemma}
+\begin{proof}
+The square classes are independent by prime valuations and sign.
+Inductively, if the next root were already in the field, each sign
+change would take it to itself or its negative. The products in the
+current basis have pairwise distinct sign characters, so this common
+eigenvector would be a rational multiple of a single product.
+Squaring contradicts independence. The new root therefore doubles
+the degree, and each earlier sign change extends with either choice
+of the new sign by the quadratic relation.
+\end{proof}
+
+\begin{proposition}\label{cert}
+Both rational budget-three decisions for \eqref{alg} belong to $\coNP$.
+\end{proposition}
+\begin{proof}
+First run the corresponding complex test. Failure already proves
+a negative answer. On success use Lemma~\ref{roots} with a successful
+order, and supply in the certificate the prime factorizations of the
+absolute numerators and denominators of its nonzero radicands. List prime factors with repetitions in binary. Reject malformed lists or more factors than the bit length of the integer being factored, and reject factors longer than that length.
+The verifier checks products and primality in polynomial time
+\cite[Thms.~4.1, 5.1]{aks}. This requires no polynomial-time
+factorization algorithm. Fix the positive prime roots and
+$\sqrt{-1}=\mathrm i$. Rewrite radicals as rational multiples of
+products in Lemma~\ref{signs}, using these choices consistently.
+The resulting field can serve as $F$ in Lemma~\ref{orbit}.
+Elements of its Galois group require only one bit per basis radical.
+In particular, dependent square classes cannot be assigned unrelated
+signs.
+
+For the unrestricted problem provide an ordered reachable prefix
+with index set $I$ and at least one unread coordinate. The verifier
+checks reachability along this sequence and recomputes its blocks.
+For every unread coordinate of width greater than three there is
+nothing further to check. Any width at most two invalidates the
+certificate. At width three give a sign word and a group element.
+Use the pattern test of Lemma~\ref{block} at this word to verify that
+exactly one active block is free, so the prefix has two children.
+Check that the group element fixes all prefix coordinates and moves
+the chosen next value. Stability of the point set implies that it
+interchanges the two children.
+
+These checks are polynomial. Entries of $M$ start with at most two
+terms. Block coefficients and point evaluations use sums of at most
+$h$ such entries and a possible rational translation. Equality is
+tested by combining equal squarefree products using
+Lemma~\ref{signs}. Every rational scalar uses only polynomially many
+bits, and the verifier never enumerates the product basis.
+By Proposition~\ref{persist}, even a prefix verified only for complex
+reachability excludes every rational order if all remaining coordinates
+fail. Conversely a failed rational greedy run supplies precisely such
+a prefix and interchanges. For a prescribed complex-successful order,
+one failed width-three step on that order with its word and interchange
+suffices, and Lemma~\ref{orbit} guarantees one on every rational
+failure.
+\end{proof}
+
+\section{Hardness of rational descent at degree three}\label{hard}
+
+We now construct explicit products of quadratic systems. We give equations in the original variables and describe the
+algebra by rational factors of dimension at most two. Expanding the direct-product table takes polynomial time. Thus the
+reductions work for \eqref{alg} and for the indicated family of
+quadratic systems presented by their blocks.
+
+\subsection{Pairs encoding a choice of field}
+
+For positive integers $A,B$ take a fresh pair of variables $u,v$ and
+the equations
+\begin{equation}\label{pair}
+ Bu^2+Av^2=4AB,\qquad uv=0 .
+\end{equation}
+In $\Q[t]/(t^2-A/B)$ these express $(u+vt)^2=4A$.
+The solutions are $(\pm2\sqrt A,0)$ and $(0,\pm2\sqrt B)$.
+They come from two independent signs by
+$u=\sqrt A(a+b)$, $v=\sqrt B(a-b)$.
+A rational monic chain in the order $u,v$ is
+\[
+ u(u^2-4A)=0,\qquad v^2-4B+(B/A)u^2=0.
+\]
+After reading a product of such pairs, the field of a complete
+prefix is generated by choosing one of $\sqrt A,\sqrt B$ per pair.
+All choices occur.
+
+For a simple graph $G$, choose $d=2$ or $3$ and give each vertex $v$
+two private primes $P_v,Q_v>3$, all distinct. Form the external
+pairs of $G$ by taking parameters
+\begin{equation}\label{external}
+ (dP_v,dQ_v)\quad(v\in V(G)),\qquad
+ (dP_vP_w,dQ_vQ_w)\quad(vw\in E(G)).
+\end{equation}
+These can be constructed in polynomial time with coefficients of
+$O(\log(|V(G)|+2))$ bits. For completeness, the exponent of a prime
+$p$ in $\binom{2m}{m}$ is the sum over powers $p^j\le2m$ of
+$\lfloor 2m/p^j\rfloor-2\lfloor m/p^j\rfloor$, each at most one.
+Thus $4^m/(2m+1)\le\binom{2m}{m}\le(2m)^{\pi(2m)}$, where $\pi$
+counts primes. Sieving to a sufficiently large quadratic bound in the
+number required therefore suffices.
+
+\begin{lemma}\label{color}
+Every complete external point of $G$ generates a field containing
+$\sqrt d$ if and only if $G$ has no three-coloring.
+\end{lemma}
+\begin{proof}
+By the Galois correspondence in the field of all the prime roots,
+a choice omits $\sqrt d$ exactly when some sign change fixes its
+selected roots and flips $\sqrt d$. Thus a bad choice exists
+precisely when one such flip fixes at least one option per pair.
+By Lemma~\ref{signs} the flip bits $x_v,y_v\in\mathbb F_2$ on
+$\sqrt{P_v},\sqrt{Q_v}$ are unrestricted. At a vertex the condition is
+$1+x_v=0$ or $1+y_v=0$. At an edge it is $1+x_v+x_w=0$ or
+$1+y_v+y_w=0$. These say that the vertex vectors are nonzero and
+adjacent vectors are distinct. The three nonzero vectors give the
+three colors, in both directions.
+\end{proof}
+
+\subsection{A triple requiring a particular root}
+
+Add original variables $U,X,Y$ and use the abbreviations
+$W=(Y-3U-X)/3$ and $V=X-2W$. Impose
+\begin{equation}\label{triple}
+ dU^2+V^2=4d,\qquad UV=0,\qquad W^2=d .
+\end{equation}
+This is \eqref{pair} with $(A,B)=(1,d)$ and a one-dimensional
+square, followed by an invertible rational readout. For independent
+signs $a,b,c$ the coordinates are
+\begin{align*}
+ U&=a+b,& V&=\sqrt d(a-b),& W&=\sqrt d\,c,\\
+ X&=V+2W,& Y&=3U+V+5W .
+\end{align*}
+All points are real and simple, since the pairs and the triple become
+independent sign equations by invertible linear changes and invertible
+linear combinations of equations. The following table lists values
+before $Y$ is read.
+\[
+\begin{array}{ccl}
+ U & X/\sqrt d & (Y-3U)/\sqrt d\\ \hline
+ 0 & 0,\ \pm4 & \pm3,\ \pm7\\
+ \pm2 & \pm2 & \pm5
+\end{array}
+\]
+Here each column lists a marginal set. After $U,X$ there are at most
+two possible $Y$'s, since at most two choices of $W$ remain and
+$V=X-2W$.
+
+\paragraph{An explicit chain for the introductory example.}
+Take $d=2$ and adjoin a separate original coordinate $R$ satisfying
+$R^2=2$. Read $R,U,X,Y$ and start with $R^2-2$ and $U(U^2-4)$.
+Write $A_0=U^2/4$, $B_0=(1-A_0)X^2/32$. The last two polynomials are
+\begin{align*}
+ &(1-A_0)X(X^2-32)+A_0(X^2-8)(X-2R),\\
+ &\bigl(Y-A_0(3U+5X/2)-7B_0X/4\bigr)^2-18(1-A_0-B_0).
+\end{align*}
+The cubic is monic because its leading coefficients add to one.
+When $U=\pm2$ the chosen $R$ supplies the repeated root $2R$ and
+$Y=3U+5X/2$. For $U=0$ and $X\ne0$ one has $X=4W$ and $Y=7W$.
+The remaining case $U=X=0$ gives $Y=3W=\pm3\sqrt2$.
+These formulas show directly how a disconnected quadratic can make
+the cubic possible in the original variables.
+
+\begin{proposition}\label{onegraph}
+Take the external pairs of $G$ with $d=2$ and the triple
+\eqref{triple}. The complex optimum is three. The rational optimum
+is three for a graph with no three-coloring and four for a three-colorable graph.
+The order reading all pairs as $u,v$ and then $U,X,Y$ is optimal
+in every case.
+\end{proposition}
+\begin{proof}
+Every initial coordinate has at least three values. At budget three,
+within the triple $U$ must precede $X$, since $X$ alone has five
+values and $Y$ has at least four even at $U=0$. The same four values
+force $Y$ to follow $X$. Interleaved external coordinates cannot
+remove any of these possibilities because the point set is a product.
+
+If $G$ is three-colorable, choose a bad complete external point from
+Lemma~\ref{color}. Restrict it to whatever external coordinates have
+been read before $X$ and set $U=2$. The resulting prefix field still
+omits $\sqrt d$. The two children $\pm2\sqrt d$ are interchanged,
+so Lemma~\ref{orbit} forces even degree. At $U=0$ with the same
+external values three children force degree at least three. A common
+monic degree therefore costs at least four.
+
+In the displayed order, if $G$ has no three-coloring, all complete external
+prefix fields contain $\sqrt d$. The pairs at $U=\pm2$ may be
+padded to degree three, and the triple of children at $U=0$ needs
+no padding. If $G$ is three-colorable, degree four always works by doubling
+both members of a pair or repeating the zero of the triple. The
+other levels have the asserted bounds by the pair chains, the three
+rational $U$ values and the width-two test for $Y$. Over $\C$ the
+order always works with degree three by Lemma~\ref{interp}.
+\end{proof}
+
+The graph joining variables in a common equation consists of disjoint
+edges and a triangle. In particular the obstruction is present even
+with only one component of size three. Proposition~\ref{onegraph}
+and \cite[Thm.~2.1]{gjs} prove hardness for both decision versions.
+Together with Proposition~\ref{cert} and the width-one and width-two
+cases of Lemma~\ref{orbit}, this completes Theorem~\ref{main}.
+
+\section{Choosing the earlier coordinate}\label{order}
+
+To force a choice of order, use two graphs $G_1,G_2$ with
+$d_1=2$, $d_2=3$ and disjoint sets of private primes. For each graph
+include its external pairs, its triple with subscript $i$, and a
+fourth variable $Z_i$ subject to
+\begin{equation}\label{cross}
+ (Z_i-X_i)^2=d_{3-i}.
+\end{equation}
+This adds an independent one-dimensional square with a rational
+readout. No equation contains variables from both graphs. Clearing
+the fixed denominators gives sparse integer quadratics. Each triple
+is now a triangle with a pendant edge, so the entire graph has
+treewidth two. All points remain real and simple.
+
+\begin{proposition}\label{early}
+For $i=1,2$, there exists a rational peak-three order with $X_i$
+earlier than $X_{3-i}$ if and only if $G_i$ has no three-coloring.
+The complex optimum is always three and the rational optimum is
+four exactly when both graphs are three-colorable.
+\end{proposition}
+\begin{proof}
+In a rational order of peak at most three, consider the first
+among the six coordinates $X_i,Y_i,Z_i$ of
+the two groups. Only external coordinates and some $U$'s can have
+been read. Neither $Y_i$ nor $Z_i$ can be first. At $U_i=0$ the
+former has four values. The latter is a three-element real set of
+$X_i$ values translated by each of two distinct real numbers, giving
+at least four values in the union. Such prefixes exist whether or
+not $U_i$ has been read. Since $X_i$ alone has five values, the
+first of the six must be some $X_i$ following $U_i$.
+
+If $G_i$ is three-colorable, the flip from Lemma~\ref{color} fixes a bad
+complete external point of that side. It extends by the identity
+on the other side's prime roots, so it fixes any external point of
+the other graph as well. Restrict to the read coordinates and take
+$U_i=2$ with any already read other $U$. All these $U$ values are
+rational. The obstruction of Proposition~\ref{onegraph} applies before
+any coordinate in the six has supplied another radical. This proves
+necessity for the earlier $X$.
+
+Conversely suppose $G_i$ has no three-coloring. Read all external pairs, then
+for $j=3-i$ take
+\[
+ U_i,\ X_i,\ Y_i,\ Z_i,\quad U_j,\ X_j,\ Y_j,\ Z_j .
+\]
+The first triple works by Lemma~\ref{color}, and \eqref{cross} is
+monic quadratic. Every resulting prefix field now contains
+$Z_i-X_i=\pm\sqrt{d_j}$. Thus the second triple works even if
+$G_j$ is three-colorable. If both graphs are three-colorable, use degree four
+at the first $X$ and the same construction thereafter. Every initial
+coordinate has at least three values, and over $\C$ either order
+works at three. This proves all claims.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{search}]
+Start with a Boolean formula in 3-CNF. At each variable restrict the
+current formula to each of its two possible values. Convert these
+two formulas to graphs by the polynomial reduction of
+\cite[Thm.~2.1]{gjs}, with satisfiability equivalent to
+three-colorability. Short clauses can be padded by repeated literals
+and constants handled by fixed yes and no graphs. Query the algorithm
+on the paired system above. Keep the assignment belonging to the
+\emph{later} $X$, using a fixed fallback on a malformed answer.
+
+If exactly one restriction is satisfiable, the promise holds and
+Proposition~\ref{early} forces the earlier side to be the unsatisfiable
+one. If both are satisfiable, any answer suffices and the promise
+need not hold. If neither is satisfiable no continuation can lead
+to acceptance. Verify the final assignment directly. This is a
+polynomial-time Turing reduction using a time bound on all inputs,
+including those outside the promise. It proves $\PP=\NP$ under the
+stated hypothesis.
+
+An order of ratio strictly less than $4/3$ must have integer peak
+at most three when the optimum is three, so it supplies the required
+comparison. Starting with either side after all external pairs gives
+peak at most four by the construction in Proposition~\ref{early},
+which attains the boundary guarantee.
+\end{proof}
+
+The randomized version also assumes a polynomial time bound on all
+inputs and uses the same fallback. If the promised comparison succeeds
+with probability at least $2/3$, then $\NP=\mathsf{RP}$. For $N\ge1$
+variables use $36N$ independent trials per step and a majority vote
+with a fixed tie rule. Conditional on any history with exactly one
+satisfiable restriction, the expected number correct exceeds half by
+at least $6N$ and the variance is at most $9N$. Chebyshev's inequality
+bounds the error by $1/(4N)$. If both restrictions are satisfiable,
+either answer works. A union bound gives success probability at least
+$3/4$ on satisfiable inputs. Direct verification rules out false
+acceptance, and accepting random bits are witnesses for the reverse
+inclusion.
+
+\section{Finding an order for a split cube}\label{splitorder}
+
+The order in Proposition~\ref{gap} is optimal for either answer to the
+coloring problem. To make the order itself reveal information, we
+combine two graphs. In addition to the ordinary rows of the two graphs, we use two groups of coordinates.
+Reading the right group after the ordinary rows resolves the ambiguity
+in the other graph. Entering the wrong group, even at a single
+coordinate, exposes a large fiber.
+
+Write $W(\pi)=C_\Q(\pi)=C_\C(\pi)$ and $W_*=\min_\pi W(\pi)$ for
+\eqref{split}, using Lemma~\ref{interp}. The same costs apply under
+the common-order branch convention of Section~\ref{widths}.
+
+\begin{theorem}\label{splitsearch}
+Fix $0<\epsilon<1$. Suppose a deterministic algorithm runs in
+polynomial time on all inputs and, whenever $W_*=4$, returns an order
+satisfying
+\[
+                  W(\pi)\le 4\cdot 2^{n^{1-\epsilon}} .
+\]
+Then $\PP=\NP$. A randomized algorithm with the same time bound and success
+probability at least $2/3$ on the promise implies
+$\NP=\mathsf{RP}$. These implications hold even for $n$ quadratic
+equations in $n$ variables with $2^n$ simple positive integer points.
+After clearing denominators, the number of variables and terms per
+equation, the absolute values of all coefficients and the number of
+equations involving each variable are bounded by absolute constants.
+\end{theorem}
+
+In particular the same implications hold for any fixed budget
+$K\ge4$ or fixed approximation factor, still requiring success only
+when $W_*=4$. The algorithm need supply neither the cost nor the chain.
+
+\subsection{Keeping the inverse sparse}
+
+Start from the rows $H$ and supplementary positions $F$ in the proof
+of Proposition~\ref{gap}. We first modify one copy of this construction
+for a graph $G$. In each row designate as pivot the position solved
+for in the inverse construction, respectively $p_i,x_{i3},y_{ij},
+t_{ij},q_{ikj}$ in rows $r_i,s_i,b_{ij},g_{ij},f_{ikj}$.
+Every position outside $F$ is a pivot exactly once.
+
+Replace each of the two nonpivot occurrences in every row by a fresh
+position, included in the enlarged $F$. For each original position
+form a path starting at it and continuing through its replacements
+in any order. For consecutive positions $u,v$ on a path introduce
+three new positions $a,b,c$ and append to $H$ the three rows
+\begin{equation}\label{substitute}
+                    a-u+v,\qquad c-a-u,\qquad b-c+v .
+\end{equation}
+These are linear readings of independent hidden signs. Equalities
+between replacements and originals are imposed only on
+\emph{differences} of words in the same fiber.
+
+Indeed, for a ternary kernel vector, \eqref{substitute} gives
+$a=u-v$, $c=a+u$, $b=2(u-v)$. Hence $u=v$ and
+$(a,b,c)=(0,0,u)$. Conversely every ternary kernel vector of the
+original matrix extends uniquely in this way. The enlarged $H$
+therefore has the same two key properties as before. Its readings
+together with $h$ determine a sign word uniquely, and a double fiber
+exists exactly when $G$ is three-colorable. In that case its two
+words have opposite $h$. All ordinary rows still have three distinct
+positions with coefficients $\pm1$.
+
+The matrix of the enlarged $H$ followed by the enlarged $F$ is square
+and invertible. Each replacement adds a position and a supplementary
+row, and each path edge adds three positions and three rows. Given
+the readings, recover each old pivot from its row and two supplied
+replacements. Recover each edge triple from its three readings and
+its two endpoints. This last step never uses a triple on another edge.
+Each replacement occurs in one old row and at most two path edges.
+Each original position occurs in at most its pivot row and the first
+edge of its path. Thus every recovered position uses boundedly many
+readings, and each reading affects boundedly many recovered positions,
+including any edge triples reached through a pivot. All inverse
+coefficients are bounded integers. The new word length is linear in
+the number of vertices and edges.
+
+\subsection{Two groups of coordinates}
+
+Take two nonempty graphs $G_1,G_2$ with modified word lengths $d_1,d_2$.
+Use $L\ge3$ independent copies on each side. For now all positions
+are unshifted signs. Denote the column of the $L$ distinguished
+$h$ positions on side $i$ by $z_i$. We need a matrix whose every
+row separates all sign words while its inverse uses only nearby
+entries. Let $J$ be the $L$ by $L$ matrix with ones on the first
+subdiagonal and zeros elsewhere. Put
+\[
+ D=(I-2J)^{-1},\qquad M=16D^\top D,\qquad
+ P=M^{-1}=(I-2J)(I-2J^\top)/16 .
+\]
+Then $D_{jk}=2^{j-k}$ for $k\le j$ and zero otherwise.
+The matrix $P$ is tridiagonal with absolute row sums at most $9/16$.
+For any nonzero $\delta\in\{0,\pm1\}^L$, negate it if necessary so
+its first nonzero entry is one. Starting there, $D\delta$ remains
+at least one because each step doubles the last entry and adds
+at least $-1$. Earlier entries are zero. Every coordinate of
+$D^\top D\delta$ includes a positive multiple of the last entry of
+$D\delta$ and all other contributions are nonnegative. Consequently
+every coordinate of $M\delta$ is at least $16$, whereas
+$|(P\delta)_j|\le9/16$. Taking half-differences proves that each
+individual row of both $M$ and $M+P$ separates all sign words.
+
+Include all ordinary rows $H$ of all copies. The remaining readings
+start with
+\begin{equation}\label{groupread}
+ Y_1=16(Mz_1+z_2),\qquad Y_2=16(z_1+(M+P)z_2).
+\end{equation}
+For each copy on side $i$, start with $R_0$ equal to its entry of
+$Y_i$. List the other supplementary positions of that copy, excluding
+$h$, as $u_1,\ldots,u_s$ and include the readings
+\[
+                    R_j=2R_{j-1}+u_j\qquad(1\le j\le s).
+\]
+Group $i$ consists of its $Y_i$ entries and all these $R_j$, $j\ge1$.
+There is one group coordinate per supplementary position. The
+entire forward matrix $B$ is therefore square of size
+$n=L(d_1+d_2)$. Its inverse first recovers
+\[
+ z_1=\big((P+P^3)Y_1-P^2Y_2\big)/16,\qquad
+ z_2=\big(-P^2Y_1+P Y_2\big)/16 .
+\]
+Indeed, subtracting $P Y_1$ from $Y_2$ gives $16 M z_2$.
+Then $u_j=R_j-2R_{j-1}$, and the preceding local inverse finishes
+the reconstruction. The first three powers of $P$ have bounded bandwidth and bounded numerators and denominators.
+They and the difference map thus have bounded row and column support sizes and bounded numerators and denominators.
+These two bounds pass to $B^{-1}$ through the fixed number of compositions with the local inverse.
+Indeed, support sizes at most multiply, and each entry is a sum of boundedly many products of bounded rational height.
+We impose no bandwidth bound on $B^{-1}$.
+
+To obtain positive integer points, apply $B$ to the signs shifted
+to $\{0,2\}$ and add eight to every output. Ordinary readings before
+the final translation lie in $[-6,6]$. All group readings before
+translation are nonnegative integers, since $D^\top D$ has all
+entries at least one and $16P$ is integral. In original variables
+the equations are
+\begin{equation}\label{sparseinput}
+ \big((B^{-1}(x-8\cdot\mathbf{1}))_j-1\big)^2=1\qquad(1\le j\le n).
+\end{equation}
+These have the form \eqref{split} with $A=B^{-1}$ and
+$b=8\cdot\mathbf{1}+B\mathbf1$. The forward entries and the center can
+have $O(n)$ bits by the powers in $D$ and the doubling recurrence.
+The entry bounds just proved control the coefficients in the expanded
+equations. The row and column support bounds control their sizes and
+variable occurrences, even after squaring and clearing
+denominators. Invertibility gives exactly $2^n$ points with nonsingular
+Jacobian. The construction takes polynomial time in the graph sizes
+and $L$. All shifts are fixed translations of the readings and hence
+preserve every fiber comparison.
+
+\subsection{The first group encountered}
+
+\begin{lemma}\label{firstgroup}
+If at least one graph has no three-coloring, then $W_*=4$.
+If the first group coordinate in an arbitrary order belongs to a
+three-colorable side, then $W(\pi)\ge2^L$.
+\end{lemma}
+\begin{proof}
+Suppose $G_i$ is three-colorable. Take a double ordinary fiber in
+each of its $L$ copies and fix all positions on the other side.
+The resulting $2^L$ points agree on \emph{all} ordinary readings.
+Their $z_i$ run over all sign words before translation. By
+\eqref{groupread} every entry of $Y_i$ separates these points.
+Every subsequent $R_j$ in its copy does so as well. In fact
+differences of readings are even integers, and doubling a nonzero
+such difference and adding $0$ or $\pm2$ cannot give zero. Thus
+the first group coordinate, if from side $i$, has at least $2^L$
+children at a single prefix, regardless of which ordinary rows
+preceded it.
+
+If $G_i$ has no three-coloring, read all ordinary coordinates first.
+They cost at most four per level and determine every position on
+side $i$. Read all entries of $Y_i$ next. Each has at most two
+values left and reveals the other side's $h$ in the corresponding
+copy. The ordinary readings and these $h$'s determine every remaining
+position. This gives peak at most four. For the reverse bound, every
+ordinary coordinate has four unconditional values, and every group
+coordinate has at least $2^L$ by varying its own side's $h$ signs
+with all other hidden signs fixed. The first coordinate costs at
+least four.
+\end{proof}
+
+The strict threshold is sharp when exactly one graph is three-colorable.
+Read all ordinary coordinates and then one $Y$ entry on the
+three-colorable side. The other side is already determined. That
+entry separates the at most $2^L$ remaining choices of $h$ on its
+own side and hence determines all remaining signs. The peak is
+exactly $2^L$ by Lemma~\ref{firstgroup}.
+
+\begin{proof}[Proof of Theorem~\ref{splitsearch}]
+Put $d=d_1+d_2$ and take $L=d^a$ for a fixed positive integer $a$
+with $a/(a+1)>1-\epsilon$. Since $n=d^{a+1}$,
+\[
+                   2^L>4\cdot 2^{n^{1-\epsilon}}
+\]
+for all sufficiently large $d$. Padding with a fixed number of
+isolated vertices handles the small cases. For a fixed budget $K$
+or fixed ratio $\rho$, a constant $L\ge3$ with
+$2^L>\max\{K,4\rho\}$ suffices instead.
+
+To decide a 3-CNF formula, assign its variables successively.
+For the two possible values of the next variable convert the two
+restrictions into graphs by \cite[Thm.~2.1]{gjs}. Satisfiability
+corresponds to three-colorability. Repeat literals in short clauses
+and use fixed graphs for constants. Apply the algorithm to the paired
+system and keep the assignment on the side \emph{opposite} the first
+group in its order. Use a fixed fallback for malformed output.
+If just one restriction is satisfiable, the promise holds and
+Lemma~\ref{firstgroup} forces the first group to indicate the
+unsatisfiable restriction. If both are satisfiable, either choice
+works. Check the final assignment directly. This polynomial-time
+Turing reduction needs no test of the returned order's peak.
+
+For a randomized algorithm and $N\ge1$ variables, use $36N$ fresh
+independent trials and a majority vote at each step. Conditional
+on any history with exactly one satisfiable restriction, the expected
+number of correct choices is at least $24N$ and its variance at most
+$9N$. Chebyshev's inequality bounds the chance of a wrong majority,
+including a tie, by $1/(4N)$. A union bound gives success probability
+at least $3/4$ for a satisfiable formula. Final verification rules out
+false acceptance. This puts SAT in $\mathsf{RP}$, giving the stated
+equality since accepting random bits are witnesses.
+\end{proof}
+
+\section{Scope and open questions}
+
+In the three-colorable case of Proposition~\ref{gap}, one large fiber forces a costly first
+entry into the supplementary rows. General negative split instances
+need only the separate witnesses of Section~\ref{high}. In
+Section~\ref{splitorder} the first group reveals a choice between
+two graphs. The sparse construction bounds input size locally,
+without bounding treewidth or the expanded length of a successful
+chain. In contrast, Theorem~\ref{search} uses a pair of named
+coordinates in small disconnected components. Substituting actual
+prefix values can enlarge the field over which a conjugate pair
+is considered, even though all equations have rational coefficients.
+
+For the multiplication-table input and fixed budgets above three
+we have only proved hardness. We leave open the matching upper bounds.
+How does rational descent change when several chains are allowed? No solver running time follows from
+the peak alone.
+
+\paragraph{Verification and disclosure.}
+Selected local identities and combinatorial implications in the
+split examples and the graph reductions were checked in Lean,
+including the sign constraints, the conjugate-pair obstruction and
+the assignment-selection rule. Further checks cover the replacement
+constraint, separation inequalities and local list arguments.
+The interpolation and trace arguments,
+field construction, certificate bounds and complete complexity
+reductions are mathematical proofs on paper.
+Generative AI tools were used in developing theorem proofs, writing Lean code, and drafting the manuscript.
+
+\appendix
+\section{Explicit lists of candidate orders}\label{splitlists}
+
+A list generator returns candidate orders. Its list hits a bound $B$
+if at least one listed
+permutation has peak at most $B$. The list is explicit, its length
+counts permutations, and the generator need not identify a successful
+one. We retain the input restrictions of Theorem~\ref{splitsearch},
+the promise $W_*=4$ and a polynomial time bound on all inputs. On every input we discard strings that do not encode permutations of the original variables. Outside the promise the resulting list may be empty.
+
+\begin{theorem}\label{listsearch}
+The following implications hold for split cubes.
+\begin{enumerate}
+\item For any fixed $0<\delta\le1$ and any fixed $K\ge4$, a
+deterministic generator of $O(n^{1-\delta})$ candidates guaranteed
+to hit $K$ implies $\PP=\NP$. Here $n$ counts original variables.
+\item For any fixed $0<\epsilon<1$, a randomized generator of polynomially many
+candidates in the input bit length that hits $4\cdot2^{n^{1-\epsilon}}$
+with probability at least $2/3$ implies $\NP=\mathsf{RP}$. This
+includes deterministic generators guaranteed to hit the bound.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Take a product of paired systems on disjoint variables by a block
+diagonal matrix. Each next-value set is exactly that of the
+corresponding block at its restricted prefix, since an extension
+within the block combines freely with points realizing the other
+prefixes. The peak of an interleaved order is therefore the maximum
+of the restricted peaks, and concatenating optimal orders gives the
+same maximum rule for optima. All local sparsity bounds persist.
+Use the same $L$ in every block.
+
+\emph{Deterministic pruning.}
+Fix $2^L>K$ with $L\ge3$. Following the use of pruning in SAT
+self-reductions \cite[proof of Theorem 2.1]{grochow}, we preserve the existence of a
+satisfiable restriction. Suppose we have $m\ge2$ Boolean conditions.
+Encode their indices by distinct strings of length
+$\lceil\log_2 m\rceil$. For each bit form two disjunctions, one for
+each bit value, over the conditions with that bit. Convert them to
+graphs and take one paired system per bit. If exactly one condition
+is satisfiable, every pair has exactly one three-colorable graph,
+and the product has optimum four. By Lemma~\ref{firstgroup}, in
+every order of peak below $2^L$, taking the side opposite the first
+group in each block recovers the bits of that unique index. Decode
+every listed permutation and discard invalid indices. The resulting
+set is no larger than the list. In the unique case, any list hitting $K$ therefore recovers the
+satisfiable index.
+
+Let $N$ be the encoding length of the initial formula, and take the
+conditions to be restrictions by partial assignments. Each pair of
+disjunctions uses $O(mN)$ Boolean gates of fan-in at most two.
+The graphs have $O(mN)$ vertices and edges. To see the linear bound,
+encode each gate by forbidding the inconsistent input and output
+tuples, with a clause of length at most three per tuple, and require
+the output to be true. Repeat literals to fill short clauses.
+Use a triangle of colors true, false and base. For each variable,
+join its two literal vertices to each other and to base.
+For inputs $x,y$ use a fresh triangle $p,q,z$ and edges $xp,yq$.
+Equal input colors force $z$ to that color. Distinct input colors
+allow any color for $z$, since the remaining two colors can be
+assigned to $p,q$ avoiding their respective forbidden colors.
+Combine the first two literals of a clause this way and then
+combine the result with the third, forcing the last output true by
+edges to false and base. Three false inputs cannot extend. Otherwise
+one may use Boolean disjunction at each triangle. This uses constant
+size per clause and preserves satisfiability, including repeated
+literals. The same construction also applies to circuits below.
+
+For fixed $L$ the product has $n=O(mN\log m)$ variables. Choose
+$m=\lceil N^a\rceil$ for a fixed positive integer $a$ with
+$a\delta>1-\delta$. Then $n^{1-\delta}=o(m)$, so the list length
+on promised instances is less than $m$ for sufficiently large $N$.
+Truncate any longer list to $m-1$ permutations before decoding. Even an empty list leaves an index available for deletion. Handle the finitely many
+small lengths by exhaustive search.
+
+Starting from the empty assignment, branch each retained prefix on
+the next variable. Whenever at least $m$ prefixes remain, apply the
+construction to any $m$ of them and delete \emph{one} whose index
+was not returned. If exactly one of these prefixes extends to a
+solution it cannot be deleted. If at least two extend, at least one
+survives. With no extendible prefix in the batch the deletion is
+harmless. Reduce to at most $m-1$ prefixes before branching again.
+This takes at most $m$ deletions per variable. Directly checking the
+remaining complete assignments proves the first claim.
+
+\emph{Isolation for longer lists.}
+First suppose a Boolean condition on $N\ge1$ input bits has a unique
+satisfying assignment. For each bit, pair the graphs of the two
+restrictions of the entire condition at that bit and take the product
+of these $N$ systems. Write $D_0$ for the sum of the modified word
+lengths of all graphs before replication. Use $L=D_0^a$ with $a$
+as in Theorem~\ref{splitsearch}, padding if necessary. Now
+$n=D_0^{a+1}$ and the required bound is strictly below $2^L$.
+A hitting list decodes to a list containing the unique assignment.
+All decoded assignments can be checked in polynomial time.
+
+For completeness use the isolation argument of Valiant and Vazirani
+\cite[Theorem 1.1 and Section 2]{vv}. For a formula with $s>0$ solutions on $N$ bits, try
+each $k=1,\ldots,N+1$. Append the condition $Ax+b=0$ over
+$\mathbb F_2$, using a fresh uniform $k$ by $N$ binary matrix and
+an independent uniform $k$-bit vector. The images of any two distinct
+inputs are independent and uniform, since their difference is mapped
+uniformly and the translation is independent. If $X$ counts surviving
+solutions, consider for the analysis the trial with $2s\le2^k<4s$. The algorithm runs all trials without knowing $s$. Then
+\[
+ \Pr(X=1)\ \ge\ \mathbb E X-\mathbb E[X(X-1)]
+ =s2^{-k}-s(s-1)2^{-2k}
+ \ \ge\ s2^{-k}(1-s2^{-k})\ \ge\ 1/8 .
+\]
+The first inequality holds pointwise for the corresponding indicator
+and integer counts. The parity constraints use polynomial-size
+circuits. Uniqueness is needed only for the original input bits, since
+only satisfiability of each restriction is passed to the graphs.
+Run the list procedure for each trial with independent randomness
+and verify decoded assignments against the original formula.
+One complete round succeeds with probability at least
+$(1/8)(2/3)=1/12$. Nine independent rounds give success probability
+above one half, and an unsatisfiable formula is never accepted.
+\end{proof}
+
+\small\begin{thebibliography}{99}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{aks}
+M. Agrawal, N. Kayal and N. Saxena.
+PRIMES is in P.
+\emph{Annals of Mathematics} 160 (2004), 781--793.
+\doi{10.4007/annals.2004.160.781}.
+
+\bibitem{bst}
+A. Bostan, M. F. I. Chowdhury, J. van der Hoeven and \'E. Schost.
+Homotopy techniques for multiplication modulo triangular sets.
+\emph{Journal of Symbolic Computation} 46 (2011), 1378--1402.
+\doi{10.1016/j.jsc.2011.08.015}.
+\href{https://cs.uwaterloo.ca/~eschost/publications/mul.pdf}{Author version}.
+
+\bibitem{bf}
+E. A. Boyd and U. Faigle.
+An algorithmic characterization of antimatroids.
+\emph{Discrete Applied Mathematics} 28 (1990), 197--205.
+\doi{10.1016/0166-218X(90)90002-T}.
+
+\bibitem{cp}
+D. Cifuentes and P. A. Parrilo.
+Chordal networks of polynomial ideals.
+\emph{SIAM Journal on Applied Algebra and Geometry} 1 (2017), 73--110.
+\doi{10.1137/16M106995X}.
+\href{https://arxiv.org/abs/1604.02618v2}{arXiv:1604.02618v2}.
+
+\bibitem{gjs}
+M. R. Garey, D. S. Johnson and L. Stockmeyer.
+Some simplified NP-complete graph problems.
+\emph{Theoretical Computer Science} 1 (1976), 237--267.
+\doi{10.1016/0304-3975(76)90059-1}.
+
+\bibitem{ud}
+M. Kulhandjian, C. D'Amours and H. Kulhandjian.
+Uniquely decodable ternary codes for synchronous CDMA systems.
+In \emph{IEEE PIMRC} (2018), 1--6.
+\doi{10.1109/PIMRC.2018.8580794}.
+\href{https://arxiv.org/abs/1902.09526v1}{arXiv:1902.09526v1}.
+
+\bibitem{mou}
+C. Mou, Y. Bai and J. Lai.
+Chordal graphs in triangular decomposition in top-down style.
+\emph{Journal of Symbolic Computation} 102 (2021), 108--131.
+\doi{10.1016/j.jsc.2019.10.011}.
+\href{https://arxiv.org/abs/1811.11023v1}{arXiv:1811.11023v1}.
+
+\bibitem{ps}
+A. Poteaux and \'E. Schost.
+On the complexity of computing with zero-dimensional triangular sets.
+\emph{Journal of Symbolic Computation} 50 (2013), 110--138.
+\doi{10.1016/j.jsc.2012.05.008}.
+\href{https://cs.uwaterloo.ca/~eschost/publications/equiproj.pdf}{Author version}.
+
+\bibitem{wy}
+G. J. Woeginger and Z. Yu.
+On the equal-subset-sum problem.
+\emph{Information Processing Letters} 42 (1992), 299--302.
+\doi{10.1016/0020-0190(92)90226-L}.
+
+\bibitem{selman}
+A. L. Selman. Reductions on NP and P-selective sets.
+\emph{Theoretical Computer Science} 19 (1982), 287--304.
+\doi{10.1016/0304-3975(82)90039-1}.
+
+\bibitem{grochow}
+J. A. Grochow.
+NP-hard sets are not sparse unless P = NP.
+An exposition of a simple proof of Mahaney's theorem, with applications.
+\href{https://arxiv.org/abs/1610.05825v1}{arXiv:1610.05825v1} (2016).
+
+\bibitem{vv}
+L. G. Valiant and V. V. Vazirani.
+NP is as easy as detecting unique solutions.
+\emph{Theoretical Computer Science} 47 (1986), 85--93.
+\doi{10.1016/0304-3975(86)90135-0}.
+\href{https://ics.uci.edu/~vazirani/ValVaz.pdf}{Journal scan}.
+
+\bibitem{av}
+P. Aubry and A. Valibouze.
+Using Galois ideals for computing relative resolvents.
+\emph{Journal of Symbolic Computation} 30 (2000), 635--651.
+\doi{10.1006/jsco.2000.0376}.
+
+\bibitem{lexgame}
+B. Felszeghy, B. R\'ath and L. R\'onyai.
+The lex game and some applications.
+\emph{Journal of Symbolic Computation} 41 (2006), 663--681.
+\doi{10.1016/j.jsc.2005.11.003}.
+\href{https://math.bme.hu/~fbalint/publ/lexgame.pdf}{Author version}.
+\bibitem{height}
+The Stacks Project Authors. \emph{The Stacks Project},
+\href{https://stacks.math.columbia.edu/tag/0BBZ}{Tag 0BBZ}, Lemma 10.60.12(1).
+\end{thebibliography}
+\end{document}

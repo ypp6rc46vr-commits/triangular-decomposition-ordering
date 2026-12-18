@@ -1,6 +1,6 @@
 # Formal verification index
 
-The [fill budgets project](papers/fill-budgets/) has its own source archive, audit and proof index. Build each Lean project separately.
+The [fill budgets](papers/fill-budgets/) and [affine cubes](papers/affine-cubes/) papers have their own source archives, audits and proof indexes. Build each Lean project separately.
 
 ## Reachability
 

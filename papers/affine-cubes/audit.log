@@ -1,0 +1,151 @@
+Cube121.kernel {x y t h : ℤ} (a : Cube121.tern x) (b : Cube121.tern y) (c : Cube121.tern t) (sum : x + y = h)
+  (diff : t = x - y) : (h = 0 → x = 0 ∧ y = 0 ∧ t = 0) ∧ (h = 1 → x = 0 ∨ x = 1)
+'Cube121.kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cube121.onehot {x y z p : ℤ} (x' : x = 0 ∨ x = 1) (y' : y = 0 ∨ y = 1) (z' : z = 0 ∨ z = 1) (a : p = x + y)
+  (b : 1 = p + z) : x = 1 ∧ y = 0 ∧ z = 0 ∨ x = 0 ∧ y = 1 ∧ z = 0 ∨ x = 0 ∧ y = 0 ∧ z = 1
+'Cube121.onehot' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cube121.edge {x y : ℤ} (a : x = 0 ∨ x = 1) (b : y = 0 ∨ y = 1) : Cube121.tern (x + y) ↔ ¬(x = 1 ∧ y = 1)
+'Cube121.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cube121.realize (x : ℤ) (h : Cube121.tern x) : ∃ a b, (a = 1 ∨ a = -1) ∧ (b = 1 ∨ b = -1) ∧ a - b = 2 * x
+'Cube121.realize' depends on axioms: [propext, Quot.sound]
+Cube121.common (x y : ℕ → Bool) (n : ℕ) {a b : ℤ} (left : a = 1 ∨ a = -1) (right : b = 1 ∨ b = -1)
+  (eq : a + 4 * Cube121.code x n = b + 4 * Cube121.code y n) (i : ℕ) : i < n → x i = y i
+'Cube121.common' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cube121.inverse {T D sum : ℚ} (h : 0 < D) (e : sum = T + (D - 1) * T) : sum / D = T
+'Cube121.inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cube121.merge (t a : ℤ) (s : t = 1 ∨ t = -1) (u : a = 1 ∨ a = -1) : ∃ b, (b = 1 ∨ b = -1) ∧ a + t * b = 0
+'Cube121.merge' depends on axioms: [propext, Quot.sound]
+Cube121.reverse {n : ℕ} {a v t : ℤ} (size : -(2 * ↑n + 1) ≤ a ∧ a ≤ 2 * ↑n + 1) (odd : a % 2 = 1) (s : t = 1 ∨ t = -1)
+  (val : v = -2 ∨ v = 0 ∨ v = 2) :
+  -(2 * (↑n + 1) + 1) ≤ t * (v - a) ∧ t * (v - a) ≤ 2 * (↑n + 1) + 1 ∧ t * (v - a) % 2 = 1
+'Cube121.reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cube121.delta {I : Type} [DecidableEq I] (c : ℂ) (s : Finset I) :
+  ∑ t ∈ s.powerset, (-1) ^ t.card * c = if s = ∅ then c else 0
+'Cube121.delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cube121.grid {I : Type} [DecidableEq I] (c : ℂ) (f : Finset I → ℂ)
+  (data : ∀ (s : Finset I), ∑ t ∈ s.powerset, f t = if s = ∅ then c else 0) (s : Finset I) : f s = (-1) ^ s.card * c
+'Cube121.grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cube121.dense {I : Type} [DecidableEq I] [Fintype I] {J : Type} (M : Finset J) (support : J → Finset I) (c : ℂ)
+  (hc : c ≠ 0) (f : Finset I → ℂ) (absent : ∀ t ∉ Finset.image support M, f t = 0)
+  (data : ∀ (s : Finset I), ∑ t ∈ s.powerset, f t = if s = ∅ then c else 0) : 2 ^ Fintype.card I ≤ M.card
+'Cube121.dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cube121.uniqueBranch (d t n : ℕ) (budget : d + t ≤ 3) (zeroFiber : 3 ≤ d) (others : n ≤ t) : n = 0
+'Cube121.uniqueBranch' depends on axioms: [propext, Quot.sound]
+Cube121.filterModel {s y : ℚ} (hs : s = 1 ∨ s = -1) (hy : y = 0 ∨ y = 2 ∨ y = -2) : 2 * s + y ≠ 0 ↔ y = 0 ∨ y = 2 * s
+'Cube121.filterModel' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cube121.pure {a b : ℕ} (ne : a ≠ b) (q : ℕ → ℂ) (monomial : ∃ j, ∀ (k : ℕ), k ≠ j → q k = 0) : q a * q b = 0
+'Cube121.pure' depends on axioms: [propext, Classical.choice, Quot.sound]
+Order122.third {r a b c : ℂ} (nr : r ≠ 0) (p : r ^ 3 + a * r ^ 2 + b * r + c = 0)
+  (q : (-r) ^ 3 + a * (-r) ^ 2 + b * -r + c = 0) : (-a) ^ 3 + a * (-a) ^ 2 + b * -a + c = 0
+'Order122.third' depends on axioms: [propext, Classical.choice, Quot.sound]
+Order122.fieldBlock (K : Subfield ℂ) (r : ℂ) (miss : r ∉ K) (P : Polynomial ℂ) (mon : P.Monic)
+  (coef : ∀ (i : ℕ), P.coeff i ∈ K) (exactPair : ∀ (x : ℂ), Polynomial.eval x P = 0 ↔ x = r ∨ x = -r)
+  (other : 3 ≤ P.natDegree) : 4 ≤ P.natDegree
+'Order122.fieldBlock' depends on axioms: [propext, Classical.choice, Quot.sound]
+Order122.transfer (K : Subfield ℂ) (x z r : ℂ) (hx : x ∈ K) (hz : z ∈ K) (e : (z - x) ^ 2 = r ^ 2) : r ∈ K
+'Order122.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Order122.pairPoint {A B u v : ℂ} (ha : A ≠ 0) (hb : B ≠ 0) :
+  B * u ^ 2 + A * v ^ 2 = 4 * A * B ∧ u * v = 0 ↔ u ^ 2 = 4 * A ∧ v = 0 ∨ v ^ 2 = 4 * B ∧ u = 0
+'Order122.pairPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+Order122.zFour {r s : ℝ} (hr : 0 < r) (hs : 0 < s) : {-4 * r - s, -s, 4 * r - s, 4 * r + s}.card = 4
+'Order122.zFour' depends on axioms: [propext, Classical.choice, Quot.sound]
+Order122.colors : Fintype.card Order122.Color = 3
+'Order122.colors' depends on axioms: [propext, Classical.choice, Quot.sound]
+Order122.coloring {V : Type} (edge : V → V → Prop) :
+  (∃ x y, (∀ (i : V), x i = true ∨ y i = true) ∧ ∀ (i j : V), edge i j → x i ≠ x j ∨ y i ≠ y j) ↔
+    ∃ c, ∀ (i j : V), edge i j → c i ≠ c j
+'Order122.coloring' depends on axioms: [propext, Classical.choice, Quot.sound]
+Order122.someChoice {M : Type} (fixed : M → Bool → Prop) :
+  (∃ pick, ∀ (m : M), fixed m (pick m)) ↔ ∀ (m : M), fixed m false ∨ fixed m true
+'Order122.someChoice' depends on axioms: [propext, Classical.choice, Quot.sound]
+Order122.extension (cost : Bool → ℕ) (sat : Bool → Prop) (necessary : ∀ (b : Bool), cost b ≤ 3 → ¬sat b)
+  (sufficient : ∀ (b : Bool), ¬sat b → cost b ≤ 3) (b : Bool) : cost b ≤ 3 ↔ ¬sat b
+'Order122.extension' does not depend on any axioms
+Order122.later (s : Bool → Prop) (r : Option Bool) (ok : Order122.promise s r) : s (Order122.keep r) ↔ ∃ j, s j
+'Order122.later' depends on axioms: [propext, Classical.choice, Quot.sound]
+Order122.search (ask : Order122.Query)
+  (good : ∀ (P : List Bool → Prop) (n : ℕ), Order122.promise (fun b => Order122.has (fun l => P (b :: l)) n) (ask P n))
+  (P : List Bool → Prop) (n : ℕ) : (Order122.find ask P n).length = n ∧ (P (Order122.find ask P n) ↔ Order122.has P n)
+'Order122.search' depends on axioms: [propext, Classical.choice, Quot.sound]
+Order122.strictRatio {C : ℕ} (h : 3 * C < 4 * 3) : C ≤ 3
+'Order122.strictRatio' depends on axioms: [propext, Quot.sound]
+Order122.boundary : 3 * 4 ≤ 4 * 3 ∧ ¬4 ≤ 3
+'Order122.boundary' does not depend on any axioms
+Order122.bits {k A B : ℕ} (a : A ≤ 3 * (2 ^ k) ^ 2) (b : B ≤ 3 * (2 ^ k) ^ 2) : 4 * A * B ≤ 2 ^ (6 + 4 * k)
+'Order122.bits' depends on axioms: [propext]
+Order122.promised (s can : Bool → Prop) (nec : ∀ (b : Bool), can b → ¬s b) (suff : ∀ (b : Bool), ¬s b → can b)
+  (r : Option Bool) (ok : (∃ b, can b) → ∃ i, r = some i ∧ can i) : Order122.promise s r
+'Order122.promised' does not depend on any axioms
+CubeOrd121.recolor {V : Type} (G : V → V → Prop) (c : V → Fin 3) (ok : ∀ (x y : V), G x y → c x ≠ c y) (v : V)
+  (j : Fin 3) : ∃ f, f v = j ∧ ∀ (x y : V), G x y → f x ≠ f y
+'CubeOrd121.recolor' depends on axioms: [propext, Classical.choice, Quot.sound]
+CubeOrd121.uncross {P T S U V : ℚ} (h : 1 < P) (a : U = P * T + S) (b : V = P * S + T) :
+  (P * U - V) / (P ^ 2 - 1) = T ∧ (P * V - U) / (P ^ 2 - 1) = S
+'CubeOrd121.uncross' depends on axioms: [propext, Classical.choice, Quot.sound]
+CubeOrd121.encode (l : ℕ) (t : ℤ) : CubeOrd121.digit l t ↔ ∃ j, 0 ≤ j ∧ j < 2 ^ l ∧ t = 2 * j - 2 ^ l + 1
+'CubeOrd121.encode' depends on axioms: [propext, Classical.choice, Quot.sound]
+CubeOrd121.both (l : ℕ) (r : ℤ) :
+  (∃ t, CubeOrd121.digit l t ∧ (r = t - 1 ∨ r = t + 1)) ↔ ∃ j, 0 ≤ j ∧ j ≤ 2 ^ l ∧ r = 2 * j - 2 ^ l
+'CubeOrd121.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+CubeOrd121.fixed (l : ℕ) (s : ℤ) : Function.Injective fun j => 2 * ↑↑j - 2 ^ l + 1 + s
+'CubeOrd121.fixed' depends on axioms: [propext, Quot.sound]
+CubeOrd121.decode {I B : Type} (code : I → B → Bool) (live : I → Prop) (v : I) (hv : live v)
+  (unique : ∀ (i : I), live i → i = v) (first : B → Bool) (ok : ∀ (j : B), ¬∃ i, live i ∧ code i j = first j) :
+  (fun j => !first j) = code v ∧ ∀ (i : I), live i → code i = code v
+'CubeOrd121.decode' depends on axioms: [propext, Quot.sound]
+CubeOrd121.prune {I : Type} [DecidableEq I] (batch ret : Finset I) (live : I → Prop) (size : ret.card < batch.card)
+  (hit : ∀ v ∈ batch, live v → (∀ i ∈ batch, live i → i = v) → v ∈ ret) :
+  ∃ j ∈ batch, j ∉ ret ∧ (batch.erase j).card + 1 = batch.card ∧ ((∃ i ∈ batch.erase j, live i) ↔ ∃ i ∈ batch, live i)
+'CubeOrd121.prune' depends on axioms: [propext, Classical.choice, Quot.sound]
+CubeOrd121.isolate {s m p : ℚ} (h : 0 < s) (a : 2 * s ≤ m) (b : m < 4 * s) (bound : s / m - s * (s - 1) / (m * m) ≤ p) :
+  1 / 8 ≤ p
+'CubeOrd121.isolate' depends on axioms: [propext, Classical.choice, Quot.sound]
+CubeOrd121.factorial (n : ℕ) : ↑n - ↑n * (↑n - 1) ≤ if n = 1 then 1 else 0
+'CubeOrd121.factorial' depends on axioms: [propext, Classical.choice, Quot.sound]
+CubeOrd121.productFiber {I : Type} {X : I → Type} {Y : Type} (pref : (i : I) → X i → Prop) (p : (i : I) → X i)
+  (hp : ∀ (i : I), pref i (p i)) (k : I) (row : X k → Y) (v : Y) :
+  (∃ x, (∀ (i : I), pref i (x i)) ∧ row (x k) = v) ↔ ∃ z, pref k z ∧ row z = v
+'CubeOrd121.productFiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+CubeOrd121.threshold (s : Bool → Prop) (W L : ℕ) (i : Bool) (lower : s i → 2 ^ L ≤ W) (good : W < 2 ^ L) :
+  s !i ↔ ∃ j, s j
+'CubeOrd121.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+Affine122.substitute (a b c u v : ℤ) (x : a - u + v = 0) (y : c - a - u = 0) (z : b - c + v = 0) (sb : -1 ≤ b ∧ b ≤ 1) :
+  u = v ∧ a = 0 ∧ c = u ∧ b = 0
+'Affine122.substitute' depends on axioms: [propext, Classical.choice, Quot.sound]
+Affine122.advance (x d : ℤ) (h : 1 ≤ x) (b : -1 ≤ d) : 1 ≤ 2 * x + d
+'Affine122.advance' depends on axioms: [propext, Quot.sound]
+Affine122.carry (x s : ℕ → ℤ) (l : ℕ) (h : 1 ≤ x l) (rec : ∀ (i : ℕ), x (i + 1) = 2 * x i + s (i + 1))
+  (cap : ∀ (i : ℕ), -1 ≤ s i) (j : ℕ) : l ≤ j → 1 ≤ x j
+'Affine122.carry' depends on axioms: [propext, Quot.sound]
+Affine122.tail (x : ℕ → ℤ) (L i : ℕ) (h : i ≤ L) (nn : ∀ (j : ℕ), 0 ≤ x j) (last : 1 ≤ x L) :
+  1 ≤ ∑ j ∈ Finset.range (L + 1), if i ≤ j then 2 ^ (j - i) * x j else 0
+'Affine122.tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+Affine122.lower (A P : ℚ) (large : 16 ≤ A) (small : |P| ≤ 9 / 16) : 1 < A + P
+'Affine122.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Affine122.recur (a b s t : ℤ) (d : a + 2 ≤ b) (u : s = 0 ∨ s = 2) (v : t = 0 ∨ t = 2) : 2 * a + s + 2 ≤ 2 * b + t
+'Affine122.recur' depends on axioms: [propext, Quot.sound]
+Affine122.inverse {V : Type} [AddCommGroup V] (A P : V →+ V) (cancel : ∀ (x : V), P (A x) = x) (x y : V) :
+  have u := A x + y;
+  have v := x + (P y + A y);
+  P (v - P u) = y ∧ P (u - P (v - P u)) = x
+'Affine122.inverse' depends on axioms: [propext]
+Affine122.word (x y b c : ℕ → ℕ) (recX : ∀ (i : ℕ), x (i + 1) = 2 * x i + b i)
+  (recY : ∀ (i : ℕ), y (i + 1) = 2 * y i + c i) (bx : ∀ (i : ℕ), b i ≤ 1) (cy : ∀ (i : ℕ), c i ≤ 1) (n : ℕ)
+  (e : x n = y n) (i : ℕ) : i < n → b i = c i
+'Affine122.word' depends on axioms: [propext, Classical.choice, Quot.sound]
+Affine122.accumulator (P D : ℕ → ℤ) (start : D 0 = 1) (rec : ∀ (k : ℕ), D (k + 1) = D k + (P (k + 1) - P k) ^ 2)
+  (n : ℕ) : 1 ≤ D n ∧ (D n = 1 → ∀ i ≤ n, P i = P 0)
+'Affine122.accumulator' depends on axioms: [propext, Classical.choice, Quot.sound]
+Affine122.signs (w v σ : ℤ) (a : w - 2 = 0) (b : v - w + σ = 0) (bit : σ = 1 ∨ σ = -1) : σ = 1 ∧ v = 1 ∨ σ = -1 ∧ v = 3
+'Affine122.signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Sparse126.productInverse {V : Type} [AddCommGroup V] (M P : V →+ V) (pinv : ∀ (x : V), P (M x) = x) (x y : V) :
+  have U := M x + y;
+  have V' := x + (M y + P y);
+  P U + P (P (P U)) - P (P V') = x ∧ P V' - P (P U) = y
+'Sparse126.productInverse' depends on axioms: [propext]
+Sparse126.evenStep (a b d : ℤ) (ha : a ≠ b) (hd : -1 ≤ d ∧ d ≤ 1) : 2 * (2 * a - 2 * b) + 2 * d ≠ 0
+'Sparse126.evenStep' depends on axioms: [propext, Quot.sound]
+Sparse126.gate (x y z : Fin 3) : (∃ p q, p ≠ x ∧ q ≠ y ∧ p ≠ q ∧ p ≠ z ∧ q ≠ z) ↔ x = y → z = x
+'Sparse126.gate' depends on axioms: [propext, Quot.sound]
+Sparse126.boost : (11 / 12) ^ 9 < 1 / 2
+'Sparse126.boost' depends on axioms: [propext, Classical.choice, Quot.sound]
