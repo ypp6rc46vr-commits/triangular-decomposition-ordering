@@ -24,6 +24,7 @@ These are research preprints, not peer-reviewed publications. See the [proof ind
 
 **Corrections to the English preprint, version 2** ([source](papers/fill-budgets/en/main.tex)):
 
+- Line 28: the surviving monomials are counted separately in each **record equation**, not in every basis polynomial. A coordinate is a record when its index exceeds all earlier indices. Counting just these equations suffices for the lower bound on the entire reduced basis.
 - Line 172: at most two terminal squares need reduction. When $k=L\ge 2$, the leading power of the second terminal variable has degree $2^L$, so its square is already standard. The upper bound uses only "at most two".
 - Line 324: to recognize the stated family among arbitrary expanded inputs, reject a zero scalar and verify the entire polynomial identity, including the absence of terms of degree above two. Checking only coefficients through degree two would also accept $x^3+x^2-3x+2$. Every input variable must occur as the output of exactly one equation: distinct outputs alone would let the single equation $Q(v-u)=0$ pass even though $u$ is unconstrained. The priority-queue bound counts index operations after coefficient checks.
 
