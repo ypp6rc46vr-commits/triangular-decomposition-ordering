@@ -4,9 +4,9 @@ Can a hard instance be made easier by changing the order of its original variabl
 
 ## Manuscript
 
-- **Optimal variable orders for triangular representations of finite point sets** · [English PDF](papers/reachability/en/main.pdf) · [LaTeX](papers/reachability/en/main.tex)
+- **Optimal variable orders for triangular representations of finite point sets** · [English PDF](papers/reachability/en/main.pdf) · [LaTeX](papers/reachability/en/main.tex) · [中文译稿](papers/reachability/zh/main.pdf) · [中文源码](papers/reachability/zh/main.tex)
 
-These are research preprints, not peer-reviewed publications. See the [proof index and limitations](LEAN.md). Compile each standalone source three times in its own directory with pdfLaTeX (English).
+These are research preprints, not peer-reviewed publications. See the [proof index and limitations](LEAN.md). Compile each standalone source three times in its own directory with pdfLaTeX (English) or XeLaTeX (Chinese).
 
 ## Verified results
 

@@ -1,0 +1,455 @@
+% !TeX program = xelatex
+% 中文单栏审阅稿，使用 XeLaTeX 编译三次。
+\documentclass[UTF8,scheme=plain,zihao=5,fontset=none,a4paper,twoside]{ctexart}
+\usepackage[textwidth=160mm,top=27mm,bottom=26mm,headheight=15pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{needspace,booktabs,array,enumitem,fancyhdr}
+\usepackage{unicode-math}
+\setmainfont{STIXTwoText}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\setmathfont{STIXTwoMath-Regular.otf}
+\providecommand{\square}{\mdlgwhtsquare}
+\defaultCJKfontfeatures{}
+\setCJKmainfont[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]{FandolSong-Regular.otf}
+\setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
+\setCJKmonofont{FandolFang-Regular.otf}
+\setCJKfamilyfont{cnfang}{FandolFang-Regular.otf}
+\newcommand{\hei}{\sffamily\bfseries}
+\newcommand{\papertitle}{有限点集三角表示的最优变元序}
+\newcommand{\byline}{Jiming Zhang}
+\newcommand{\keyterms}{三角分解，变元序，等投影点集，函数图，次数下界}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={\papertitle},pdfauthor={\byline},pdfkeywords={\keyterms}}
+\renewcommand{\refname}{参考文献}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[CE]{\small\byline}
+\fancyhead[CO]{\small\papertitle}
+\fancyhead[LE,RO]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancypagestyle{opening}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+\setlength{\parindent}{2\ccwd}
+\setlength{\parskip}{1.7pt plus .4pt}
+\setlist{leftmargin=2em,topsep=3pt,itemsep=2pt,parsep=0pt}
+\setlength{\emergencystretch}{1.5em}
+\linespread{1.31}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\newcommand{\paperfront}{%
+  \thispagestyle{opening}
+  \begingroup\centering
+  {\hei\fontsize{21bp}{29bp}\selectfont\papertitle\par}
+  \vskip 9pt{\fontsize{14bp}{17bp}\selectfont\byline\par}
+  \endgroup\vskip 14pt
+  \hrule height .55pt\vskip 7pt
+  \begingroup\CJKfamily{cnfang}\linespread{1.0}\fontsize{10bp}{15.8bp}\selectfont
+  \setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+  \noindent{\hei 摘\quad 要}\quad\ignorespaces}
+\newcommand{\closefront}{\par\vskip 4pt\noindent{\hei 关键词}\quad\keyterms\par
+  \endgroup\vskip 8pt\hrule height .55pt\relax}
+\newtheoremstyle{printthm}{6pt}{5pt}{\normalfont}{}{\hei}{}{1em}{}
+\theoremstyle{printthm}
+\newtheorem{theorem}{定理}
+\newtheorem{proposition}[theorem]{命题}
+\renewcommand{\proofname}{证明}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\allowdisplaybreaks[1]
+\ctexset{section={format=\hei\fontsize{14bp}{18bp}\selectfont,beforeskip=14pt,afterskip=6pt},subsection={format=\hei\fontsize{12bp}{16bp}\selectfont,beforeskip=9pt,afterskip=5pt}}
+\renewcommand{\paragraph}[1]{\par\Needspace{3.2\baselineskip}\addvspace{5pt}\noindent{\hei #1}\quad\ignorespaces}
+\begin{document}
+\paperfront
+
+如果变元序和分支划分都可自由选取，三角表示的规模能有多小？本文在原坐标下最小化次数，各分支上列出的方程逐次计费。对于用单变量多项式指定父变量或常数的系统，只要给出局部区间证书，就能在求解前算出最优值。每个有向环以环上各次数之积为权重，其余顶点以自身次数为权重。最优峰值等于最大权重，最优总和等于所有权重之和加上缩环时减少的顶点数。一条首一链可以同时达到这两个最优值。即使允许各分支采用不同的序，这条链的展开项数也至多为最少项数的 $4/3$ 倍。证明的关键是估计拆分等投影点集所需的额外代价。在另一族有 $2^n$ 个点的二次系统中，将路径闭合成环会使最优峰值从 $2$ 升至 $2^n$。对于路径，我们还给出了满足指定次数预算的变元序总数。
+\closefront
+
+\section{改变变元序能达到什么效果}
+
+考虑下面三个方程
+\[
+ (2x_i-x_{i+1}-1)(2x_i-x_{i+1}-2)=0,\qquad i=1,2,3,\quad x_4=1.
+\]
+这里 $x_4$ 表示常数。读三角链时，从一元方程开始，由低位读到高位。若按 $(3,2,1)$ 读，则输入的每条方程除以 $4$ 后就构成所需的链，每一步都有两种选择。若按 $(1,2,3)$ 读，则第一个变量取遍全部八个值 $1+j/8$，其中 $0\le j<8$。即使把输出拆成多条链，各链首式的次数之和也至少为八。第三种读序 $(2,3,1)$ 可用下列三角链表示，其中为简化书写，记 $y_i=x_i-1$。
+\begin{align*}
+ &\prod_{j=0}^3 (y_2-j/4)=0, \qquad
+ y_3-\tfrac12 R(4y_2)=0,\\
+ &\big(y_1-y_2/2\big)\big(y_1-(y_2+1)/2\big)=0,\qquad
+ R(z)=z-z(z-1)+\tfrac23 z(z-1)(z-2).
+\end{align*}
+在 $0,1,2,3$ 处，$R$ 的取值依次为 $0,1,0,1$。这样就恢复了 $4y_2$ 的二进制末位。各式的主变量次数依次为 $4,1,2$。由于 $x_2$ 有四个不同取值，首式次数不能更小。因此这条链恰好达到峰值预算四。在这些例子中，实际消元处理序是所列读序的\emph{反序}。
+
+这些例子涉及两个问题。给定完整的解点表，可以统计下一坐标的不同取值数，进而优化次数预算。更困难的问题是，何时能直接从输入方程读出这些数目，省去预先计算整个点表的步骤？本文给出一个充分条件，允许任意有向环以及汇入各环的树。对这类系统，在复合出大规模多项式之前，遍历图即可选定变元序。我们还要考察允许各分支分别选序能节省多少代价。不同分支的前缀未必可以直接比较，因此需要另作计数。
+
+\paragraph{已有工作}
+等投影点集与三角表示之间的关系已有经典结果。Poteaux 和 Schost 介绍了 Aubry 和 Valibouze 给出的刻画以及等投影分解\cite[Sec.~4.1]{ps}。Bostan 等人从等投影点集插值得到三角集\cite[Sec.~3.4]{bostan}。若某个坐标投影为单射，形状引理在适当的重数条件下给出相关的理想论描述\cite[Lemmas 2.1--2.2]{cox}。本文处理的是由互异点组成的集合，因而可以用重根将较小纤维对应的方程补至所需次数。这样做可能改变输入重数，一般也不保证所得理想为根理想。
+
+Mou、Bai 和 Lai 证明，在完美消元序下，三种自顶向下分解算法的中间系统所对应的图满足子图包含关系\cite[Theorems 22, 25 and 27]{mou}。Qi 和 Wang 提出基于消元树中各顶点到根的平均距离的选序启发式方法\cite{qi}。第~\ref{sec:budget} 节在路径上比较这一距离准则与精确的输出次数。弦网络可以利用共享节点表示多条链\cite[Definitions 2.5 and 3.5]{cp}。本文对拆分所得的重复方程逐次计费，因此相应界未必适用于这类网络。
+
+下文的结论针对显式方程。我们不估计分解算法的算术运算次数、系数位长或 Maple 运行时间。某条变元序可能容许很小的三角链，而具体实现按该序产生的输出仍可能大得多。
+
+\section{原坐标下的代价}\label{sec:model}
+
+设 $I$ 为含 $n\ge1$ 个下标的集合，$X\subset\CC^I$ 为非空有限集。分支 $b$ 采用读序 $\sigma_b$，即 $I$ 的一个排列。在第 $k$ 步，分支给出多项式
+\[
+ p_{bk}\in\CC[x_{\sigma_b(1)},\ldots,x_{\sigma_b(k)}].
+\]
+称 $x_{\sigma_b(k)}$ 为主变量。记 $Y_b\subseteq X$ 为该分支覆盖的非空输入点集。每个方程 $p_{bk}=0$ 都在 $Y_b$ 上成立。对每个长度为 $k-1$ 且在 $Y_b$ 中实际出现的前缀，代入该前缀后必须得到\emph{非零}一元多项式。特别地，不能靠方程在难以处理的前缀上恒等于零来满足条件。各分支可以重叠，也可以附加其他限制。覆盖要求 $\bigcup_b Y_b=X$。若为精确表示，则各分支所表示的集合之并必须恰好等于 $X$，不能有多余复点。本文所有上界都用仅含方程的精确表示实现。
+
+用 $e_{bk}$ 表示主变量次数，$\delta_{bk}$ 表示总次数，$s_{bk}$ 表示按全部原变量展开并合并同类项后的非零单项式数。对含 $r$ 个分支的表，主要考察以下代价
+\[
+ E=\sum_{b,k} e_{bk},\qquad
+ P=\sum_b\max_k e_{bk},\qquad
+ T=\sum_{b,k}s_{bk}.
+\]
+在各分支共用一个序时，我们还考察各层次数和的峰值 $D=\max_k\sum_b e_{bk}$。各层对齐时总有 $D\le P$，单支时取等。对各自采用不同序的分支，用 $P$ 比较代价。不允许引入辅助变量、作线性换元或共享子表达式。由低位变量构成的系数无须对先前的方程取余约化。即使多个分支有共同前缀，每次出现仍分别计费。
+
+\subsection{从完整点表求最优值}
+
+对 $A\subsetneq I$、$i\notin A$，定义
+\[
+ w(A,i)=\max_{x\in X}|\{y_i:y\in X,\ y|_A=x|_A\}|.
+\]
+记 $A_k=\{\sigma(1),\ldots,\sigma(k)\}$、$A_0=\varnothing$、
+$w_k=w(A_{k-1},\sigma(k))$ 和 $W(\sigma)=\max_k w_k$。
+
+\begin{proposition}[有限点表]\label{th:table}
+固定一个共同序，各层次数和 $\sum_b e_{bk}$ 的最小值为 $w_k$，且对所有 $k$ 可同时取等。因此 $\min D=\min P=W(\sigma)$ 且 $\min E=\sum_k w_k$。对全体排列，有
+\[
+ \min_\sigma W(\sigma)=\max_{A\subsetneq I}\min_{i\notin A}w(A,i).
+\]
+每一步在剩余坐标中选择当前宽度最小者即可达到这一最小值，平局时任取。
+\end{proposition}
+
+\begin{proof}
+固定一个达到 $w_k$ 的前缀。每个用到此前缀的分支在专门化后给出一个次数至多为 $e_{bk}$ 的非零多项式。它们的根集之并包含全部 $w_k$ 个不同的下一坐标值。即使将同层的相同方程只计一次，这一论证依然成立。
+
+反过来，在每个实际前缀 $u$ 上，对下一坐标的每个不同取值写出首一一次因子，再将它们相乘。重复其中一个因子，将次数补到 $w_k$。在有限前缀集上对首项以下的系数分别插值。具体而言，对每个其他前缀 $v$，选取一个坐标 $j(v)$ 使得 $u,v$ 在该坐标上取值不同。前缀 $u$ 的选择多项式为
+\[
+ \prod_{v\ne u}\frac{x_{j(v)}-v_{j(v)}}{u_{j(v)}-v_{j(v)}} .
+\]
+第一步取空积。归纳可知各步的部分解恰为实际前缀。这样就得到 $\CC$ 上的一条首一链。若点表中所有元素均属于某个子域，构造只需用到该子域。一般情形下，不能由复点表直接推出可取有理系数。
+
+增大 $A$ 只会使剩余坐标的宽度减小或保持不变。因此，对任意给定的 $A$，第一个在该集合之外读到的坐标的代价至少为 $\min_{i\notin A}w(A,i)$。反过来，贪心序的每一步的代价都不超过上式右端的最大值。这是 Boyd 和 Faigle 的单调瓶颈排序原理在排列不受限制时的特例\cite[Theorem 5.1]{bf}。
+\end{proof}
+
+上述贪心计算需要点表。即使第一步的宽度，也可能对应指数级的投影规模。下面给出使不同读序之间可以比较的条件。
+
+\subsection{拆分的代价}
+
+固定非空的允许序集合 $\Omega$。假设对每个 $\sigma\in\Omega$，第 $k-1$ 层的每个实际前缀都有相同数目 $f_k(\sigma)$ 的不同下一坐标值。也就是说，点集在每条允许序下都具有等投影性。特别地，$|X|=\prod_k f_k(\sigma)$。定义
+\[
+ L(\sigma)=\sum_k f_k(\sigma),\quad C(\sigma)=\max_k f_k(\sigma),\quad
+ L_*=\min_{\sigma\in\Omega}L(\sigma),\quad C_*=\min_{\sigma\in\Omega}C(\sigma).
+\]
+定义中不要求两个最小值由同一条序达到。
+
+\begin{theorem}[分支代价]\label{th:mixed}
+设 $Y_1,\ldots,Y_r$ 为 $X$ 的非空子集，并集大小为 $\beta |X|$。每个 $Y_b$ 各自采用序 $\sigma_b\in\Omega$。假设 $m_{bk}$ 是以下数目的上界，即在 $Y_b$ 中，对第 $k$ 步的每个实际前缀，下一坐标可以取得的不同值的个数。则
+\begin{equation}\label{eq:partial}
+ \sum_{b,k}m_{bk}\ge \beta L_*+(n-1)(r-\beta),\qquad
+ \sum_b\max_k m_{bk}\ge\beta C_* .
+\end{equation}
+对于完全覆盖的多项式分支表，有 $E\ge L_*+(n-1)(r-1)$ 且 $P\ge C_*$。若 $X$ 的各坐标均为正实数，则还有
+\begin{equation}\label{eq:terms}
+ T\ge n+L_*+(2n-1)(r-1).
+\end{equation}
+对完全覆盖而言，两个求和下界中的附加项都不能普遍提高。
+\end{theorem}
+
+\begin{proof}
+固定一个分支并省略其下标。记 $\alpha=|Y|/|X|$、$f_k=f_k(\sigma)$ 和 $t_k=\min(1,m_k/f_k)$。在前缀树上统计子节点，得到 $|Y|\le\prod_k f_kt_k$。因此
+\[
+ 0<\alpha\le\prod_k t_k\le t_j\le1\quad\text{对任意的 }j.
+\]
+由 $f_kt_k\ge1$ 可得
+\[
+ m_k-\alpha f_k\ge f_kt_k(1-\alpha/t_k)\ge1-\alpha/t_k.
+\]
+将各因子 $1+(1/t_k-1)$ 的乘积展开，得到
+$\sum_k 1/t_k\le n-1+\prod_k(1/t_k)\le n-1+1/\alpha$。
+于是 $\sum_k m_k\ge\alpha L(\sigma)+(n-1)(1-\alpha)$，再由 $m_k\ge\alpha f_k$ 得到峰值下界。对所有分支求和，利用 $\sum_b\alpha_b\ge\beta$ 和 $L_*\ge n$，即得式~\eqref{eq:partial}。
+
+由根数上界，可取 $m_{bk}=e_{bk}$。坐标全为正数时还可取 $m_{bk}=s_{bk}-1$。事实上，含 $s$ 项的非零实多项式至多有 $s-1$ 个不同正根。除去最低次幂后求导，以单项式为起点，利用罗尔定理归纳即可。对于复系数，在实部与虚部中选取非零者。代入低位变量的值不会增加支撑大小。在式~\eqref{eq:partial} 中取 $\beta=1$，再加上 $nr$，得到式~\eqref{eq:terms}。
+
+为说明界可取等，令第一坐标取 $N$ 个不同正值，其余坐标固定为正常数。将第一坐标的取值分成 $r\le N$ 个非空块，每块取以该块元素为根的首一多项式，再列出固定其余坐标的一次方程。由于各根为正，每个根多项式的系数均非零，且 $L_*=N+n-1$。两个求和下界都取等。
+\end{proof}
+
+例如，若 $E$ 的预算为 $B$，则最多能覆盖点集的
+$(B-r(n-1))/(L_*-n+1)$。上界为负数意味着该分支数不可行。若已计费的前缀可供其他分支免费复用，上述跨分支求和便不再成立。
+
+\section{每个变量至多有一个父变量的多项式系统}\label{sec:graph}
+
+每个顶点 $v\in I$ 对应一个实多项式 $P_v$，其次数为 $q_v\ge2$，并有一个方程
+\[
+ P_v(x_v)=x_{p(v)}\qquad\text{或}\qquad P_v(x_v)=c_v\in\mathbb R .
+\]
+第二种情形下，称 $v$ 为锚点。第一种情形下，画出有向边 $v\to p(v)$，允许自环。锚点没有出边。沿有向边前进，最终会到达锚点或有向环。相邻顶点的终点或终止环相同，所以每个弱连通分量恰有一个这样的锚点或环。
+
+\paragraph{区间证书}
+给定 $I_v=[a_v,b_v]$，其中 $0<a_v<b_v$。对有父变量的顶点，记 $J_v=I_{p(v)}$，对锚点记 $J_v=\{c_v\}$。给出 $q_v+1$ 个严格递增的点，均落在 $I_v$ 内，使 $P_v$ 在这些点上的值交替地严格小于 $\min J_v$ 和严格大于 $\max J_v$，起始方向任意。数据为有理数时，求值和比较即可核验证书。下列统一取法
+\[
+ I_v=[1,3],\qquad P_v(z)=4(z-2)^2,\qquad c_v=2\ \text{（锚点）}
+\]
+适用于这类图的所有情形，因为在 $1,2,3$ 处的函数值为 $4,0,4$。该条件是充分条件。没有这一条件，即使只有一个变量，单凭次数也可能高估解集大小，例如 $x^2=0$。
+
+用 $\cl(A)$ 表示从 $A$ 沿有向边可达的全部顶点组成的集合，允许零步到达。对读序 $\sigma$，令
+\[
+ S_k=\cl(A_k),\qquad B_k=S_k\setminus S_{k-1},\qquad
+ f_k=\prod_{v\in B_k}q_v ,
+\]
+其中空积取一。集合 $B_k$ 记录在第 $k$ 步从前缀出发沿有向边首次到达的顶点。
+
+\begin{theorem}[逐序次数]\label{th:graph}
+在区间证书的条件下，复解集恰有 $\prod_v q_v$ 个互异点，全部位于 $\prod_v I_v$ 内。对每个读序及每个长度为 $k-1$ 的实际前缀，下一坐标恰有 $f_k$ 个不同取值。在共同序下，$E$ 的最小值为 $L(\sigma)$，$D$ 和 $P$ 的最小值均为 $C(\sigma)$。将主变量次数换成总次数，两个峰值的最小值仍相同。
+
+一条首一链可同时达到所有这些值，且其系数属于由输入系数和常数生成的域。其展开总项数至多为 $n(2C(\sigma)+1)$。
+\end{theorem}
+
+\begin{proof}
+\emph{局部选择。}
+对任意 $y\in J_v$，$P_v(z)-y$ 在每两个相邻见证点之间的开区间内至少有一个根，共有 $q_v$ 个这样的区间。由次数可知，每个区间内恰有一个根，均为单根，且没有其他复根。每个区间都在 $J_v$ 上定义一个连续的逆分支。事实上，对于任一收敛的目标值序列，相应根在紧闭区间内的任一子列极限都满足极限方程。端点处的严格不等式保证该极限位于区间内部，而内部的根唯一。
+
+\emph{环的闭合。}
+在环 $\Gamma$ 的每个顶点上各选一个逆分支。沿环反向复合，得到一个闭区间到自身的连续映射。由介值定理，该映射有不动点。不同选择给出不同解，因为至少一个顶点的取值分别落在不同的开区间内。共有 $Q_\Gamma=\prod_{v\in\Gamma}q_v$ 种选择。反过来，给出任一顶点的值，沿正向即可确定其他顶点的值，该顶点的值是正向复合多项式减去恒等映射所得多项式的根。此多项式的次数为 $Q_\Gamma\ge2$。因此，所列环解穷尽了全部复解，自环也不例外。锚点有 $q_v$ 种取值。从各终止对象向汇入它的树逐层扩展，父值给定后每个顶点有 $q_v$ 种选择。这就证明了总点数公式。
+
+\emph{延伸计数。}
+实际前缀经正向求值可确定 $S_{k-1}$ 上的全部取值。若新顶点已经在其中，它只有一个取值。否则，从 $\sigma(k)$ 沿有向边前进，直到遇到常数、$S_{k-1}$ 中的顶点或本次行走中已访问的顶点。按初次访问顺序列出的新顶点组成 $B_k$。前两种情形下，回代的选择数等于这些顶点的次数之积。最后一种情形下，先解新环，再沿汇入路径回代。由于旧顶点没有指向剩余未知顶点的边，所有选择都可以延伸为完整解。正向确定性保证不同的选择会给出 $x_{\sigma(k)}$ 的不同取值。
+
+\emph{只使用已读变量的方程。}
+若一次行走依次访问的新顶点为 $v_1,\ldots,v_s$，定义 $F_0(z)=z$ 和 $F_i=P_{v_i}\circ F_{i-1}$。每当首次到达顶点 $v_i$ 时，存储表达式
+$R_{v_i}=F_{i-1}(x_{v_1})$。这样，即使此前发现的顶点 $w$ 尚未读到，也有一个表达式 $R_w$ 只依赖一个已读的低位变量，用它就能表示 $w$ 的值。该表达式的次数不超过先前相应步骤的次数之积。令 $z=x_{\sigma(k)}$，在第 $k$ 步采用以下方程。
+\[
+ \begin{array}{ll}
+ z-R_{\sigma(k)}=0 & B_k=\varnothing,\\
+ F_s(z)-c_{v_s}=0 & v_s\text{ 为锚点},\\
+ F_s(z)-R_w=0 & p(v_s)=w\in S_{k-1},\\
+ F_s(z)-F_{i-1}(z)=0 & p(v_s)=v_i\text{ 在本次行走中}.
+ \end{array}
+\]
+最后一行中减去的多项式次数严格较低。每种情形都将方程除以非零的常数首项系数。主变量次数为 $f_k$，总次数至多为 $C(\sigma)$。对每个实际前缀，已经有 $f_k$ 个不同延伸满足方程。因此不可能有额外延伸，归纳即得精确性。每行是两个次数至多为 $C(\sigma)$ 的单变量多项式之差，常数项合并后至多一个。这就证明了项数上界。下界由命题~\ref{th:table} 和 $\delta_{bk}\ge e_{bk}$ 得到。
+\end{proof}
+
+\paragraph{含环的例子}
+采用前述二次多项式证书，有向边为 $1\to2$、$2\to1$、$3\to2$。记 $P(z)=4(z-2)^2$。按 $(1,3,2)$ 读，依次新增的块为 $\{1,2\},\{3\},\varnothing$。首一化之前的链为
+\[
+ P(P(x_1))-x_1=0,\qquad P(x_3)-P(x_1)=0,\qquad x_2-P(x_1)=0.
+\]
+特别地，第二个方程还不能直接使用 $x_2$。主变量次数依次为 $(4,2,1)$。若先读 $3$，则各层的最低次数依次为 $(8,1,1)$。这两种表示都描述八个点。
+
+\subsection{最优序的选取}
+
+将每个环缩为一个权重为 $Q_\Gamma$ 的顶点。每个非环顶点（包括锚点）各自构成一个权重为 $q_v$ 的单点组。将这 $m$ 个组称为缩环后的块，权重记为 $w_1,\ldots,w_m$。
+
+\begin{theorem}[变元序的精确优化]\label{th:opt}
+允许序集合取全体排列时，
+\[
+ L_*=n-m+\sum_{j=1}^m w_j,\qquad C_*=\max_{1\le j\le m} w_j,\qquad
+ \max_\sigma C(\sigma)=\max_{v\in I}\prod_{u\in\cl(\{v\})}q_u .
+\]
+每个使 $L$ 最小的序也使 $C$ 最小。一条链就能同时实现所有覆盖中 $E$ 和 $P$ 的最小值，即使竞争的覆盖允许每支采用不同的序。当 $n\ge2$ 时，每个使 $E$ 最小的表都只有一个有效分支。
+\end{theorem}
+
+\begin{proof}
+一旦到达一个环，整个环都会进入闭包。因此每个 $B_k$ 都是若干完整组的并。若乘积分别为 $a,b\ge2$ 的组同时进入，将这个乘积分摊到两步，就会使数值求和中的 $ab+1$ 减为 $a+b$，严格节省 $(a-1)(b-1)$。由于 $m\le n$，空步足够进行这些拆分。这样得到 $L$ 的下界，且恰在每步至多引入一个组时取等。最大权重给出峰值下界。在每个分量内先读锚点或环，再按父先于子的顺序读树上顶点，就能同时达到两个下界。每个 $B_k$ 均包含于 $\cl(\{\sigma(k)\})$，将达到最大值的顶点放在首位即可达到最坏峰值。异序分支的结论由定理~\ref{th:mixed} 和定理~\ref{th:graph} 得到。
+\end{proof}
+
+\paragraph{有多少条序使次数和最小}
+令 $s_v$ 为非环顶点 $v$ 的入树子树所含的顶点数，计入 $v$ 本身。记 $n_\Gamma$ 为环 $\Gamma$ 所在分量的大小。则
+\begin{equation}\label{eq:count}
+ \#\arg\min_\sigma L(\sigma)=
+ \frac{n!\prod_\Gamma |\Gamma|}
+ {\displaystyle\prod_{v\ \text{不在环上}}s_v\prod_\Gamma n_\Gamma}.
+\end{equation}
+事实上，在每个环中选择最先读到的顶点为代表。将环上其余顶点以及直接指向该环的非环顶点都挂在代表之下，其他树边保持不变。最优序中，每个非环顶点若有父顶点，都必须在其父顶点所在组进入闭包后才读到。否则，在当前步骤或首次到达该顶点的步骤中，就会同时引入至少两个组。反过来，这些父先于子的约束也已足够。因此，对每组代表的选择，只需计算一个有根森林的线性扩张数，且不同选择对应的序集互不相交。经典森林钩长公式给出的数目为 $n!$ 除以各子树大小的乘积。为看出这一点，先将每棵树的根置于本树首位，按各子树的大小计算多项式系数，得到子树的序交错排列的方式数，再将不同树的序交错排列。归纳消去阶乘后，分子只剩 $n!$，分母中每个顶点对应一个子树大小。每个环代表的子树大小为 $n_\Gamma$，其余环顶点均为叶子。
+
+\subsection{选取展开项数少的三角链}
+
+即使要求变元序达到上述次数界，仍可选择环的代表。沿环复合后可以省去哪一个原方程，取决于这一选择。
+
+\begin{theorem}[展开规模]\label{th:terms}
+设 $T_*$ 是允许各分支任意选序时所有精确分支表的最小展开总项数。存在一条显式首一链，同时满足 $E=L_*$ 和 $P=C_*$，且
+\[
+ T\le \tfrac43(n+L_*)\le\tfrac43 T_* .
+\]
+若图中无环，或所有环顶点的次数均为二，则每个达到 $T_*$ 的表都只有一个有效分支。
+\end{theorem}
+
+\begin{proof}
+在每个分量中，先读锚点或环。对每个环，选择一个次数最大的顶点 $b$。从 $p(b)$ 出发，沿有向边前进，直到读到 $b$。第一个顶点使用环复合多项式减去恒等映射所得的方程，其余逐步关系取为原方程 $x_{p(v)}-P_v(x_v)=0$，其中 $v\ne b$ 且位于该环上。被省去的关系由第一个方程和其余关系推出。对自环只用第一个方程。随后按父先于子的顺序读各入树，非环顶点使用原方程。将各方程首一化。由定理~\ref{th:graph} 中对环和树的构造，所得链精确表示解集，且具有所需的次数。
+
+对于长度为 $\ell$、次数积为 $Q$ 的环，令 $S=\sum_{v\in\Gamma\setminus\{b\}}q_v$，则其贡献至多为
+\[
+ Q+1+\sum_{v\in\Gamma\setminus\{b\}}(q_v+2)=Q+2\ell-1+S
+\]
+项。下面证明 $3S\le Q+2\ell-1$。自环的情形显然成立。长度为二且两个次数满足 $a\le d$ 时，所要证明的是 $3a\le ad+3$，当 $d\ge3$ 时显然成立，$a=d=2$ 时也成立。若环长至少为三，固定所省去的下标。将任一次数增加一，$Q$ 至少增加四，$3S$ 至多增加三。当所有次数都为二时，差值 $Q+2\ell-1-3S=2^\ell-4\ell+5$ 在 $\ell\ge3$ 时为正。因此该环的代价至多为 $\tfrac43(Q+2\ell-1)$。每个非环顶点的代价至多为 $q_v+2\le\tfrac43(q_v+1)$。将这些界相加得到第一个不等式，第二个不等式由式~\eqref{eq:terms} 给出。
+
+锚点的代价至多为 $q_v+1$。因此，超出 $n+L_*$ 的项数至多为 $a+\sum_\Gamma S_\Gamma$，其中 $a$ 表示除锚点以外的非环顶点数。对于森林，该附加量至多为 $n-1$。若共有 $u$ 个顶点分布在 $c\ge1$ 个环上且这些顶点的次数均为二，则附加量至多为 $n-u+2(u-c)\le2n-2$。在这两种情形下，第二条分支带来的附加项数至少为 $2n-1$，这是式~\eqref{eq:terms} 的推论。最后一个断言得证。这里并未断言所构造的链精确地最小化 $T$。
+\end{proof}
+
+\paragraph{展开之前的工作量}
+沿后继指针追踪，标记当前行走中的顶点和已经处理完的顶点。再次访问当前行走中的某个顶点，就找到了一个环。存储反向邻接表，以便访问各棵树。每个顶点和每条边只访问常数次。选取各环起点只需线性次数的多项式次数比较。核验给定的见证点还需另作多项式求值。选序本身无须展开乘积。计算具体的数值界需要整数运算，而即使只写出一个复合多项式，也可能需要指数级的项数。
+
+对前述统一的二次多项式例子，令 $\ell$ 为最长环长，森林取零。则 $C_*=2^{\max(1,\ell)}$。对于由这类输入组成的系统族，存在展开规模为多项式量级的表示，当且仅当 $\ell=O(\log n)$，这由 $C_*\le L_*\le n C_*$ 和定理~\ref{th:terms} 可得。每个系统的解集仍有 $2^n$ 个点。
+
+\section{二次方程环的闭合与断开}\label{sec:path}
+
+对 $1\le i\le n$，取
+\begin{equation}\label{eq:binary}
+ (2x_i-x_{i+1}-1)(2x_i-x_{i+1}-2)=0.
+\end{equation}
+闭环时令 $x_{n+1}=x_1$，并假设 $n\ge3$。断环时令 $x_{n+1}=1$，此时 $n\ge1$。两种约定都只用 $n$ 个变量。给定一个坐标后，这些方程允许两种后继值，因此这里直接分析投影，无须假设单父多项式模型成立。记 $N=2^n$ 和 $y_i=x_i-1$。方程等价于
+\[
+ 2y_i-y_{i+1}=\varepsilon_i,\qquad \varepsilon_i\in\{0,1\}.
+\]
+
+\begin{proposition}[闭环]\label{th:cycle}
+对每条序，共同序下的最优峰值均为 $N$。更确切地，只考虑 $r$ 个分支的首式，其主变量次数之和至少为 $N$，展开项数之和至少为 $N+r$。两者的最大值分别至少为 $\lceil N/r\rceil$ 和 $1+\lceil N/r\rceil$。即使各分支的首坐标可以不同，这些界仍成立。对任意固定序和任意 $1\le r\le N$，存在一个由互不相交的有理首一链构成的精确分支表，可同时达到上述四个界。
+\end{proposition}
+
+\begin{proof}
+沿环迭代得到下式，其中下标按循环方式读取，
+\[
+ x_j=1+\frac{\sum_{k=0}^{n-1}2^{n-1-k}\varepsilon_{j+k}}{N-1}.
+\]
+反过来，将一个分子加倍后减去下一个分子，就得到 $(N-1)\varepsilon_j$。因此，上式给出了与全部解的一一对应。单独看每个坐标，它恰好将 $1+a/(N-1)$ 中的每个值取一次，其中 $0\le a<N$。两个端点 $1,2$ 均出现。
+
+因此，每个分支覆盖多少个点，其首式就必须在多少个不同的正值处消失。由次数界与定理~\ref{th:mixed} 中的正根界可得两个求和下界，取平均即得两个最大值的下界。固定一条序，将首坐标的取值分为 $r$ 组，使各组大小之差至多为一。每组取相应首一一次因子的乘积为首式。各根为正，故所有系数均非零。在该组上将其余每个坐标插值为首坐标的多项式，得到关于各自主变量的一次方程。这样既证明了表示的精确性，又同时实现了四个等号。取 $r=1$ 时也达到了峰值 $N$。
+\end{proof}
+
+这里给出的精确项数只针对首式。后续方程的插值代价可能很大。若换用坐标 $b_i=2x_i-x_{i+1}$，就得到 $n$ 个相互独立的二次方程 $(b_i-1)(b_i-2)=0$。同一个循环反演公式证明了这个线性映射可逆。因此，保留原坐标是这些下界的关键前提。
+
+\begin{theorem}[带锚点的路径]\label{th:path}
+对读序 $\sigma$，令
+\[
+ m_0=n+1,\quad m_k=\min(m_{k-1},\sigma(k)),\quad d_k=m_{k-1}-m_k,\quad h=\max_k d_k .
+\]
+在第 $k$ 步，每个实际前缀都有 $f_k=2^{d_k}$ 个可取的下一坐标值。共同序下的最优代价满足
+\[
+ \min E=L(\sigma)=\sum_k2^{d_k},\qquad
+ \min P=\min D=C(\sigma)=2^h.
+\]
+该序下的最小展开总项数满足
+\[
+ n+L(\sigma)\le T(\sigma)\le n\binom{2^h+2}{2}.
+\]
+在全体排列中，$L,C$ 的最小值分别为 $2n,2$，都只能由 $(n,n-1,\ldots,1)$ 达到。最大值分别为 $2^n+n-1,2^n$，各自取等的充要条件均为 $\sigma(1)=1$。
+\end{theorem}
+
+\begin{proof}
+回代可得
+\[
+ y_i=\sum_{a=i}^n\varepsilon_a2^{-(a-i+1)}.
+\]
+每个 $x_i$ 恰好编码从 $i$ 开始的后缀，包括前导零。共有 $N$ 个互异的正有理点。读完第 $k<n$ 步，所得前缀恰好确定从 $m_k$ 开始的后缀。下一步新增 $d_{k+1}$ 个已知比特，其余比特可任意补齐。次数结论由命题~\ref{th:table} 得到，项数下界则由定理~\ref{th:mixed} 取只含该序的允许序集合得到。
+
+下面用局部构造证明项数上界。令 $u=m_{k-1}$、$i=\sigma(k)$。若 $i<u$，令 $d=u-i$，取
+\[
+ \prod_{a=0}^{2^d-1}\bigl(x_i-1-(y_u+a)/2^d\bigr)=0,
+\]
+其中 $y_{n+1}=0$。表达式 $2^dy_i-y_u$ 取遍各因子下标对应的所有整数。若 $i>u$，则此前曾有一次最小下标从 $w$ 降至 $v$，且 $v<i<w$。这样的记录唯一，因为相继严格下降对应的区间划分了下标范围，而 $i$ 还未出现过。已知的整数
+$a=2^{w-v}y_v-y_w$ 介于 $0$ 与 $2^{w-v}-1$ 之间。在这一有限整数范围上，插值得到有理多项式 $R$，使其次数小于 $2^{w-v}$，其值为自变量模 $2^{w-i}$ 的非负余数。取
+\[
+ x_i-1-\bigl(R(a)+y_w\bigr)/2^{w-i}=0 .
+\]
+保留的低位比特恰好是从 $i$ 到 $w-1$ 的各位。因此这些方程精确给出每一步的下一坐标值。严格下降时的方程总次数至多为 $2^h$，至多含两个变量。另一类方程含一个新变量项，以及至多两个低位变量构成的总次数至多为 $2^h-1$ 的多项式。按原变量 $x$ 展开即得所述上界。
+
+最后，$\sum_k d_k=n$。不等式 $2^d\ge1+d$ 对整数 $d\ge2$ 严格成立。因此，要使任一代价最小，每一步的下降量都必须为一，从而只能采用降序。将两个正下降量 $a,b$ 合并为 $a+b,0$，会使 $L$ 增加 $(2^a-1)(2^b-1)$。故达到最大值要求只有一次正下降，且下降量为 $n$，这也恰是峰值最大的条件。这样的下降只能在第一步发生。
+\end{proof}
+
+由定理~\ref{th:mixed}，对这两族系统，即使允许不同分支选取不同的序，也无法降低 $E$ 和 $P$ 的最小值。对一系列路径上的序，最少展开项数以 $n$ 的多项式为上界，当且仅当 $h=O(\log n)$。
+
+\subsection{有多少条序满足预算}\label{sec:budget}
+
+考虑路径及峰值预算 $B\ge2$。令 $H=\min(n,\lfloor\log_2 B\rfloor)$。当 $B<2$ 时，没有序能满足预算。下面分别对均匀随机排列与均匀随机完美消元序计数。对路径而言，完美消元序在每一步删去剩余路径的一个端点。我们始终将该删除序反转，以得到读序 $\sigma$。
+
+\begin{proposition}[路径上的预算]\label{th:budget}
+固定 $H$，令 $A_0=1$。在 $n!$ 条带标号的排列中，满足 $C(\sigma)\le B$ 的排列数为 $A_n$，其中
+\[
+ A_j=\sum_{d=1}^{\min(j,H)}\frac{(j-1)!}{(j-d)!}A_{j-d}.
+\]
+在 $2^{n-1}$ 条反向的完美消元序中，相应的数目为 $\sum_{d=0}^{H-1}\binom{n-1}{d}$。若改为均匀随机选取首个读入的顶点，再逐步扩张连续区间，则满足预算的概率为 $H/n$。
+\end{proposition}
+
+\begin{proof}
+对 $j$ 个下标，若首次下降量为 $d$，则首个读入的顶点只能是 $j+1-d$。比它大的 $d-1$ 个标号可以任意放入余下 $j-1$ 个位置中的不同位置，不改变后续的最小下标记录。这样就得到递推式中的阶乘之比。较小的标号遵循同一递推。等价地，该式也计算所有循环长度均不超过 $H$ 的排列数，因为最小标号所在的循环有 $(j-1)!/(j-d)!$ 种取法，这里循环长度为 $d$。相关概率见文献\cite{mp}。这是分布相等，同一个排列上的两个统计量可能不同。
+
+将端点删除序反转，就得到每次添加左邻点或右邻点来扩张区间的读序。若从 $s$ 开始，首次下降量为 $n+1-s$，后续下降量均至多为一。因此
+\[
+ C=2^{n+1-s},\qquad L=2^{n+1-s}+n+s-2 .
+\]
+左右两侧的添加步骤共有 $\binom{n-1}{s-1}$ 种交错方式。对 $s\ge n+1-H$ 求和即得所述数目。恰有 $H$ 个起点满足预算，最后一个结论得证。
+\end{proof}
+
+当 $n=6$、$B=4$ 时，递推依次给出 $1,1,2,4,10,26,76$。三种抽样方式下满足预算的比例分别为 $76/720$、$6/32$ 和 $2/6$。均匀选择首个顶点后再做最大势搜索，所得概率为第三种，因为已选顶点始终形成区间。这些比例均未使用计时结果。
+
+还可以直接与文献\cite{qi} 所用的启发式目标，即到根的平均距离进行比较。在这条路径上，除最后删去的顶点外，每个被删顶点的父节点就是它在剩余路径上的唯一邻点。消元树是以 $s$ 为根的路径，各点到根的距离之和为
+\[
+ \frac{s(s-1)}2+\frac{(n-s)(n+1-s)}2 .
+\]
+将 $s$ 增加一，该式的变化量为 $2s-n$。因此，使距离和最小的根都在路径中央，满足 $s\le\lfloor n/2\rfloor+1$ 和 $n+1-s\ge\lceil n/2\rceil$。其峰值至少为 $2^{\lceil n/2\rceil}$，而选择端点 $s=n$ 时峰值为二。此处仅比较在给定图上精确最小化距离目标的序，不能据此预测具体启发式算法会返回哪条序或需要多少运行时间。
+
+\section{适用范围与后续问题}
+
+需要区分点表和输入方程所能提供的信息。命题~\ref{th:table} 的贪心宽度计算需要完整点表。定理~\ref{th:opt} 仅凭通过证书检验的有向边和次数便可得到最优值。对路径而言，知道锚点位置就能确定最优序。对于这些系统，在指定的表示模型中，低于相应最小值的次数预算不可达，而不低于该值的预算都有具体构造作为见证。
+
+还有两项限制值得研究。其一，若要求有理系数，就未必能在复点表上将各纤维方程补至统一次数。其二，在共享表示中，即使很多分支使用同一前缀，也可能只需存储一次。本文的拆分附加代价界尚不能回答共享能使最优规模降低多少。即使在有区间证书的情形，已有的界也未能确定最小展开总项数的精确值。
+
+\paragraph{形式化验证范围}
+Lean~4 已核验有限点表的极小极大结论和插值结果、异序分支的抽象不等式、带证书的图上构造与次数界，以及闭环和路径的核心恒等式。项数近似所用的数值不等式也已核验。从任意异序多项式分支表到计数模型的完整衔接、展开项数的具体构造、森林计数和全排列上的路径递推仍为纸面证明。未对求解器作端到端验证。
+
+\begin{thebibliography}{9}
+\bibitem{bostan}
+A. Bostan, M. F. I. Chowdhury, J. van der Hoeven and \'E. Schost.
+Homotopy techniques for multiplication modulo triangular sets.
+\emph{J. Symbolic Comput.} 46 (2011), 1378--1402.
+\doi{10.1016/j.jsc.2011.08.015}.
+\href{https://cs.uwaterloo.ca/~eschost/publications/mul.pdf}{作者稿}.
+
+\bibitem{bf}
+E. A. Boyd and U. Faigle.
+An algorithmic characterization of antimatroids.
+\emph{Discrete Appl. Math.} 28 (1990), 197--206.
+\doi{10.1016/0166-218X(90)90002-T}.
+
+\bibitem{cp}
+D. Cifuentes and P. A. Parrilo.
+Chordal networks of polynomial ideals.
+\emph{SIAM J. Appl. Algebra Geom.} 1 (2017), 73--110.
+\doi{10.1137/16M106995X}. 编号依据 \arx{1604.02618v2}.
+
+\bibitem{cox}
+D. A. Cox and C. D'Andrea.
+Subresultants and the Shape Lemma.
+\emph{Math. Comp.} 92 (2023), 2355--2379.
+\doi{10.1090/mcom/3840}. 编号依据 \arx{2112.10306v2}.
+
+\bibitem{mp}
+E. Manstavi\v{c}ius and R. Petuchovas.
+Local probabilities for random permutations without long cycles.
+\emph{Electron. J. Combin.} 23 (2016), P1.58.
+\doi{10.37236/4758}. \arx{1501.00136v1}.
+
+\bibitem{mou}
+C. Mou, Y. Bai and J. Lai.
+Chordal graphs in triangular decomposition in top-down style.
+\emph{J. Symbolic Comput.} 102 (2021), 108--131.
+\doi{10.1016/j.jsc.2019.10.011}. 编号依据 \arx{1811.11023v1}.
+
+\bibitem{ps}
+A. Poteaux and \'E. Schost.
+On the complexity of computing with zero-dimensional triangular sets.
+\emph{J. Symbolic Comput.} 50 (2013), 110--138.
+\doi{10.1016/j.jsc.2012.05.008}.
+\href{https://cs.uwaterloo.ca/~eschost/publications/equiproj.pdf}{作者稿}.
+
+\bibitem{qi}
+Z. Qi and L. Wang.
+Choosing variable orderings based on elimination tree for sparse triangular decomposition.
+In \emph{Computer Algebra in Scientific Computing}, CASC 2025, LNCS 16235, Springer (2026), 360--379.
+\doi{10.1007/978-3-032-09645-6_19}.
+\end{thebibliography}
+\end{document}
