@@ -1,5 +1,9 @@
 # Formal verification index
 
+The [fill budgets project](papers/fill-budgets/) has its own source archive, audit and proof index. Build each Lean project separately.
+
+## Reachability
+
 See [Audit.lean](lean/Audit.lean) for the exact commands and [audit.log](audit.log) for the resulting types and dependencies. The audit checks the declarations below, not the manuscript text, its references or claims of novelty. Some formal proofs follow different arguments from the written proofs.
 
 ## Manuscript scope

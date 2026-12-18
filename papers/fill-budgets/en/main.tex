@@ -1,0 +1,381 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,tikz}
+\definecolor{ink}{HTML}{134F60}
+\definecolor{accent}{HTML}{A33B21}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Fill budgets and the size of triangular and lexicographic representations},pdfauthor={Jiming Zhang}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\lm}{\operatorname{LM}}
+\newcommand{\ini}{\operatorname{in}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\GB}{Gr\"obner basis}
+\newcommand{\GBs}{Gr\"obner bases}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\raggedbottom
+\title{Fill budgets and the size of triangular\\and lexicographic representations}
+\author{Jiming Zhang}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+How much can a small allowance for fill reduce the size of an explicit polynomial representation? We construct sparse quadratic systems on a chordal graph of treewidth two. For $n=2L+1$ original variables and a budget of $b$ fill edges, put $k=\max(1,L-b)$. The minimum peak sum of triangular degrees is $2^k$, even allowing several branches in a common order. The minimum number of expanded terms is $\Theta(n+2^k)$ for triangular representations and for pure lexicographic \GBs{} without a reduction requirement. For a specified translation of the family we obtain the sharp bound $\Theta(n^2+k2^k)$ for reduced lexicographic bases. One order of elimination width two realizes all the upper bounds. The quadratic lower bound holds even without a fill restriction. For every ordering of a binary recurrence we count surviving monomials separately in each basis polynomial.
+\end{abstract}
+
+\section{The choice between width and fill}
+A chordal input graph admits elimination without adding a single edge. This gives a natural reason to restrict a symbolic computation to perfect elimination orders. There is a cost that an edge count does not record. A single variable may have to distinguish many continuations of the same partial solution. Representing these values by explicit equations can require a large degree and many terms, even if the equations involve very few variables.
+
+Consider two paths of length $L-1$ joined at their last vertices by an edge. Add a vertex $y$ completing a triangle on that edge. On each path the successive values encode longer and longer binary words. The two words are independent, and $y$ reads the sum of the terminal values with one extra binary choice. Elimination without fill forces a large projection on entering the second path or reading $y$. Until the peak reaches two, each extra edge permits entry into the second path one position earlier, halving the optimal degree peak.
+
+For instance, with $L=10$ the best peak with no fill is $1024$. With six fill edges it is $16$, and with nine it is two. All three optima are possible at the minimum elimination width. In the last case the input equations themselves, suitably ordered, form a short lexicographic \GB. Requiring that basis to be reduced changes the size problem. A relation may have to express an earlier digit of the encoding directly in terms of a longer word, even though a short sequence of equations could recover it step by step.
+
+\subsection{Two systems on one graph}
+Let $L\ge2$, $n=2L+1$, $Q(t)=(t-1)(t-2)$ and $q(t)=t(t-1)$. Use the original coordinates $x_{a,j}$ for $a=1,2$ and $1\le j\le L$, together with $y$. Each row of the following display specifies one system by setting the entries to zero. Use the start and recurrence columns on both paths, with $2\le j\le L$ in the second column. Use the last column just once.
+\begin{equation}\label{eq:families}
+\begin{array}{c|ccc}
+ &\text{start}&\text{recurrence}&\text{join}\\ \hline
+ U& Q(x_{a,1}) &Q(x_{a,j}-2x_{a,j-1})&Q(y-x_{1,L}-x_{2,L})\\[2pt]
+ S& q(x_{a,1}-1)&q(x_{a,j}-2x_{a,j-1}+1)&q(y-x_{1,L}-x_{2,L}+1)
+\end{array}
+\end{equation}
+Call $U$ the unshifted system and $S$ the shifted system. To pass from a point of $S$ to a point of $U$, add $2^j-2$ to $x_{a,j}$ and $2^{L+1}-2$ to $y$. Translation can change the number of terms in an expanded polynomial. We will state explicitly which estimates use $S$.
+
+Both systems are square, with uniformly bounded integer coefficients, terms per equation and equations per variable. Their graph joins two variables whenever they occur in the same input equation. It is the graph just described. The affine forms inside $Q$ or $q$ provide invertible coordinates, by solving in increasing path index and then for $y$. The ideals over $\Q$ are radical, since each transformed quadratic splits into distinct linear factors and the quotient is a product of copies of $\Q$. Each system has exactly $2^n$ simple positive integer points.
+
+The $j$th coordinate of either path takes each value in an interval of $2^j$ positive integers. In $U$ the interval starts at $2^j-1$. In $S$ it starts at one. In both cases the offset from the start is precisely the integer with the first $j$ binary choices as digits, most significant first. This follows by doubling the previous offset and adding the new bit. A value thus determines the entire path up to its index. In $S$ the next coordinate after a value $x$ is either $2x-1$ or $2x$.
+
+\subsection{Orders and size measures}\label{sec:model}
+Write $\sigma=(w_1,\ldots,w_n)$ in \emph{reading order}, from the lowest variable to the highest. Eliminate in reverse, deleting $w_n$ first. At each deletion join all remaining neighbors of the deleted vertex in pairs. The fill $f(\sigma)$ counts the distinct new edges added over the entire process. The width is the largest number of remaining neighbors at any deletion. Zero fill means that the deletion order is a perfect elimination order (PEO), or equivalently that the previously read neighbors of each variable form a clique in the input graph. The triangle forces width at least two, and deleting both paths from their free ends up to the triangle gives width two without fill. The graph is chordal and its treewidth is two.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.38cm,y=1cm,every node/.style={font=\small}]
+\draw[ink,thick] (0,0)--(9,0) (4,0)--(4.5,1.25)--(5,0);
+\draw[accent,densely dashed,thick] (4,0) to[bend right=44] (6,0);
+\draw[accent,densely dashed,thick] (4,0) to[bend right=53] (7,0);
+\foreach \i in {1,...,5}{
+ \fill[ink] (\i-1,0) circle (2.4pt) node[above=3pt,xshift=-5pt,inner sep=1pt] {$x_{1,\i}$};
+ \fill[ink] (10-\i,0) circle (2.4pt) node[above=3pt,xshift=5pt,inner sep=1pt] {$x_{2,\i}$};
+}
+\fill[ink] (4.5,1.25) circle (2.4pt) node[above=2pt] {$y$};
+\foreach \i/\r in {0/1,1/2,2/3,3/4,4/5,5/10,6/9,7/6,8/7,9/8}
+ \node[ink] at (\i,-1.34) {\r};
+\node[ink] at (5.04,1.32) {11};
+\end{tikzpicture}
+\caption{Reading positions for $L=5$ and $b=2$, with position 11 beside $y$. In reverse, deleting $y$ leaves a path. Deleting $x_{2,5}$ and then $x_{2,4}$ adds the dashed edges in order of increasing span. The first coordinate read on the second path is $x_{2,3}$, with eight possible values.}\label{fig:fill}
+\end{figure}
+
+For the finite point set $V$ of either system, an actual prefix is the restriction of a point to the variables read so far. At layer $i$ give a finite set $\mathcal P_i$ of complex polynomials in $w_1,\ldots,w_i$ of positive $w_i$-degree. For every actual prefix $u$ of length $i-1$ and every next value $v$ occurring over $u$, some $P\in\mathcal P_i$ must satisfy
+\[
+                    P(u,T)\ne0\text{ in }\C[T],\qquad P(u,v)=0.
+\]
+We call this a cover. Even different points with the same prefix can use different equations. A cover allows extraneous points, overlap and reuse of equal polynomials within a layer. This weak requirement suffices for lower bounds. Our upper bounds give a single rational monic chain, one polynomial per layer, squarefree at every actual prefix, with exactly the required complex points. A union of exact branches in the same order with nonzero specializations also gives a cover. We make no claim for different orders on different branches.
+
+The degree peak and total number of terms of a cover are
+\[
+ W=\max_i\sum_{P\in\mathcal P_i}\deg_{w_i}P,\qquad
+ T=\sum_i\sum_{P\in\mathcal P_i}|\supp P|.
+\]
+We count nonzero monomials after expansion and collection, including leading terms. Repeating an equation on several branches need only be charged once per layer. Charging every occurrence gives the same bounds below because one chain suffices. Nothing restricts the variable support of the output beyond triangularity.
+
+For ideal representations use pure lexicographic order $w_n>\cdots>w_1$, and count the terms of all basis polynomials, with repetitions across polynomials. Write $W_b,T_b$ for the separate minima over covers and orders with $f(\sigma)\le b$. Write $G_b,R_b$ for the corresponding minima of total terms in an arbitrary finite \GB{} and in the reduced \GB{}, respectively, of the input ideal over $\Q$. The choice of variables is fixed throughout.
+
+\begin{theorem}\label{th:main}
+Let $b$ be a nonnegative integer and $k=\max(1,L-b)$. For either system in \eqref{eq:families},
+\[
+             W_b=2^k,\qquad T_b=\Theta(n+2^k),\qquad
+             G_b=\Theta(n+2^k).
+\]
+For the shifted system $S$,
+\[
+                       R_b=\Theta(n^2+k2^k).
+\]
+The constants are absolute. All bounds hold unchanged if only orders of width two are allowed. One order attains the optimal peak and all the applicable upper bounds.
+\end{theorem}
+
+For $S$ at zero fill, reduction costs a factor of order $L$ even if we choose the order independently for each minimum. When $b\ge L-1$, one can choose a pure lexicographic \GB{} with only linearly many terms, while the best reduced basis still has quadratic size. The proof of this last obstruction occupies Section~\ref{sec:records}.
+
+\subsection{Related work}
+The classical path criterion for fill is due to Rose, Tarjan and Lueker \cite[Lemma 4]{rtl}. We count several distinct edges forced by a single gap in a reading order. For polynomial ideals, Cifuentes and Parrilo \cite[Example 1.1, Definition 6.1 and Theorem 29]{cp} encode subset sum on a path and derive complexity bounds for chordal elimination under local domination hypotheses. Their discussion highlights the size of projections. In our systems existence is immediate, all bit strings are feasible and the graph remains fixed while the fill budget varies. Chordal networks \cite[Theorem 2]{net} can represent triangular decompositions under chordal zero-dimensionality. Counting explicit polynomials does not measure the storage of a general network.
+
+Mou, Bai and Lai \cite[Theorems 25 and 27]{mou} show that, under their chordality and ordering hypotheses, the graphs of the two polynomial sets at each node of two subresultant algorithms stay within the input graph. Qi and Mou \cite{qi} study complexity with stronger graph and order conditions. Graph containment is compatible with our lower bounds. A polynomial in just one variable can already have exponentially many terms.
+
+The binary path in \cite[Section 4]{zhang} gives an earlier example of order-dependent projection sizes. On reading that cut path from its fixed end, the offset from one is a binary fraction. A new bit is prepended at each step. Our integer offsets in $S$ append a bit instead. The information in each prefix is the same after reversing the digit order, but the polynomial coordinates differ. We couple two such integer paths at their ends. The fill constraint is imposed on this joined graph, and the reduced-basis estimates use the actual coordinates of \eqref{eq:families}. Dahan and Schost \cite[Assumption 1 and Theorem 1]{ds} compare heights for two triangular descriptions of zero-dimensional varieties. Here we optimize monomial counts over all allowed variable orders. An estimate for monomial counts alone gives no comparable bound on coefficient heights.
+
+\section{What an order forces}\label{sec:lower}
+\begin{lemma}[Distance to a prefix]\label{le:distance}
+In a connected input graph consider a variable $v$ and let $A$ be the nonempty set of all variables read before it. If its graph distance to $A$ is $d$, then $f(\sigma)\ge d-1$.
+\end{lemma}
+\begin{proof}
+Take a shortest path from $v$ to $A$. It has no chord and all internal vertices are read after $v$. Hence they are deleted before both ends. At each such deletion look at the two nearest remaining vertices on opposite sides of the deleted vertex along the path. Consecutive surviving vertices are adjacent in the current graph, by induction on the deletions. Thus the two neighbors are joined by the time this step ends. Their edge skips at least one vertex of the original path, so it is a fill edge, even if a deletion outside the path added it earlier. The skipped vertex deleted at this step has the latest deletion time among the internal vertices of that interval. It is determined by the edge, so the $d-1$ internal vertices give distinct edges.
+\end{proof}
+
+\begin{lemma}[A positive fiber]\label{le:fiber}
+If one actual prefix has $M\ge1$ distinct positive next values, then its layer costs at least $M$ in degree and $M+1$ in terms. Every pure lexicographic \GB{} of the point ideal has one polynomial with at least $M+1$ terms.
+\end{lemma}
+\begin{proof}
+An $s$-term nonzero real univariate polynomial has at most $s-1$ distinct positive roots. Divide by its lowest power, differentiate and use Rolle's theorem and induction. For complex coefficients take a nonzero real or imaginary part. Specializing the prefix cannot increase the degree in the current variable or the number of terms. The nonzero specializations together cover the $M$ values. Sum their degree bounds and their term bounds, using the fact that at least one specialization is nonzero.
+
+For the last assertion write $I$ for the point ideal and $w_i$ for the current variable. The univariate polynomial with all distinct values of $w_i$ as roots belongs to $I$. Thus some basis leading monomial divides a pure power of $w_i$. Since $I$ is proper this divisor is $w_i^e$ with $e>0$. Pure lex order excludes every higher variable from this polynomial and makes the coefficient of $w_i^e$ constant. Its specialization is nonzero and vanishes at all $M$ values. The same argument for every variable also gives at least $n$ different basis elements.
+\end{proof}
+
+For a nonempty finite set over a field containing its coordinates, the least $e$ with $w_i^e$ in the lex initial ideal for $w_n>\cdots>w_1$ is exactly the maximum number of next values after a prefix of length $i-1$. This follows directly from the lex game of Felszeghy, R\'ath and R\'onyai \cite[Lemma 1 and Theorems 2--3]{lexgame}. Give Lea $e$ guesses at $w_i$ and none elsewhere. The prefix is revealed before she guesses, so she can force a hit precisely when she can cover every possible next value at each prefix. Lemma~\ref{le:fiber} uses only the lower bound on the exponent and adds a term count using positivity.
+
+\begin{proposition}\label{pr:fork}
+Every order of fill at most $b$ has a prefix with at least $2^k$ distinct positive next values. Moreover, on the path entered second, the first coordinate read has index $j\ge k$, even if $y$ has already been read.
+\end{proposition}
+\begin{proof}
+Call the paths first and second by their first appearances. Immediately before the second path is entered, its first coordinate of index $j$ has distance at least $L-j+1$ to the nonempty prefix. Any path to that prefix must pass through the terminal vertex of the second path. Lemma~\ref{le:distance} gives $b\ge L-j$, which proves the index bound.
+
+If $y$ has not yet appeared, the first $j$ bits on the second path are free at this step, giving $2^j$ values. Otherwise consider the earlier step when $y$ was read. Fix all bits of the first path and the extra choice at the join. All $L$ bits of the second path are still free, giving $2^L$ values of $y$ over the same prefix. This argument includes $y$ read first.
+\end{proof}
+
+Lemmas~\ref{le:distance} and~\ref{le:fiber} and Proposition~\ref{pr:fork} give the required lower bounds for $W_b,T_b,G_b$, since every cover also needs at least one term per layer. In particular every PEO in deletion order incurs degree peak at least $2^L$.
+
+\section{A common order for the upper bounds}\label{sec:upper}
+We use a basic observation about triangular generators. Suppose one monic equation at each layer of main degree $e_i$ vanishes on a set of $\prod_i e_i$ distinct rational points. The leading monomials $w_i^{e_i}$ in pure lex order allow division down to the box of exponents below $e_i$ in every variable. The quotient by these equations therefore has dimension at most $\prod_i e_i$. Evaluation onto all functions on the given points is surjective, by interpolation. For example, an indicator for a point is a product of linear factors, one separating it from each of the other points, scaled to give value one. Hence equality holds, the ideal is the point ideal and the box monomials are independent modulo it. This also proves the \GB{} property, since the remainder of any ideal element must be zero. Reducing every tail to this box gives the reduced basis.
+
+\begin{proposition}\label{pr:upper}
+For $1\le k\le L$ the reading order
+\begin{equation}\label{eq:order}
+ x_{1,1},\ldots,x_{1,L},\quad
+ x_{2,k},x_{2,k-1},\ldots,x_{2,1},\quad
+ x_{2,k+1},\ldots,x_{2,L},\quad y
+\end{equation}
+has width two and fill $L-k$. For either system it admits a monic chain of peak $2^k$ with $O(n+2^k)$ terms which is also a pure lexicographic \GB. For $S$ the reduced basis in this order has $O(n^2+k2^k)$ terms.
+\end{proposition}
+\begin{proof}
+An empty range in \eqref{eq:order} contributes no variables. Delete $y$ first. Its two neighbors already form an edge, and the remaining graph is a path. For $j=L,L-1,\ldots,k+1$, deleting $x_{2,j}$ joins $x_{1,L}$ to $x_{2,j-1}$, adding exactly one new edge. What remains of the second path is deleted from its free end, followed by the first path from its terminal end. All these last deletions remove endpoints. Figure~\ref{fig:fill} illustrates the two kinds of steps.
+
+Read the first path using its original equations. For $x_{2,k}$ take the monic univariate polynomial with its $2^k$ possible values as simple roots. Moving backwards through $j=k-1,\ldots,1$, use
+\[
+                 x_{2,j}-p_j(x_{2,j+1})=0.
+\]
+The value on the right is uniquely determined. Interpolation on the $2^{j+1}$ possible arguments gives a rational polynomial of degree below $2^{j+1}$. Continue forwards from $k+1$ and finish at $y$ with the original equations. Every step is squarefree over every preceding solution, and the product of the main degrees is $2^L\,2^k\,2^{L-k}\,2=2^n$. The observation above applies. At the backward steps the term count is at most
+\[
+                \sum_{j=1}^{k-1}(1+2^{j+1})=O(2^k).
+\]
+Using only the adjacent coordinate is important for this sum.
+
+For the reduced basis of $S$, express each $x_{2,j}$ with $j<k$ directly by interpolation in $x_{2,k}$, now at cost at most $2^k+1$ terms per equation. These tails are already standard. No remaining quadratic uses any of the variables with linear leading monomial. The root polynomial at $x_{2,k}$ has degree at least four when $k\ge2$, so its leading monomial does not divide any quadratic term in that case.
+
+To reduce a square on either path, the recurrence in $S$ gives, with $x$ the current variable and $z$ its predecessor,
+\begin{equation}\label{eq:square}
+                   x^2=(4z-1)x-4z^2+2z .
+\end{equation}
+At a start the rule is $x^2=3x-2$. Each replacement leaves at most one earlier square, and the mixed and linear terms are standard. This applies only where the leading power is quadratic. Stop at $x_{2,k}$ if its leading power exceeds two. The join equation has two terminal squares to reduce, and the mixed terms involving the terminals or $y$ are standard. Thus each reduced quadratic has $O(n)$ terms. Together with the root polynomial and the direct interpolants this proves the bound.
+\end{proof}
+
+Choosing $k=\max(1,L-b)$ proves the upper bounds in Theorem~\ref{th:main}, including both endpoint budgets. The smallest fill that permits peak two is $L-1$.
+
+\paragraph{A small interpolation example.}
+For the order in Figure~\ref{fig:fill}, put $t=x_{2,3}$ in $S$. The eight values $1,\ldots,8$ yield
+\[
+\begin{array}{c|cccccccc}
+ t&1&2&3&4&5&6&7&8\\ \hline
+ x_{2,2}&1&1&2&2&3&3&4&4\\
+ x_{2,1}&1&1&1&1&2&2&2&2
+\end{array}
+\]
+The short chain recovers the last row from the middle row using only four arguments. Reduction must remove $x_{2,2}$ from the tail for $x_{2,1}$. The next section shows why some such repetition is forced even when the order is optimized again.
+
+\section{The cost of recovering earlier digits}\label{sec:step}
+From now on use system $S$. A monomial is standard if it is outside the leading ideal. In a reduced basis the leading monomials minimally generate the leading ideal and the tails are standard. We will use the uniqueness of a standard representative modulo the ideal, which follows because the leading monomial of a nonzero difference of standard representatives cannot belong to the leading ideal.
+
+\begin{proposition}\label{pr:step}
+Suppose the first coordinate read on the second path has index $j$. For each $1\le i<j$, a distinct polynomial of the reduced basis has at least $2^j-2^i+1$ terms in its tail. Consequently $R_b=\Omega(n+k2^k)$.
+\end{proposition}
+\begin{proof}
+Omit the path index on the second path. On the point set we have
+\begin{equation}\label{eq:stair}
+       x_i=1+\floor{\frac{x_j-1}{2^{j-i}}}.
+\end{equation}
+Interpolate the right hand side at $1,\ldots,2^j$ by a univariate polynomial $p_i(x_j)$. Since $x_j$ was read first on this path, $x_i-p_i(x_j)$ has leading monomial $x_i$. It follows that $x_i$ is a minimal generator of the leading ideal. The reduced basis has an element $x_i-g_i$ with $g_i$ the standard representative of $p_i(x_j)$.
+
+In pure lex order, reducing a polynomial in a reading prefix uses only variables in that prefix. Indeed a divisor of one of its monomials involves only those variables, and every smaller monomial of the reducing polynomial satisfies the same restriction. Thus $g_i$ uses only $x_j$, variables on the other path and possibly $y$. It cannot use any intervening value on its own path, regardless of when $x_i$ is read.
+
+For each integer $1\le t\le2^j$, set $x_j=t$, take all values on the other path equal to one, double at every step after $j$ on this path and set $y=x_L$. These choices satisfy $S$, including the join equation. They give $y=2^{L-j}t$. Substitution into $g_i$ therefore sends each monomial to a scalar times a single power of $t$, even when $y$ was read before $x_j$. This is where the specified translation matters.
+
+The resulting polynomial $P_i(t)$ agrees with the nonconstant staircase \eqref{eq:stair} at the stated integers. Among consecutive inputs there are $2^j-2^i$ adjacent pairs with equal output. Each gives a different positive root of $P_i'$ by Rolle's theorem. The derivative is nonzero and has at least $2^j-2^i+1$ terms by the sparse root bound in Lemma~\ref{le:fiber}. Neither substitution nor differentiation increased the term count. This proves the individual bound.
+
+There are $j-1$ separate tails and each contributes at least $2^{j-1}$ terms. For $k\ge2$ use $j\ge k$ from Proposition~\ref{pr:fork}. For $k=1$ use the $n$ obligatory leading terms. This gives the assertion in all cases.
+\end{proof}
+
+\section{A quadratic lower bound for every order}\label{sec:records}
+The previous argument is strongest when the fill budget is small. With enough fill it may give only a linear bound. To see the obstruction that persists, consider a single path of $S$. Reading it in increasing order makes all steps quadratic. Reducing the successive squares by \eqref{eq:square} introduces earlier products of adjacent variables. A different order can skip many of these squares at one step, at the price of a higher degree. We count the monomials that survive such skips.
+
+\begin{theorem}[One path]\label{th:path}
+Project the shifted binary path onto any nonempty subset of its coordinates, and let $m$ be the largest index retained. For every order on the retained coordinates, the reduced pure lexicographic basis of the projected point ideal has $\Omega(m^2)$ terms, with an absolute constant.
+\end{theorem}
+
+\subsection{Record coordinates}
+Scan the order and retain a record whenever the largest index seen increases. Write
+\[
+ 0=r_0<r_1<\cdots<r_s=m,\qquad
+ X_i=x_{r_i},\qquad d_i=r_i-r_{i-1},\qquad D_i=2^{d_i},
+\]
+with the convention $X_0=1$. A nonrecord variable is determined by an earlier record, as in \eqref{eq:stair}, so it has a monic linear equation by interpolation. At a record position the possible new values are precisely the integers from $D_i(X_{i-1}-1)+1$ through $D_iX_{i-1}$. The previous record determined every earlier bit, and every choice of the next $d_i$ bits extends to a full word. Thus use the polynomial
+\begin{equation}\label{eq:record}
+                 F_i=\prod_{a=0}^{D_i-1}(X_i-D_iX_{i-1}+a).
+\end{equation}
+There are $2^m$ projected points since the last record occurs in the projection. The leading degrees multiply to this number. The observation in Section~\ref{sec:upper} gives a \GB. Record polynomials involve no nonrecord variables, so their tails can be reduced with earlier record polynomials alone.
+
+Let $C$ be the total number of terms in the reduced record polynomials. Each $F_i$ retains at least $D_i+1$ terms. Indeed, for any actual earlier prefix, every coefficient as a polynomial in $X_i$ is nonzero by positivity of all the roots and the elementary symmetric formulas. Reducing the coefficients preserves these evaluations. In particular $D_i\le C$ for all $i$. We will prove
+\begin{equation}\label{eq:goal}
+                     \sum_{i=1}^s d_i=O(\sqrt C).
+\end{equation}
+
+\subsection{Tracking the highest total degree}
+Fix $i\ge2$ and consider the coefficient of $X_i^{D_i-p}$ in \eqref{eq:record}, with $1\le p\le D_i$. Its term of highest degree is
+\[
+                 \binom{D_i}{p}(-D_i)^p X_{i-1}^p .
+\]
+Reduce in descending record index, using the original monic polynomials. No substitution increases total degree, because the total degree of each divisor equals its main degree. Thus, to compute the degree-$p$ part of this coefficient after reduction, use only the displayed term and the highest homogeneous parts of the divisors. Those parts are $(X_j-D_j X_{j-1})^{D_j}$ for $j>1$, and $X_1^{D_1}$ for $j=1$.
+
+\begin{lemma}\label{le:taylor}
+For integers $t\ge D\ge1$ and $0\le a<D$, the coefficient of $Z^a W^{t-a}$ in the remainder of $Z^t$ modulo $(Z-W)^D$, in the variable $Z$, is
+\begin{equation}\label{eq:taylor}
+ \sum_{u=a}^{D-1}(-1)^{u-a}\binom tu\binom ua
+ =(-1)^{D-1-a}\binom ta\binom{t-a-1}{D-1-a}\ne0.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand $Z^t=(W+(Z-W))^t$ and keep the terms with $(Z-W)$-exponent below $D$. Expanding back gives the sum. Factor out $\binom ta$ and use
+$\sum_{v=0}^{r}(-1)^v\binom Nv=(-1)^r\binom{N-1}r$ for $r<N$, by Pascal's identity. Both binomial factors are positive.
+\end{proof}
+
+The following rule describes a contribution to the degree-$p$ part. Start at $j=i-1$ with exponent $t=p$.
+\begin{itemize}
+\item If $t<D_j$, keep $X_j^t$ and stop.
+\item If $t\ge D_j$ and $j>1$, choose any $0\le a<D_j$, keep $X_j^a$ and continue at $j-1$ with $t-a$. Every choice has a nonzero coefficient by \eqref{eq:taylor} with $W=D_j X_{j-1}$.
+\item If $t\ge D_1$ at the first position, the contribution vanishes.
+\end{itemize}
+Every sequence stopping in the first case contributes a distinct standard monomial. At the first different choice when scanning from right to left, the exponent left at that position differs permanently. All later substitutions use only smaller indices. A forced stop cannot compete with a different choice for the same history. Different $p$ give different exponents of $X_i$, and lower-degree terms cannot cancel the contributions just counted. We will choose sequences that stop before any loss at the first position.
+
+\subsection{Up to the last strict maximum}
+Mark position 1 and each $i>1$ for which $D_i$ strictly exceeds all preceding values. Since the $D_i$ are powers of two in $[2,C]$, there are at most $\log_2 C$ marks and every $d_i\le\log_2 C$.
+
+Let $a<i$ be consecutive marks and set $M=D_a$, $u=i-a-1$. Each intermediate value is at most $M$, and $D_i\ge2M$. In $F_i$ take $p=M+2$, which is at most $D_i$ as $M\ge2$. Select three of the $u$ intermediate positions. Scan to the left, leaving exponent one at each selected position and zero elsewhere until all three have been used. The incoming exponents at the selected positions are $M+2,M+1,M$, so no premature stop occurs. After the third choice the remaining exponent is $M-1$. Leave zero whenever a choice is still needed. The sequence stops no later than position $a$.
+
+The three rightmost positive exponents strictly left of $i$ recover the chosen positions. Hence $\binom u3\le C$ and $u=O(1+C^{1/3})$, including $u<3$. Up to and including the last mark we obtain
+\[
+              \sum d_j=O\big((1+C^{1/3})(\log(2C))^2\big)
+                        =O(\sqrt C).
+\]
+This estimate need not control a long final segment of equal or smaller degrees.
+
+\subsection{After the last strict maximum}
+If a suffix remains, its immediate left neighbor has degree at least the suffix maximum. Let that maximum be $D=2^d$ and suppose it occurs $h$ times in the suffix. Take the segment through its last occurrence. Let $u_j$ count the strictly smaller positions immediately preceding occurrence $j$, back to the preceding occurrence or the beginning of the segment. After removing this segment the same left-neighbor condition holds, and the new maximum is strictly smaller.
+
+We use two counts on this segment, each bounded separately by $C$. In the polynomial corresponding to occurrence $j$ of $D$, choose $p=D$. Pass to the left leaving zeros as far as any one of the $j-1$ preceding occurrences of $D$. There leave any exponent in $1,\ldots,D-1$. Thereafter choose zero whenever possible. The remaining exponent is less than $D$, so the sequence stops at or before reaching the left neighbor of the segment. The rightmost positive exponent to the left of the current variable records the choice and its value. Counting these monomials gives $(D-1)\binom h2\le C$. Together with $Dh\le C$ this yields
+\begin{equation}\label{eq:count1}
+                            Dh^2=O(C).
+\end{equation}
+
+Next choose three positions from the gap of size $u_j$. Use them in the polynomial for any one of occurrences $j,\ldots,h$, again with $p=D$. Pass all intervening positions with exponent zero until reaching the rightmost selected position. At the three choices leave one each, with zeros in between. Inside this gap every degree is at most $D/2$. If a triple exists then $D\ge4$, so $D-2\ge D/2$ permits all three choices. The residual exponent $D-3$ forces a stop no later than the preceding occurrence of $D$ or the left neighbor of the segment, using zero whenever necessary. The three rightmost positive exponents left of the current variable determine both the gap and the triple. Different current variables are charged in separate polynomials. Consequently
+\begin{equation}\label{eq:count2}
+                    \sum_{j=1}^h(h-j+1)\binom{u_j}{3}\le C .
+\end{equation}
+
+Since $\max(u-2,0)^3\le6\binom u3$, H\"older's inequality with exponents $3$ and $3/2$ applied with the weights in \eqref{eq:count2} gives
+\[
+\begin{aligned}
+ \sum_{j=1}^h u_j
+ &\le 2h+(6C)^{1/3}
+          \left(\sum_{\ell=1}^h\ell^{-1/2}\right)^{2/3}\\
+ &\le 2h+O(C^{1/3}h^{1/3})
+  =O\big(\sqrt C\,D^{-1/6}\big),
+\end{aligned}
+\]
+where the last step uses \eqref{eq:count1}. The contribution to $\sum d_j$ from this segment is at most $d(h+\sum_j u_j)$. Each subsequent segment has a strictly smaller positive integer $d$. As $\sum_{d\ge1}d\,2^{-d/6}<\infty$, the entire suffix contributes $O(\sqrt C)$. This proves \eqref{eq:goal} and Theorem~\ref{th:path}.
+
+\subsection{Returning to the join}
+\begin{proof}[Completion of Theorem~\ref{th:main}]
+Consider the coordinates read before $y$. Their projection is the product of the two path projections, since all combinations extend to a value of $y$. The reduced bases of the two factors together give the reduced basis of this prefix even for interleaved orders. They use disjoint variables and their standard monomials multiply to a basis of functions on the product. An empty factor requires no equations.
+
+In pure lex order the reduced basis of a reading prefix is contained in the full reduced basis. In fact the projection ideal is the intersection of the point ideal with the prefix ring. Each leading monomial in that intersection is divisible by a basis leading monomial using only prefix variables. As in Section~\ref{sec:step}, the entire corresponding polynomial lies in the prefix ring. These elements are still reduced and form its basis.
+
+If an index at least $L/2$ occurs before $y$ on either path, Theorem~\ref{th:path} now gives $\Omega(L^2)$ terms. Otherwise fix the entire first path, all bits through the greatest index already seen on the second path (none if absent), and the join choice. At least $L/2$ bits on the second path remain free. They give at least $2^{L/2}$ distinct positive values of $y$ at the same prefix. Lemma~\ref{le:fiber} gives $\Omega(L^2)$ terms in this case as well. Since $n=2L+1$, taking the maximum with Proposition~\ref{pr:step} yields $\Omega(n^2+k2^k)$. Proposition~\ref{pr:upper} supplies the matching upper bound.
+\end{proof}
+
+\section{Recognizing orders of peak two}
+The zero-fill restriction can be tested on the graph. A separate test, using coefficients, recognizes every optimal order in a class containing $U$.
+
+\begin{proposition}\label{pr:dag}
+Suppose the input consists of one equation per variable $v$ of the form
+\[
+             Q\left(v-\sum_{u\in A_v}a_{uv}u\right)=0,
+             \qquad a_{uv}\in\mathbb Z_{>0},
+\]
+up to nonzero rational scaling, and that the directed graph with arcs $u\to v$ for $u\in A_v$ is acyclic. Assume there is at least one variable. The orders admitting degree peak two are exactly the topological reading orders.
+\end{proposition}
+\begin{proof}
+A topological reading order gives the original monic quadratics after rescaling. Every choice of increments $s_v\in\{1,2\}$ gives one solution. Two distinct solutions at their first difference force peak at least two.
+
+Conversely let $v$ be the first violation of a topological order, with $u\in A_v$ still unread. The earlier prefix is closed under predecessors. Fix all increments except $s_u,s_v$. Varying these two leaves that prefix unchanged. The value of $v$ is a constant plus $a s_u+s_v$, where $a$ is the sum over directed paths from $u$ to $v$ of the products of their arc coefficients. In particular $a\ge1$. There are at least three distinct positive values, and four if $a\ge2$. Apply Lemma~\ref{le:fiber}.
+\end{proof}
+
+The form is recognizable from expanded equations. For a scalar multiple of $Q(\ell)$ with $\ell$ homogeneous linear, half the constant coefficient gives the scalar and the linear part then determines $\ell$. Verify the quadratic part, the single coefficient $+1$ of $\ell$, the negative integer coefficients elsewhere on its support, the bijection between outputs and equations, and acyclicity. After coefficient checks, a priority queue can choose available variables by any given reference ranking in $O((n+e)\log(n+1))$ index operations for $e$ arcs. Replacing any violating order by a topological reading order strictly lowers the optimal degree peak from at least three to two. This comparison imposes no fill budget. For $U$, Theorem~\ref{th:main} determines exactly how much fill is needed to permit this improvement all the way to two.
+
+\paragraph{Two variants of the degree formula.}
+In $U$ let the path lengths in vertices be $L_1,L_2\ge2$. Put $L=\min(L_1,L_2)$. One may also replace the multiplier two by an integer $r\ge2$ and $Q(t)$ by $\prod_{s=1}^r(t-s)$ throughout. The optimum is then $r^{\max(1,L-b)}$. Indeed each length-$j$ prefix gives a fixed offset plus the integer with the $j$ base-$r$ digits $s-1$. In Proposition~\ref{pr:fork} the second path has length at least $L$, and the distance and join arguments give the same lower bound with base $r$. Read the longer path first and use \eqref{eq:order} on the shorter one. The same adjacent interpolations work and the deletion count is unchanged. We have only used binary digits and the specified translated coordinates for the reduced-basis estimate.
+
+\newpage\paragraph{Scope.}
+The bounds charge output in the original variables. A change to the affine forms inside the quadratics separates the system immediately. Nor does counting expanded terms account for a circuit that evaluates a product, or the bit lengths of interpolation coefficients. We have made no comparison of running times. Two further questions are whether the reduced-basis estimate persists under general coordinate translations and how the minimum bit length varies with the fill budget.
+
+\paragraph{Verification and use of AI.}
+Generative AI tools were used in developing theorem proofs, writing Lean code, and drafting the manuscript. Lean checks cover parts of the path counting, positive-root bounds, lexicographic comparison, and the integer identities and inequalities used in the reduction argument. The passage to polynomial normal forms, the counts of distinct surviving monomials and the full optimization theorems rely on the proofs here.
+
+\begin{thebibliography}{9}
+\bibitem{cp}
+D. Cifuentes and P. A. Parrilo.
+\href{https://doi.org/10.1137/151002666}{Exploiting chordal structure in polynomial ideals: A Gr\"obner bases approach}.
+\emph{SIAM J. Discrete Math.} \textbf{30} (2016), 1534--1570.
+Numbering from \href{https://arxiv.org/abs/1411.1745v2}{arXiv:1411.1745v2}.
+
+\bibitem{net}
+D. Cifuentes and P. A. Parrilo.
+\href{https://doi.org/10.1137/16M106995X}{Chordal networks of polynomial ideals}.
+\emph{SIAM J. Appl. Algebra Geom.} \textbf{1} (2017), 73--110.
+Numbering from \href{https://arxiv.org/abs/1604.02618v2}{arXiv:1604.02618v2}.
+
+\bibitem{ds}
+X. Dahan and \'E. Schost.
+\href{https://doi.org/10.1145/1005285.1005302}{Sharp estimates for triangular sets}.
+In \emph{Proceedings of ISSAC 2004}, 103--110.
+Numbering from the \href{https://cs.uwaterloo.ca/~eschost/publications/DaSc.pdf}{author version}.
+
+\bibitem{mou}
+C. Mou, Y. Bai and J. Lai.
+\href{https://doi.org/10.1016/j.jsc.2019.10.011}{Chordal graphs in triangular decomposition in top-down style}.
+\emph{J. Symbolic Comput.} \textbf{102} (2021), 108--131.
+Numbering from \href{https://arxiv.org/abs/1811.11023v1}{arXiv:1811.11023v1}.
+
+\bibitem{qi}
+Z. Qi and C. Mou.
+\href{https://doi.org/10.1016/j.jsc.2025.102549}{Strongly and transitive chordal graphs and their applications in complexity analysis of triangular decomposition}.
+\emph{J. Symbolic Comput.} \textbf{135} (2026), 102549.
+
+\bibitem{rtl}
+D. J. Rose, R. E. Tarjan and G. S. Lueker.
+\href{https://doi.org/10.1137/0205021}{Algorithmic aspects of vertex elimination on graphs}.
+\emph{SIAM J. Comput.} \textbf{5} (1976), 266--283.
+
+\bibitem{zhang}
+J. Zhang.
+\href{https://github.com/ypp6rc46vr-commits/triangular-decomposition-ordering/blob/main/papers/reachability/en/main.tex}{Optimal variable orders for triangular representations of finite point sets}.
+Research preprint.
+
+\bibitem{lexgame}
+B. Felszeghy, B. R\'ath and L. R\'onyai.
+\href{https://doi.org/10.1016/j.jsc.2005.11.003}{The lex game and some applications}.
+\emph{J. Symbolic Comput.} \textbf{41} (2006), 663--681.
+Numbering from the \href{https://math.bme.hu/~fbalint/publ/lexgame.pdf}{author version}.
+\end{thebibliography}
+\end{document}

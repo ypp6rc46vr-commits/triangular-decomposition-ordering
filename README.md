@@ -2,13 +2,18 @@
 
 Can a hard instance be made easier by changing the order of its original variables? This repository separates a poor order from a cost that **every** order incurs. The costs concern explicit triangular representations, not elapsed time inside a particular computer algebra system.
 
-## Manuscript
+## Manuscripts
 
 - **Optimal variable orders for triangular representations of finite point sets** · [English PDF](papers/reachability/en/main.pdf) · [LaTeX](papers/reachability/en/main.tex) · [中文译稿](papers/reachability/zh/main.pdf) · [中文源码](papers/reachability/zh/main.tex)
+- **Fill budgets and the size of triangular and lexicographic representations** · [English PDF](papers/fill-budgets/en/main.pdf) · [LaTeX](papers/fill-budgets/en/main.tex) · [Proofs and scope](papers/fill-budgets/) · [Lean ZIP](papers/fill-budgets/lean-source.zip)
 
 These are research preprints, not peer-reviewed publications. See the [proof index and limitations](LEAN.md). Compile each standalone source three times in its own directory with pdfLaTeX (English) or XeLaTeX (Chinese).
 
-## Verified results
+## Fill budgets
+
+For two families of sparse quadratics, allowing one more fill edge halves the best peak degree until the peak reaches two. An order of elimination width two attains the bounds. The [paper](papers/fill-budgets/) compares triangular representations, lexicographic bases and reduced bases. Its separate Lean package checks selected steps, not the full optimization theorems.
+
+## Reachability: verified results
 
 - **Cycles.** `Cycle119.A`, `B` and `C` give a family with $2^n$ solutions distinguished by each original coordinate. In the stated univariate cover model the sum of degrees is at least $2^n$ even when different records choose different coordinates. Suitable rational chains attain the bounds.
 - **Paths.** Breaking the cycle changes the picture. `Path119.P1`, `P2`, `exact_chain` and `cost_exact` connect prefix fibers, degree lower bounds and a realizing chain. The peak can range from 2 to $2^n$ depending on the order (`C_min`, `C_max`).
@@ -17,7 +22,7 @@ These are research preprints, not peer-reviewed publications. See the [proof ind
 
 The chain order in the formalization reads from low to high; an elimination order may use the reverse convention. We do not assert a lower bound for arbitrary compressed representations, a runtime improvement, or a proof about the internals of Maple.
 
-## Formal proof archive
+## Reachability: formal proof archive
 
 Jiming Zhang · Lean 4.24.0 · [Source archive](lean-source.zip) · [Checked theorem signatures](audit.log)
 

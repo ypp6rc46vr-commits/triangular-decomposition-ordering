@@ -1,0 +1,25 @@
+Lean (version 4.24.0, arm64-apple-darwin23.6.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+ℹ [2045/2057] Built Check119.OrbitVTable (1.2s)
+info: Check119/OrbitVTable.lean:106:0: 'Orbit119.width_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVTable.lean:107:0: 'Orbit119.greedy_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVTable.lean:108:0: 'Orbit119.minimax' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [2046/2057] Built Check119.Order122Search (1.0s)
+✔ [2048/2057] Built Check119.Fill122 (1.2s)
+✔ [2051/2057] Built Check119.Quad126 (1.1s)
+ℹ [2052/2057] Built Check119.OrbitVCover (1.4s)
+info: Check119/OrbitVCover.lean:85:0: 'Orbit119.spec_match' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVCover.lean:86:0: 'Orbit119.coverBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVCover.lean:87:0: 'Orbit119.coverPeak' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVCover.lean:88:0: 'Orbit119.lift_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVCover.lean:89:0: 'Orbit119.lift_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2053/2057] Built Check119.CySparse (2.7s)
+info: Check119/CySparse.lean:121:0: 'Cycle119.interlace' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/CySparse.lean:122:0: 'Cycle119.sparse_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/CySparse.lean:123:0: 'Cycle119.component_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/CySparse.lean:124:0: 'Cycle119.component_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/CySparse.lean:125:0: 'Cycle119.sparse_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/CySparse.lean:126:0: 'Cycle119.sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [2054/2057] Built Check119.SignPairCover (1.3s)
+✔ [2055/2057] Built Check119.CrossOrd122 (1.3s)
+✔ [2056/2057] Built Check119 (1.1s)
+Build completed successfully (2057 jobs).

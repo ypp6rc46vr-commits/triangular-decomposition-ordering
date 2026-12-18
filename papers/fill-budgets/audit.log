@@ -1,0 +1,64 @@
+Cycle119.sparse_complex (p : Polynomial ℂ) (hp : p ≠ 0) (s : Finset ℝ) (pos : ∀ x ∈ s, 0 < x)
+  (zero : ∀ x ∈ s, Polynomial.eval (↑x) p = 0) : s.card < p.support.card
+'Cycle119.sparse_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignPair.realSparse (p : Polynomial ℂ) (hp : p ≠ 0) (s : Finset ℝ) (h : ∀ x ∈ s, Polynomial.eval (↑x) p = 0) :
+  s.card < 2 * p.support.card
+'SignPair.realSparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignPair.shared {I : Type} (L : Finset I) (p : I → Polynomial ℂ) (s : Finset ℝ)
+  (cover : ∀ x ∈ s, ∃ i ∈ L, p i ≠ 0 ∧ Polynomial.eval (↑x) (p i) = 0) : s.card ≤ 2 * ∑ i ∈ L, (p i).support.card
+'SignPair.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignPair.mixed {I X : Type} (L : Finset I) (s : Finset X) (A : I → Finset X) (v : I → X → ℝ) (p : I → Polynomial ℂ)
+  (cap : ℕ) (cover : s ⊆ L.biUnion A)
+  (valid : ∀ i ∈ L, p i ≠ 0 ∧ ∀ x ∈ A i, 0 < v i x ∧ Polynomial.eval (↑(v i x)) (p i) = 0)
+  (size : ∀ i ∈ L, ∀ (y : ℝ), {x ∈ A i | v i x = y}.card ≤ cap) :
+  s.card ≤ (∑ i ∈ L, (p i).natDegree) * cap ∧ s.card + L.card * cap ≤ (∑ i ∈ L, (p i).support.card) * cap
+'SignPair.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+CrossOrd122.shared {I B : Type} [Fintype B] (L : ℕ) (sz : Fintype.card B = 2 ^ L) (E : Finset I) (P : I → Polynomial ℂ)
+  (A : I → Finset B) (v : B → ℝ) (inj : Function.Injective v) (cov : Finset.univ ⊆ E.biUnion A)
+  (ok : ∀ i ∈ E, P i ≠ 0 ∧ ∀ x ∈ A i, 0 < v x ∧ Polynomial.eval (↑(v x)) (P i) = 0) :
+  2 ^ L ≤ ∑ i ∈ E, (P i).natDegree ∧ 2 ^ L + 1 ≤ ∑ i ∈ E, (P i).support.card
+'CrossOrd122.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+CrossOrd122.pure (x k : ℕ) (a : ℕ → ℕ) (h : CrossOrd122.earlier a fun i => if i = x then k else 0) :
+  (∀ (i : ℕ), x < i → a i = 0) ∧ a x ≤ k ∧ (a x = k → a = fun i => if i = x then k else 0)
+'CrossOrd122.pure' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fill122.path (τ : ℕ → ℕ) (d k : ℕ) (a : 0 < k) (b : k < d) (l : τ k < τ 0) (r : τ k < τ d) : ∃ e, Fill122.gap τ d k e
+'Fill122.path' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fill122.fill (τ : ℕ → ℕ) (d : ℕ) (b : Finset (ℕ × ℕ)) (inj : Set.InjOn τ (Set.Icc 0 d))
+  (late : ∀ (i : ℕ), 0 < i → i < d → τ i < τ 0 ∧ τ i < τ d) (pay : ∀ (k : ℕ) (e : ℕ × ℕ), Fill122.gap τ d k e → e ∈ b) :
+  d - 1 ≤ b.card
+'Fill122.fill' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fill122.threshold (L b j : ℕ) (h : 1 ≤ j) (pay : L - j ≤ b) : 2 ^ max 1 (L - b) ≤ 2 ^ j
+'Fill122.threshold' depends on axioms: [propext, Quot.sound]
+Fill122.reach (L b : ℕ) (h : 1 ≤ L) :
+  have k := max 1 (L - b);
+  1 ≤ k ∧ k ≤ L ∧ L - k ≤ b ∧ (k = 1 ↔ L - 1 ≤ b)
+'Fill122.reach' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fill122.terms (k : ℕ) : ∑ j ∈ Finset.range k, (1 + 2 ^ (j + 1)) + 2 = k + 2 ^ (k + 1)
+'Fill122.terms' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fill122.missed (a : ℕ) (h : 1 ≤ a) : a + 1 < a + 2 ∧ a + 2 < 2 * a + 2 ∧ (2 ≤ a → a + 2 < 2 * a + 1)
+'Fill122.missed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fill122.close (τ : ℕ → ℕ) (d : ℕ) (E : ℕ → ℕ → Prop) (inj : Set.InjOn τ (Set.Icc 0 d)) (edges : ∀ i < d, E i (i + 1))
+  (elim : ∀ (i k j : ℕ), i < k → k < j → j ≤ d → E i k → E k j → τ k < τ i → τ k < τ j → E i j) (n i j : ℕ) (lt : i < j)
+  (hi : j ≤ d) (a : n ≤ τ i) (b : n ≤ τ j) (early : ∀ (k : ℕ), i < k → k < j → τ k < n) : E i j
+'Fill122.close' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fill122.forced (τ : ℕ → ℕ) (d : ℕ) (E : ℕ → ℕ → Prop) (B : Finset (ℕ × ℕ)) (inj : Set.InjOn τ (Set.Icc 0 d))
+  (edges : ∀ i < d, E i (i + 1))
+  (elim : ∀ (i k j : ℕ), i < k → k < j → j ≤ d → E i k → E k j → τ k < τ i → τ k < τ j → E i j)
+  (paid : ∀ (i j : ℕ), i + 1 < j → j ≤ d → E i j → (i, j) ∈ B)
+  (late : ∀ (i : ℕ), 0 < i → i < d → τ i < τ 0 ∧ τ i < τ d) : d - 1 ≤ B.card
+'Fill122.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quad126.alternating (m r : ℕ) : ∑ i ∈ Finset.range (r + 1), (-1) ^ i * ↑((m + 1).choose i) = (-1) ^ r * ↑(m.choose r)
+'Quad126.alternating' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quad126.taylor (t D a : ℕ) (h : D ≤ t) (g : a < D) :
+  ∑ i ∈ Finset.range (D - a), (-1) ^ i * ↑(t.choose (a + i) * (a + i).choose a) =
+    (-1) ^ (D - 1 - a) * ↑(t.choose a) * ↑((t - a - 1).choose (D - 1 - a))
+'Quad126.taylor' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quad126.survives (t D a : ℕ) (h : D ≤ t) (g : a < D) :
+  ∑ i ∈ Finset.range (D - a), (-1) ^ i * ↑(t.choose (a + i) * (a + i).choose a) ≠ 0
+'Quad126.survives' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quad126.firstThree (M D : ℕ) (m : 2 ≤ M) (d : 2 * M ≤ D) : M + 2 ≤ D ∧ M + 2 - 2 ≥ M ∧ M + 2 - 3 < M
+'Quad126.firstThree' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quad126.laterThree (D u : ℕ) (d : 4 ≤ D) (small : u ≤ D / 2) : D - 2 ≥ u ∧ D - 3 < D
+'Quad126.laterThree' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quad126.square (x y : ℤ) (h : (x - 2 * y + 1) * (x - 2 * y) = 0) : x ^ 2 = (4 * y - 1) * x - 4 * y ^ 2 + 2 * y
+'Quad126.square' depends on axioms: [propext, Classical.choice, Quot.sound]
