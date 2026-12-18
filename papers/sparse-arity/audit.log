@@ -1,0 +1,102 @@
+Arity121.extend (P T x p w e : ℚ) (S : Set ℚ) (h : p = T - P * x) :
+  (1 - P) * x - p - w * e ∈ S ↔ ∃ v ∈ S, x = T + w * e + v
+'Arity121.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+Arity121.compare {S T A B : Type} [Nonempty S] (inc : S → T) (old : S → A) (new : T → B) (p : S → Prop) (q : T → Prop)
+  (X : Finset S) (Y : Finset T) (sub : ∀ x ∈ X, p x → inc x ∈ Y ∧ q (inc x))
+  (dec : ∀ x ∈ X, ∀ y ∈ X, new (inc x) = new (inc y) → old x = old y) :
+  (Finset.image old (Finset.filter p X)).card ≤ (Finset.image new (Finset.filter q Y)).card
+'Arity121.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+Arity121.noise (p q d e : ℤ) (hp : p = 1 ∨ p = -1) (hq : q = 1 ∨ q = -1) (hd : d = 1 ∨ d = -1) (he : e = 1 ∨ e = -1) :
+  have D := p - 2 * q + d;
+  have E := p - 2 * q + 4 * e;
+  (D = -4 ∨ D = -2 ∨ D = 0 ∨ D = 2 ∨ D = 4) ∧ (E = D - 1 - 4 ∨ E = D - 1 + 4 ∨ E = D + 1 - 4 ∨ E = D + 1 + 4)
+'Arity121.noise' depends on axioms: [propext, Classical.choice, Quot.sound]
+Arity121.recover (p q d e p' q' d' e' : ℤ) (hp : p = 1 ∨ p = -1) (hq : q = 1 ∨ q = -1) (he : e = 1 ∨ e = -1)
+  (hp' : p' = 1 ∨ p' = -1) (hq' : q' = 1 ∨ q' = -1) (he' : e' = 1 ∨ e' = -1) (x : p - 2 * q + d = p' - 2 * q' + d')
+  (y : p - 2 * q + 4 * e = p' - 2 * q' + 4 * e') : p = p' ∧ q = q' ∧ d = d' ∧ e = e'
+'Arity121.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+Arity121.link (a b c d : ℤ) (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) (hc : c = 1 ∨ c = -1) (hd : d = 1 ∨ d = -1)
+  (h : a + 2 * b = c + 2 * d) : a = c ∧ b = d
+'Arity121.link' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArityCheck121.edge {I : Type} (a b x y s : ℚ) (X Y : I → ℚ) (hs : ArityCheck121.sign s) (base : y - a * x = b * s) :
+  (∀ (i : I), Y i - a * X i = 0 ∨ Y i - a * X i = -2 * b * s) ↔
+    ∀ (i : I), ∃ t, ArityCheck121.sign t ∧ y + Y i - a * (x + X i) = b * t
+'ArityCheck121.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArityCheck121.nodes (a b x y v w s : ℚ) (e : y + w - a * (x + v) = b * s) : y - a * x = b * s - w + a * v
+'ArityCheck121.nodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArityCheck121.offsets (v w x y : ℚ) (h : x = y) : x + v - (y + w) = v - w
+'ArityCheck121.offsets' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArityCheck121.embed (S T : Finset ℚ) (a b : ℚ) (ne : a ≠ 0) (sub : ∀ x ∈ S, a * x + b ∈ T) : S.card ≤ T.card
+'ArityCheck121.embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+ArityCheck121.pad {α : Type} (v : ℕ → α) (k m : ℕ) (h : 0 < m) (e : m ≤ k) (y : α) :
+  (∃ j < k, (if j < m then v j else v 0) = y) ↔ ∃ j < m, v j = y
+'ArityCheck121.pad' depends on axioms: [propext, Quot.sound]
+Four121.clause (a b c : ℤ) (ha : Four121.bit a) (hb : Four121.bit b) (hc : Four121.bit c) :
+  a = 1 ∨ b = 1 ∨ c = 1 ↔ ∃ u, Four121.bit u ∧ Four121.rel a b (1 - u) ∧ Four121.rel (1 - u) c 1
+'Four121.clause' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.complement (i j : ℤ) : Four121.rel i j 0 ∧ Four121.rel i j 1 ↔ i + j = 1
+'Four121.complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.values (p q s c d : ℤ) (a : Four121.sign p) (b : Four121.sign q) (f : Four121.sign s) (g : Four121.sign c)
+  (h : Four121.sign d) : Four121.four (p + q - s) ∧ Four121.four (p - c + d)
+'Four121.values' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.recover (y z e f : ℤ) (a : -9 ≤ y ∧ y ≤ 9) (b : -9 ≤ z ∧ z ≤ 9) (g : Four121.sign e) (h : Four121.sign f)
+  (r : y + 16 * e = z + 16 * f) : y = z ∧ e = f
+'Four121.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.partialRead (c p e : ℤ) (a : Four121.sign c) (b : Four121.sign p) (f : Four121.sign e) :
+  p - c + 8 * e ∈ {-10, -8, -6, 6, 8, 10}
+'Four121.partialRead' depends on axioms: [propext, Quot.sound]
+Four121.restrict (k : ℤ) (z : Four121.rel 0 1 k) : Four121.bit k
+'Four121.restrict' depends on axioms: [propext, Quot.sound]
+Four121.same (k : ℤ) (z : Four121.rel 0 0 k) : k = 0
+'Four121.same' depends on axioms: [propext, Quot.sound]
+Four121.necessity (i j k A B s : ℤ) (a : A = i) (b : B = j) (h : A + B - 2 * k = s) (u : Four121.tri s) :
+  Four121.rel i j k
+'Four121.necessity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.signPair (x : ℤ) (h : Four121.tri x) : ∃ u v, Four121.sign u ∧ Four121.sign v ∧ u - v = 2 * x
+'Four121.signPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.realize (i j k : ℤ) (a : Four121.bit i) (b : Four121.bit j) (c : Four121.bit k) (r : Four121.rel i j k) :
+  have p := i - k;
+  have q := j - k;
+  have s := i + j - 2 * k;
+  Four121.tri p ∧ Four121.tri q ∧ Four121.tri s ∧ p + q - s = 0 ∧ k + p = i ∧ k + q = j ∧ k - i + p = 0 ∧ k - j + q = 0
+'Four121.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.cycle (n : ℕ) (x h : ℕ → ℚ) (start : x 0 = 0) (stop : x n = 0) (step : ∀ i < n, x (i + 1) = 2 * x i + h i)
+  (alph : ∀ i < n, h i = -2 ∨ h i = 0 ∨ h i = 2) (i : ℕ) : i < n → h i = 0
+'Four121.cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.offset (x y h k w v : ℚ) (b : w = v ∨ w - v = h - k) (u : x ≠ y) (t : 2 * x + h ≠ 2 * y + k) :
+  2 * x + w ≠ 2 * y + v
+'Four121.offset' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.cross (p q s h p' q' s' h' : ℤ) (a : Four121.sign p) (b : Four121.sign q) (c : Four121.sign s)
+  (d : Four121.sign h) (e : Four121.sign p') (f : Four121.sign q') (g : Four121.sign s') (i : Four121.sign h')
+  (u : p + 2 * q = p' + 2 * q') (v : p - h + 2 * s = p' - h' + 2 * s') :
+  p = p' ∧ h = h' ∧ Four121.four (p + 2 * q) ∧ Four121.four (-h + 2 * s)
+'Four121.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+Four121.project {S T I : Type} [Nonempty S] (inc : S → T) (old : S → I → ℚ) (new : T → ℕ → ℚ) (label : ℕ → Option I)
+  (shift : ℕ → ℚ)
+  (slice :
+    ∀ (x : S) (j : ℕ),
+      new (inc x) j =
+        (match label j with
+          | none => 0
+          | some i => old x i) +
+          shift j)
+  (X : Finset S) (Y : Finset T) (sub : ∀ x ∈ X, inc x ∈ Y) (base : S) (i : I) (k : ℕ) (atK : label k = some i)
+  (prev : Set I) (prior : ∀ j < k, ∀ (a : I), label j = some a → a ∈ prev) :
+  (Finset.image (fun x => old x i) ({x ∈ X | ∀ a ∈ prev, old x a = old base a})).card ≤
+    (Finset.image (fun y => new y k) ({y ∈ Y | ∀ j < k, new y j = new (inc base) j})).card
+'Four121.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+Stagger121.capacity {b N : ℕ} (first : Fin b → Fin N) (d : Fin b → Fin N → ℕ) (m : Fin b → ℕ) (P : ℕ)
+  (base : ∀ (i : Fin b) (j : Fin N), 1 ≤ d i j) (sep : ∀ (i : Fin b), m i ≤ d i (first i))
+  (cost : ∀ (j : Fin N), ∑ i, d i j ≤ P) : ∑ i, m i ≤ b + (Finset.image first Finset.univ).card * (P - b)
+'Stagger121.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Stagger121.slots {b N : ℕ} (first : Fin b → Fin N) : (Finset.image first Finset.univ).card ≤ min b N
+'Stagger121.slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+Stagger121.bounds (b N M P s : ℕ) (h : M ≤ b + s * (P - b)) (c : b ≤ P) (bs : s ≤ b) (ns : s ≤ N) (n : 1 ≤ N) :
+  M ≤ N * P ∧ M + b * b ≤ b * (P + 1)
+'Stagger121.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Stagger121.square (M P b : ℕ) (h : M + b * b ≤ b * (P + 1)) : 4 * M ≤ (P + 1) ^ 2
+'Stagger121.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+Stagger121.upper {b N : ℕ} (first : Fin b → Fin N) (inj : Function.Injective first) (d : Fin b → Fin N → ℕ) (u : ℕ)
+  (light : ∀ (i : Fin b) (j : Fin N), j ≠ first i → d i j ≤ 6) (big : ∀ (i : Fin b), d i (first i) ≤ u) (j : Fin N) :
+  ∑ i, d i j ≤ 6 * b + u
+'Stagger121.upper' depends on axioms: [propext, Classical.choice, Quot.sound]

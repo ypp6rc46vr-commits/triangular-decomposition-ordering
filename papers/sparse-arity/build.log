@@ -1,0 +1,7 @@
+Lean (version 4.24.0, arm64-apple-darwin23.6.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+✔ [823/890] Built Check119.ArityCheck121 (1.1s)
+✔ [886/890] Built Check119.Arity121 (1.5s)
+✔ [887/890] Built Check119.Four121 (1.9s)
+✔ [888/890] Built Check119.Stagger121 (985ms)
+✔ [889/890] Built Check119 (779ms)
+Build completed successfully (890 jobs).
