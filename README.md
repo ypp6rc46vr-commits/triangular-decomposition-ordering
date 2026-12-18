@@ -16,9 +16,11 @@ These are research preprints, not peer-reviewed publications. See the [proof ind
 
 **Clarifications to the English preprint, version 2** ([source](papers/sparse-arity/en/main.tex)):
 
+- Line 129: for each **fixed feasible prefix**, count the possible next values. The bound does not compare the numbers of distinct values of two coordinates over the entire solution set.
 - Line 184: take one generating word for each of $K+1$ distinct offsets. Different words need not give different offsets.
 - Line 349: the four residual values are candidates. A given prefix may permit fewer.
 - Line 355: at every step restrict the **current** formula with all previous choices already substituted. Testing each variable against the original formula independently would not preserve satisfiability.
+- Lines 355 and 359: use fresh random bits for each call. If a call times out or does not return a permutation, count it as a vote for a fixed side, even on a promised input. This rule does not require testing the promise.
 
 ## Fill budgets
 
