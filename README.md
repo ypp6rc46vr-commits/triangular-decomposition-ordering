@@ -13,6 +13,13 @@ These are research preprints, not peer-reviewed publications. See the [proof ind
 
 ## Fill budgets
 
+**Corrections to the English preprint, version 2** ([source](papers/fill-budgets/en/main.tex)):
+
+- Line 172: at most two terminal squares need reduction. When $k=L\ge 2$, the leading power of the second terminal variable has degree $2^L$, so its square is already standard. The upper bound uses only "at most two".
+- Line 324: to recognize the stated family among arbitrary expanded inputs, reject a zero scalar and verify the entire polynomial identity, including the absence of terms of degree above two. Checking only coefficients through degree two would also accept $x^3+x^2-3x+2$. The priority-queue bound counts index operations after coefficient checks.
+
+The numbered results are unchanged. The original files remain available pending a revised edition.
+
 For two families of sparse quadratics, allowing one more fill edge halves the best peak degree until the peak reaches two. An order of elimination width two attains the bounds. The [paper](papers/fill-budgets/) compares triangular representations, lexicographic bases and reduced bases. Its separate Lean package checks selected steps, not the full optimization theorems.
 
 ## Reachability: verified results
