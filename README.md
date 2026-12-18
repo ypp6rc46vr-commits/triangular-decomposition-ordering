@@ -1,0 +1,33 @@
+# Variable ordering in triangular decomposition
+
+Can a hard instance be made easier by changing the order of its original variables? This repository separates a poor order from a cost that **every** order incurs. The costs concern explicit triangular representations, not elapsed time inside a particular computer algebra system.
+
+## Verified results
+
+- **Cycles.** `Cycle119.A`, `B` and `C` give a family with $2^n$ solutions distinguished by each original coordinate. In the stated univariate cover model the sum of degrees is at least $2^n$ even when different records choose different coordinates. Suitable rational chains attain the bounds.
+- **Paths.** Breaking the cycle changes the picture. `Path119.P1`, `P2`, `exact_chain` and `cost_exact` connect prefix fibers, degree lower bounds and a realizing chain. The peak can range from 2 to $2^n$ depending on the order (`C_min`, `C_max`).
+- **Functional graphs.** `Fn119.Graph.F2`, `Fn119.concrete` and `FnOpt119.F3_graph` address certified systems and their order-dependent costs. They are not claims for arbitrary polynomial systems.
+- **Finite point tables.** `Orbit119.minimax`, `coverPeak` and `exactChain` relate a minimax fiber width to the stated model over the same field. `bestRat` and `bestComplex` illustrate why a restriction on the coefficient field matters.
+
+The chain order in the formalization reads from low to high; an elimination order may use the reverse convention. We do not assert a lower bound for arbitrary compressed representations, a runtime improvement, or a proof about the internals of Maple.
+
+## Formal proof archive
+
+Jiming Zhang · Lean 4.24.0 · [Source archive](lean-source.zip) · [Checked theorem signatures](audit.log)
+
+The archive includes a pinned mathlib revision, the local source modules and their checksums. With Lean installed via elan, run from a clean checkout:
+
+```sh
+unzip lean-source.zip
+cd lean
+shasum -a 256 -c SHA256SUMS
+lake exe cache get
+lake build Check119
+lake env lean Audit.lean
+```
+
+The audit lists the exact hypotheses and axiom dependencies of 24 selected declarations. This does not certify additional claims outside those statements.
+
+Archive SHA-256: `1ae825ea6a105cd3df3497f41fd0af2c26328bdc803a6dd8bc84dd08adccfb27`
+
+The original Lean code is MIT-licensed (see `lean/LICENSE`). This does not license papers or third-party dependencies. AI tools assisted with proofs, Lean code and writing.

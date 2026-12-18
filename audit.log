@@ -1,0 +1,153 @@
+Cycle119.A (n : ℕ) [NeZero n] :
+  Fintype.card (Cycle119.Point n) = 2 ^ n ∧
+    (∀ (j : Fin n) (x : Cycle119.Point n), 0 < Cycle119.coord j x ∧ ↑(Cycle119.coord j x) = ↑x j) ∧
+      ∀ (j : Fin n), Function.Bijective fun x => ⟨↑x j, ⋯⟩
+'Cycle119.A' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cycle119.B {n : ℕ} [NeZero n] {I : Type} [Fintype I] (s : I → Finset (Cycle119.Point n))
+  (cover : ∀ (x : Cycle119.Point n), ∃ i, x ∈ s i) (j : I → Fin n) (p : I → Polynomial ℂ) (hp : ∀ (i : I), p i ≠ 0)
+  (van : ∀ (i : I), ∀ x ∈ s i, Polynomial.eval (↑x (j i)) (p i) = 0) :
+  have N := 2 ^ n;
+  have r := Fintype.card I;
+  0 < r ∧
+    N ≤ ∑ i, (p i).natDegree ∧
+      N ≤ ∑ i, ((p i).support.card - 1) ∧
+        N + r ≤ ∑ i, (p i).support.card ∧
+          (Cycle119.ceilQ N r ≤ Finset.univ.sup fun i => (p i).natDegree) ∧
+            1 + Cycle119.ceilQ N r ≤ Finset.univ.sup fun i => (p i).support.card
+'Cycle119.B' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cycle119.C {r n : ℕ} [NeZero n] (j : Fin n) (hr : 0 < r) (hr' : r ≤ 2 ^ n) :
+  ∃ p h,
+    (∀ (i : Fin r),
+        (p i).Monic ∧
+          (p i).Separable ∧ (∀ (k : Fin n), (h i k).degree < ↑(p i).natDegree) ∧ ∃ y, Cycle119.Chain j (p i) (h i) y) ∧
+      (∀ (y : Fin n → ℂ) (i : Fin r), Cycle119.Chain j (p i) (h i) y → Cycle119.Solves y) ∧
+        (∀ (y : Fin n → ℂ), Cycle119.Solves y → ∃! i, Cycle119.Chain j (p i) (h i) y) ∧
+          ∑ i, (p i).natDegree = 2 ^ n ∧
+            ∑ i, ((p i).support.card - 1) = 2 ^ n ∧
+              ∑ i, (p i).support.card = 2 ^ n + r ∧
+                (Finset.univ.sup fun i => (p i).natDegree) = Cycle119.ceilQ (2 ^ n) r ∧
+                  (Finset.univ.sup fun i => (p i).support.card) = 1 + Cycle119.ceilQ (2 ^ n) r
+'Cycle119.C' depends on axioms: [propext, Classical.choice, Quot.sound]
+Path119.P1 {n : ℕ} (τ : Equiv.Perm (Fin n)) (i : Fin n) (a : Fin (2 ^ n)) :
+  have s := Path119.fiber (Path119.depth τ ↑i) (↑(τ i) + 1) ↑a;
+  s.card = 2 ^ Path119.jump τ i ∧
+    (∀ z ∈ s, 0 < z) ∧ ∀ (z : ℚ), z ∈ s ↔ ∃ b, Path119.Prefix τ ↑i ↑a ↑b ∧ Path119.value (↑b) (↑(τ i) + 1) = z
+'Path119.P1' depends on axioms: [propext, Classical.choice, Quot.sound]
+Path119.P2 {n : ℕ} {I : Type} [Fintype I] (τ : Equiv.Perm (Fin n)) (E T : I → Fin n → ℕ) (h : Path119.Records τ E T)
+  (i : Fin n) : 2 ^ Path119.jump τ i ≤ ∑ r, E r i ∧ 2 ^ Path119.jump τ i ≤ ∑ r, (T r i - 1)
+'Path119.P2' depends on axioms: [propext, Classical.choice, Quot.sound]
+Path119.exact_chain {n : ℕ} (τ : Equiv.Perm (Fin n)) (y : ℕ → ℂ) : Path119.Meets τ y ↔ Path119.Solves n y
+'Path119.exact_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+Path119.cost_exact {n : ℕ} (τ : Equiv.Perm (Fin n)) [NeZero n] :
+  ∑ i, (Path119.row τ i).natDegree = Path119.L τ ∧
+    (Finset.univ.sup fun i => (Path119.row τ i).natDegree) = Path119.C τ ∧
+      ∑ i, (Path119.row τ i).support.card = n + Path119.L τ
+'Path119.cost_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Path119.C_min {n : ℕ} (τ : Equiv.Perm (Fin n)) [NeZero n] : Path119.C τ = 2 ↔ τ = 1
+'Path119.C_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+Path119.C_max {n : ℕ} (τ : Equiv.Perm (Fin n)) [NeZero n] : Path119.C τ = 2 ^ n ↔ ↑(τ 0) + 1 = n
+'Path119.C_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+Path119.count_worst (n : ℕ) :
+  {τ | Path119.C τ = 2 ^ (n + 1) ∧ Path119.L τ = 2 ^ (n + 1) + (n + 1) - 1}.card = n.factorial
+'Path119.count_worst' depends on axioms: [propext, Classical.choice, Quot.sound]
+Path119.peo_count (n : ℕ) : {τ | Path119.Peo τ}.card = 2 ^ n
+'Path119.peo_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fn119.Graph.F2 {V : Type} [Fintype V] {n : ℕ} (G : Fn119.Graph V) (σ : Fin n ≃ V) [NeZero n] (H : G.Cert) :
+  ∃ S P R j,
+    (∀ (i : Fin n),
+        (P i).Monic ∧
+          (P i).natDegree = G.cost σ i ∧ (R i).natDegree ≤ Finset.univ.sup (G.cost σ) ∧ (j i < i ∨ R i = 0)) ∧
+      (∀ (x : Fin n → ℂ), (x ∈ S ↔ G.TrueSol σ x) ∧ (x ∈ S ↔ Fn119.Graph.Chain P R j x)) ∧
+        S.card = ∏ v, G.q v ∧
+          (∀ x ∈ S, ∀ (i : Fin n), ∃ z, 0 < z ∧ ↑z = x i) ∧
+            ∀ (i : Fin n), ∀ y ∈ S, (Finset.image (fun x => x i) ({x ∈ S | ∀ j < i, x j = y j})).card = G.cost σ i
+'Fn119.Graph.F2' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fn119.concrete {n : ℕ} {B : Type} [Fintype B] {V : Type} [Fintype V] [NeZero n] (G : Fn119.Graph V) (σ : Fin n ≃ V)
+  (H : G.Cert) (p : B → (i : Fin n) → Fn119.Main i) (h : Fn119.Legal {x | G.TrueSol σ x} p) :
+  (Fn119.F2budget (G.cost σ) fun b i => Polynomial.natDegree (p b i)) ∧
+    (Fn119.F2budget (G.cost σ) fun b i => Fn119.tot (p b i)) ∧
+      (Fn119.F2budget (G.cost σ) fun b i => Fn119.terms (p b i) - 1) ∧
+        n + ∑ i, G.cost σ i ≤ ∑ b, ∑ i, Fn119.terms (p b i)
+'Fn119.concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+FnOpt119.F3_graph {V : Type} [Fintype V] {n : ℕ} (G : Fn119.Graph V) (σ : Fin n ≃ V) [NeZero n] :
+  have w := FnOpt119.weight (FnOpt119.piece (FnOpt119.reach G)) G.q;
+  have top := Finset.univ.sup fun v => ∏ u ∈ FnOpt119.cone (FnOpt119.reach G) v, G.q u;
+  FnOpt119.low n w ≤ ∑ i, G.cost σ i ∧
+    Finset.univ.sup w ≤ Finset.univ.sup (G.cost σ) ∧
+      Finset.univ.sup (G.cost σ) ≤ top ∧
+        (∑ i, G.cost σ i = FnOpt119.low n w ↔
+            ∀ (i : Fin n), (FnOpt119.block (FnOpt119.piece (FnOpt119.reach G)) σ i).card ≤ 1) ∧
+          (∃ τ, ∑ i, G.cost τ i = FnOpt119.low n w ∧ Finset.univ.sup (G.cost τ) = Finset.univ.sup w) ∧
+            ∃ τ, Finset.univ.sup (G.cost τ) = top
+'FnOpt119.F3_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+Mix119.M1 {V : Type} [DecidableEq V] {n : ℕ} [NeZero n] {B : Type} [Fintype B] (X : Finset (Mix119.Row n V))
+  (hx : X.Nonempty) (Ω : Finset (Mix119.Order n)) (o : Ω.Nonempty) (f : Mix119.Order n → ℕ → ℕ)
+  (u : ∀ σ ∈ Ω, Mix119.Uniform σ X (f σ)) (Y : B → Finset (Mix119.Row n V)) (hy : ∀ (b : B), (Y b).Nonempty)
+  (s : ∀ (b : B), Y b ⊆ X) (σ : B → Mix119.Order n) (d : ∀ (b : B), σ b ∈ Ω) (m : B → ℕ → ℝ)
+  (c : ∀ (b : B), Mix119.Charge (σ b) (Y b) (m b)) :
+  have β := Mix119.mass X (Finset.univ.biUnion Y);
+  β * Mix119.Lstar Ω o f + (↑n - 1) * (↑(Fintype.card B) - β) ≤ ∑ b, ∑ i ∈ Finset.range n, m b i ∧
+    β * Mix119.Cstar Ω o f ≤ ∑ b, Mix119.peak n (m b)
+'Mix119.M1' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.minimax {I R Y : Type} [DecidableEq I] [DecidableEq Y] [Fintype I] (s : Finset R) (T : R → I → Y) :
+  IsLeast {n | ∃ l, Orbit119.order l ∧ Orbit119.peak (Orbit119.width s T) ∅ l = n}
+      (Orbit119.bottleneck (Orbit119.width s T)) ∧
+    ∀ (l : List I),
+      Orbit119.order l →
+        Orbit119.greedy (Orbit119.width s T) ∅ l →
+          Orbit119.peak (Orbit119.width s T) ∅ l = Orbit119.bottleneck (Orbit119.width s T)
+'Orbit119.minimax' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.coverPeak {I R K : Type} [DecidableEq I] [Field K] [DecidableEq K] (s : Finset R) (T : R → I → K)
+  (A : Finset I) (l : List I) (D : ℕ)
+  (h :
+    ∀ (B : Finset I) (i : I),
+      (∃ u v, l = u ++ i :: v ∧ B = A ∪ u.toFinset) →
+        ∃ L, Orbit119.Covers s T i L ∧ ∑ p ∈ L, Polynomial.natDegree p ≤ D) :
+  Orbit119.peak (Orbit119.width s T) A l ≤ D
+'Orbit119.coverPeak' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.exactChain {I R K : Type} [DecidableEq I] [Field K] [DecidableEq K] (s : Finset R) (T : R → I → K) [Fintype I]
+  (hs : s.Nonempty) :
+  ∃ c,
+    (∀ (A : Finset I) (i : I), Polynomial.Monic (c A i) ∧ Polynomial.natDegree (c A i) = Orbit119.width s T A i) ∧
+      ∀ (l : List I), Orbit119.order l → ∀ (x : I → K), Orbit119.sat c x ∅ l ↔ ∃ y ∈ s, T y = x
+'Orbit119.exactChain' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.four_spec (m : ℕ) (x y : ℂ) :
+  (∀ (u v : Bool), (Polynomial.aevalAeval x y) (Orbit119.four m u v) = 0) ↔ Orbit119.target m x y
+'Orbit119.four_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.exponential {m : ℕ} (hm : 2 ≤ m) : 2 ^ (m - 1) ≤ m * Orbit119.L m
+'Orbit119.exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.bestRat {m : ℕ} (hm : 2 ≤ m) (b : Bool) :
+  IsLeast
+    {d |
+      ∃ F G,
+        F.Monic ∧
+          G.Monic ∧
+            0 < F.natDegree ∧
+              0 < G.natDegree ∧
+                (∀ (x y : ℂ), Orbit119.pairSol F G x y ↔ Orbit119.ordered b m x y) ∧ max F.natDegree G.natDegree = d}
+    (max (Orbit119.size m) (Orbit119.L m))
+'Orbit119.bestRat' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.bestComplex {m : ℕ} (hm : 2 ≤ m) (b : Bool) :
+  IsLeast
+    {d |
+      ∃ F G,
+        F.Monic ∧
+          G.Monic ∧
+            0 < F.natDegree ∧
+              0 < G.natDegree ∧
+                (∀ (x y : ℂ), Orbit119.complexSol F G x y ↔ Orbit119.ordered b m x y) ∧ max F.natDegree G.natDegree = d}
+    (Orbit119.size m)
+'Orbit119.bestComplex' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.greedyGap (C : ℕ) : ∃ m, 4 ≤ m ∧ m - 1 < Orbit119.N m ∧ C * Orbit119.N m < Orbit119.L m
+'Orbit119.greedyGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.bestRatSide {m : ℕ} (hm : 4 ≤ m) (b : Bool) :
+  IsLeast
+    {d |
+      ∃ F G,
+        F.Monic ∧
+          G.Monic ∧
+            0 < F.natDegree ∧
+              0 < G.natDegree ∧
+                (∀ (x y : ℂ), Orbit119.pairSol F G x y ↔ Orbit119.read m b x y) ∧ max F.natDegree G.natDegree = d}
+    (if b = true then Orbit119.N m else Orbit119.L m)
+'Orbit119.bestRatSide' depends on axioms: [propext, Classical.choice, Quot.sound]
