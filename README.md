@@ -8,8 +8,17 @@ Can a hard instance be made easier by changing the order of its original variabl
 - **Fill budgets and the size of triangular and lexicographic representations** · [English PDF](papers/fill-budgets/en/main.pdf) · [LaTeX](papers/fill-budgets/en/main.tex) · [Proofs and scope](papers/fill-budgets/) · [Lean ZIP](papers/fill-budgets/lean-source.zip)
 - **Triangular equations for affine cubes: degree thresholds, rational descent and the cost of finding an order** · [English PDF](papers/affine-cubes/en/main.pdf) · [LaTeX](papers/affine-cubes/en/main.tex) · [Scope and quantifiers](papers/affine-cubes/SCOPE.md) · [Proofs](papers/affine-cubes/) · [Lean ZIP](papers/affine-cubes/lean-source.zip)
 - **Choosing a triangular order with at most three variables per equation** · [English PDF](papers/sparse-arity/en/main.pdf) · [LaTeX](papers/sparse-arity/en/main.tex) · [Scope and examples](papers/sparse-arity/SCOPE.md) · [Proofs](papers/sparse-arity/) · [Lean ZIP](papers/sparse-arity/lean-source.zip)
+- **What coefficient signs reveal about variable order in triangular representations** · [English PDF](papers/coefficient-signs/en/main.pdf) · [LaTeX](papers/coefficient-signs/en/main.tex) · [Scope and examples](papers/coefficient-signs/SCOPE.md) · [Proofs](papers/coefficient-signs/) · [Lean ZIP](papers/coefficient-signs/lean-source.zip)
 
 These are research preprints, not peer-reviewed publications. See the [proof index and limitations](LEAN.md). Compile each standalone source three times in its own directory with pdfLaTeX (English) or XeLaTeX (Chinese).
+
+## Sparse arity
+
+**Clarifications to the English preprint, version 2** ([source](papers/sparse-arity/en/main.tex)):
+
+- Line 184: take one generating word for each of $K+1$ distinct offsets. Different words need not give different offsets.
+- Line 349: the four residual values are candidates. A given prefix may permit fewer.
+- Line 355: at every step restrict the **current** formula with all previous choices already substituted. Testing each variable against the original formula independently would not preserve satisfiability.
 
 ## Fill budgets
 

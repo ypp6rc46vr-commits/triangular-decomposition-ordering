@@ -1,0 +1,581 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{134F60}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={What coefficient signs reveal about variable order in triangular representations},pdfauthor={Jiming Zhang}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\bits}{\mathcal B}
+\newcommand{\dg}{\mathcal D}
+\newcommand{\tm}{\mathcal T}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\cl}[1]{\left\lceil #1\right\rceil}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\set}[1]{\{#1\}}
+\raggedbottom
+\allowdisplaybreaks
+\title{What coefficient signs reveal about variable order\\in triangular representations}
+\author{Jiming Zhang}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+How much can one lose by choosing a variable order from monomial supports and absolute coefficients?
+We measure triangular representations in the original coordinates by the maximum, over layers, of the sum of main degrees.
+In a ring of $m\ge4$ pairs of variables with no breaks, introducing one break by changing four signs in one quadratic reduces the best possible peak from $4^m$ to eight.
+With one break we compute the optimum over the reversals of all perfect elimination orders of each minimum-fill chordal completion. Two completions of minimum width and minimum fill can have optima eight and $2^{m-1}$ on the same input.
+For a second family of $n$ dense quadratics, signs yield an order of optimal peak three.
+Under a uniform column permutation with fixed row order, any rule ignoring signs and returning one order meets a degree budget $n^A$ with probability $\exp(-\Theta_A(n))$ for fixed $A>0$. The same estimate holds for a simultaneous bound $n^A$ on both the degree sum and the expanded term count in each layer for fixed $A>1$.
+For squarefree chains the joint estimate persists if identical equations are shared, chain lists are free and equations need not be fully reduced. Under the same joint budget with $A>1$, charging each branch separately leaves only $\exp(\Theta_A((\log n)^2))$ successful orders out of $n!$. Both peaks are polynomially bounded under this charge exactly when only $O(\log n)$ indices are read after some larger index.
+\end{abstract}
+
+\section{The information used to select an order}
+A triangular representation exposes a finite solution set one coordinate at a time.
+If the first coordinate already separates a million points, the first univariate equations must have a million distinct roots between them. With another first coordinate the same points may have just eight distinct values. Choosing an order before solving the system requires some way of predicting which situation occurs.
+
+One inexpensive description of a polynomial system records which variables occur together in an equation. A much richer description keeps the entire ordered list of monomial supports and the absolute value of every coefficient. We study the information lost in discarding only the signs. In both families below the equations, variable names and monomial positions have fixed labels. The number of solutions also stays fixed. All solutions are simple rational points. The order selected is global, and no new coordinates may be introduced.
+
+\subsection{Results in brief}
+We write an order from the lowest variable of a triangular system to the highest. An elimination procedure that removes the highest variable first processes the reverse order.
+The \emph{degree peak} is the largest sum of main degrees in any one layer, minimized over explicit triangular covers. A second measure counts expanded monomials. Section~\ref{sec:model} specifies the allowed covers.
+
+\begin{itemize}
+\item On a sparse ring, the signs indicate whether a local sum forgets the preceding block. If it never does, every first coordinate separates all $4^m$ points. If it does even once, there is an order of peak eight and an exact chain with $O(m)$ terms. We give the degree peak for \emph{every} order, including orders that interleave pairs of variables.
+\item The co-occurrence graph of the ring has treewidth five. With a single break ($\epsilon_i=-1$ at exactly one position, changing four coefficient signs after expansion), Theorem~\ref{th:fill} computes the best degree peak allowed by each minimum-fill completion by scanning its edges. Under condition~\eqref{eq:regime}, Theorem~\ref{th:portfolio} counts how many locations of this change can be handled by a list of completions chosen in advance, even if the order within each completion is chosen afterwards.
+\item On a complete graph every order is permitted. Nevertheless the positions of the signs can hide a useful order among an exponentially small fraction of all orders. Theorem~\ref{th:dense} gives an upper bound for every sign-independent rule and a matching lower bound on the exponential scale. The lower bound on the fraction of good orders uses sparse interpolation on short intervals. For fixed $A>0$, an exponential number of orders is necessary and sufficient to guarantee the degree budget $n^A$ on every input by a list chosen without signs.
+\item If every branch must be squarefree on each prefix, its number of successors cannot be adjusted by repeating roots. In the dense family a polynomial number of branches then forces the order to be increasing after deleting only logarithmically many indices. Theorem~\ref{th:passed} gives a criterion for each order, and Theorem~\ref{th:sqcount} counts good orders under two ways of charging for repeated equations.
+\end{itemize}
+
+For example, with ten blocks and a single change, starting in the changed block costs $1\,048\,576$ in degree. Optimizing over all orders of the fan completion centered there costs $512$. Moving the fan center forward one block reduces the optimum to eight. The numbers refer to representations of a single point set. We make no estimate of solver time. In fact, an invertible linear transformation gives independent quadratics for both families, which explains the importance of keeping the original coordinates.
+
+\subsection{Related work}
+Giesbrecht et al.\ \cite{mica} proposed using weighted dependency graphs in variable order selection for polynomial system solving. Mou, Bai and Lai \cite[Theorem 25]{mou} show, under a perfect elimination ordering of a chordal input graph, that the graphs at nodes of their subresultant decomposition remain subgraphs of the input graph. Their increasing order has earlier neighbors forming a clique and corresponds to our read order. Qi and Mou \cite{qi} study algorithmic complexity using stronger ordering and graph conditions. Qi and Wang \cite{qw} use the average height of the elimination tree to guide the selection of a perfect elimination order. We ask how much the best attainable representation can vary even after optimizing over all such orders of a completion.
+
+Cifuentes and Parrilo \cite[Theorem 2]{network} represent triangular decompositions by chains in a chordal network under a chordal zero-dimensionality hypothesis. Reusing equations matters in such representations. We allow reuse of the same expanded equation at a layer. We do not measure arbitrary arithmetic circuits, or impose a clique constraint on the output polynomials.
+
+Uniform fibers of projections are central to equiprojectable decompositions. Aubry and Valibouze \cite[Proposition 4.3 and Theorem 4.5]{av} give the successive-fiber criterion and characterize zero-dimensional varieties over a perfect field whose vanishing ideal is generated by a separable triangular set. Poteaux and Schost \cite[Section 4]{ps} discuss their relation to triangular sets and algorithms for change of order. Our ring has constant extension counts at each layer of any fixed order. We compute these counts from the signs. For the dense example the counts can vary with the prefix. We allow repeated roots to represent unequal fibers by one monic equation of fixed degree. Section~\ref{sec:square} asks what this flexibility buys by imposing squarefreeness instead.
+
+A separate precedent for the dense construction is the growth of inverse entries of small integer matrices. Graham and Sloane \cite[Theorem 4]{gs} obtain a Fibonacci extremum for triangular zero-one matrices. For our purpose a single large inverse entry need not yield many different coordinate values. We exhibit a sequence of coefficients whose absolute values grow fast enough to distinguish all subset sums, while holding the previously read coordinates fixed.
+
+\section{Covers and fibers}\label{sec:model}
+Fix a nonempty finite set $X\subset\C^n$. For an order $\sigma$ write $w_j=x_{\sigma(j)}$. Let $X_j$ be the set of actual prefixes $(w_1,\ldots,w_j)$ of points of $X$, with $X_0$ consisting of the empty tuple. Define
+\[
+ F_j(p)=\{t:(p,t)\in X_j\},\qquad
+ f_j=\max_{p\in X_{j-1}}|F_j(p)|.
+\]
+At layer $j$ a cover supplies a finite set $\mathcal P_j$ of nonzero polynomials in $w_1,\ldots,w_j$ over $\C$. For each $p\in X_{j-1}$ and $t\in F_j(p)$ some $P\in\mathcal P_j$ must satisfy
+\[
+                P(p,T)\ne0\ \text{in }\C[T],
+                \qquad P(p,t)=0.
+\]
+Thus different points may use different equations. A polynomial specializing identically to zero cannot certify that extension. This necessary condition for an explicit triangular decomposition allows overlap, additional filters and extraneous points. The cover condition alone carries no branch information. In an exact construction we take the union of the zero sets of whole chains. Equations from different branches cannot be mixed across layers. Our upper bounds need no filters.
+
+For a cover put
+\[
+ d(\mathcal P)=\max_j\sum_{P\in\mathcal P_j}\deg_{w_j}P,\qquad
+ t(\mathcal P)=\max_j\sum_{P\in\mathcal P_j}|\supp P|.
+\]
+Here $\supp P$ is the set of monomials after expansion and collection. Total term count sums the layer counts over all layers instead of taking their maximum.
+Let $\dg_X(\sigma)$ and $\tm_X(\sigma)$ be the separate minima. Identical equations used on several branches are counted once per layer. Charging for each occurrence only strengthens lower bounds. Upper bounds count all occurrences except in the explicit sharing construction of Section~\ref{sec:square}. Where simultaneous control is asserted, the same representation attains both estimates.
+
+\begin{lemma}[Prefix bounds]\label{le:fiber}
+For every order,
+\[
+        \dg_X(\sigma)=\max_j f_j,\qquad
+        \tm_X(\sigma)\ge \tfrac12\max_j f_j .
+\]
+The term bound assumes $X\subset\mathbb R^n$. If all coordinates are positive it improves to $1+\max_j f_j$. For rational points a single monic rational chain attains the degree equality. When the cardinalities $|F_j(p)|$ are constant in $p$ at each layer, the chain is squarefree on every actual prefix.
+\end{lemma}
+\begin{proof}
+At a fixed prefix, discard the equations specializing to zero. The number of distinct roots among the remaining specializations is at most the sum of their degrees, which specialization cannot increase.
+Conversely, at each prefix form the monic polynomial with roots precisely $F_j(p)$, repeating one root as necessary to reach degree $f_j$. Interpolate its nonleading coefficients on the finite prefix set. For each prefix an indicator is a product over the other prefixes of linear factors, each normalized to be one here and zero at the corresponding other prefix, using a coordinate where the two differ. This works over the field of the points. Induction on $j$ shows that the chain gives exactly $X$.
+
+A nonzero real univariate polynomial of $s$ terms has at most $s-1$ distinct positive roots. Divide by the lowest power and apply Rolle's theorem and induction to the derivative. Replacing the argument by its negative and allowing a zero root gives at most $2s-1$ distinct real roots. For complex coefficients take a nonzero real or imaginary part. Specialization does not increase the number of monomials. Sum the bounds over the nonzero specializations at a maximizing prefix.
+\end{proof}
+
+\section{A ring in which signs control the first projection}\label{sec:ring}
+Let $m\ge4$. Use cyclic indices on $m$ blocks $(u_i,v_i)$ and write $s_i=u_i+v_i$. For $\epsilon_i\in\{-1,1\}$ take the equations
+\begin{align}
+ (32u_i-s_{i-1}-1)(32u_i-s_{i-1}-2)&=0,\nonumber\\
+ (32v_i-\epsilon_i s_{i-1}-3)(32v_i-\epsilon_i s_{i-1}-5)&=0 .
+ \label{eq:ring}
+\end{align}
+We call $i$ a \emph{break} if $\epsilon_i=-1$. The sums $s_i$ are abbreviations.
+Each expanded equation has ten terms and coefficients of absolute value at most $1024$. Flipping $\epsilon_i$ changes the signs of the two mixed terms involving $v_i$ and the two linear terms in the preceding block. The coefficient of $v_i u_{i-1}$ is $-64\epsilon_i$, so the breaks can be read directly.
+
+\subsection{What one coordinate determines}
+Introduce labels $b_i\in\{1,2\}$ and $c_i\in\{3,5\}$ for the values of the two linear forms before subtracting their respective roots. Then
+\begin{equation}\label{eq:rec}
+ 32s_i=b_i+c_i+(1+\epsilon_i)s_{i-1},\quad
+ 32u_i=b_i+s_{i-1},\quad
+ 32v_i=c_i+\epsilon_i s_{i-1}.
+\end{equation}
+One circuit of the first recurrence is an affine map of slope zero or $16^{-m}$. It has a unique fixed point, rational for rational data. The same uniqueness for arbitrary right-hand sides shows that the linear map from $(u_i,v_i)_i$ to $(b_i,c_i)_i$ is invertible. Hence the system has exactly $4^m$ simple points. Each step sends $[0,1/4]$ into $(0,1/4)$, so the fixed point lies in that interval and all coordinates are positive.
+
+Regard each binary label as one bit. If there is a break, let $J_i$ consist of exactly the two bits of each block visited from $i$ backwards through the first break, including both endpoints. Otherwise let $J_i$ be the set of all $2m$ bits. The four sums $b_i+c_i$ are the distinct integers $4,5,6,7$. The remaining contribution to $32s_i$ is in $[0,1/2)$. Thus $s_i$ determines the two current bits and, unless $i$ is a break, the preceding sum. Conversely the bits in $J_i$ determine $s_i$ by the recurrence or its fixed point. In $32u_i$ the two possible integer parts are distinct. In $32v_i$ the two possible intervals around $3$ and $5$ are disjoint and the sign is known. We conclude that each coordinate is equivalent, in the sense of mutual determination, to the bits in
+\begin{equation}\label{eq:bits}
+       \bits(u_i)=\{b_i\}\cup J_{i-1},\qquad
+       \bits(v_i)=\{c_i\}\cup J_{i-1}.
+\end{equation}
+
+\begin{theorem}[Degree for every ring order]\label{th:ring}
+For the solution set $X$ of \eqref{eq:ring}, let $E_j=\bigcup_{k\le j}\bits(w_k)$ and $E_0=\varnothing$. Then
+\[
+             \dg_X(\sigma)=2^{\max_j |E_j\setminus E_{j-1}|}.
+\]
+Without breaks the minimum is $4^m$. With at least one break it is eight, attained by an exact rational monic chain with $O(m)$ expanded terms in total.
+\end{theorem}
+\begin{proof}
+An actual prefix fixes exactly the bits in $E_{j-1}$, with all others free. Its next fiber therefore has exactly $2^{|E_j\setminus E_{j-1}|}$ values. Apply Lemma~\ref{le:fiber}. With no break every first coordinate determines all bits. Otherwise every coordinate still determines its own bit and the two bits of the preceding block. Starting immediately after a break and proceeding around the ring, reading $u$ then $v$ within each block, exposes three bits first and at most one per step afterwards.
+
+For the explicit chain, number the chosen break $m$ and start with $u_1$. Use the monic polynomial on its eight values. Interpolate $s_m,b_m,c_m$ as polynomials of degree at most seven in $u_1$. Use the second equation of \eqref{eq:ring} at block one with this interpolated $s_m$, then the two input equations at each block $2,\ldots,m-1$. At the last block use
+\[
+          32u_m=b_m(u_1)+s_{m-1},\qquad
+          32v_m=c_m(u_1)-s_{m-1}.
+\]
+Divide each polynomial by its main leading coefficient. The last sum equals the initial interpolated $s_m$, closing the cycle. Each free bit was chosen once, so there are no extraneous points. All but a constant number of equations have ten terms, and the exceptional equations have bounded size.
+\end{proof}
+
+Even if different branches start with different variables, the two first-layer lower bounds persist when the distinct first equations are charged together. If each first-coordinate value accounts for at most $q$ points, a degree-$e$ first equation can cover at most $qe$ points. Use $q=1$ without breaks and $q=4^m/8$ otherwise. The positive-root argument also gives a lower bound of $4^m/q$ plus the number of distinct nonempty first equations for their total term count. Later layers in this paper always use a common order.
+
+\section{Optimizing over the orders of a fixed completion}\label{sec:completion}
+The co-occurrence graph joins two variables if they occur in a common equation. A graph is chordal if every cycle of length at least four has a chord. A chordal completion adds edges to make a graph chordal, and its fill is the number of added edges. A perfect elimination order removes vertices whose remaining neighbors form a clique. Accordingly, a \emph{read order} of the completed graph requires the earlier neighbors of each vertex to form a clique.
+
+The ring graph replaces each vertex of an $m$-cycle by a pair of adjacent vertices and each cycle edge by all four edges between the pairs. We call this operation doubling the vertices. Both variables in a pair occur together in equations of the following block.
+
+\begin{lemma}\label{le:completions}
+The minimum-fill completions are exactly the graphs obtained by doubling the vertices of triangulations of a convex $m$-gon in cycle order. They add $4(m-3)$ edges and attain the minimum elimination width five.
+\end{lemma}
+\begin{proof}
+A polygon triangulation has $m-3$ diagonals. It admits successive ear removal, since the triangles joined across diagonals form a tree and a leaf is an ear. Removing both vertices of each doubled ear successively gives a perfect elimination order with at most five remaining neighbors per step. Such an order ensures chordality by considering the earliest removed vertex on a putative induced cycle. The original graph has minimum degree five, so the first elimination already requires width at least five.
+
+Conversely choose one vertex per pair in a chordal completion. The induced graph on the chosen vertices is chordal and contains the spanning cycle. It has at least $m-3$ chords, with equality only for a triangulation. Indeed split along any chord and apply induction to the induced graphs on the two closed sides. Equality allows no additional edge crossing the split. Among the $2^m$ choices, each added edge occurs $2^{m-2}$ times. This gives the lower bound on fill.
+
+In case of equality all choices give triangulations. If we change the representative of one pair, only chords incident with that position can change. But the chords avoiding a given vertex determine the entire triangulation. Cutting along them leaves a unique face containing the vertex, and all remaining diagonals in that face must be incident with it. They form the unique fan there. Changing one choice at a time proves that all choices give the same triangulation, as required.
+\end{proof}
+
+Assume from now through Section~\ref{sec:lists} that there is just one break. Rotate the labels for analysis so it is at $m$. Define
+\begin{equation}\label{eq:DH}
+ D(a)=\min(2a+1,2m),\quad H(a)=\min(2a+2,2m),\quad
+ J(a,b)=D(b)-H(a)\quad (a<b).
+\end{equation}
+Here $D(a)$ bits are revealed by a single coordinate of block $a$. Both coordinates reveal $H(a)$ bits, consisting of the bits of block $m$ and blocks $1,\ldots,a$, counted without repetition. The sets revealed by complete pairs are nested as $a$ increases. After reading complete blocks with maximum index $a$, a new record $b>a$ reveals $J(a,b)$ bits at its first coordinate.
+
+\begin{theorem}[Optimum for a triangulation]\label{th:fill}
+Let $T$ be the graph whose edges are exactly the boundary edges and the $m-3$ diagonals of a triangulation of the convex $m$-gon in cycle order. Among read orders of its doubled graph, the least degree peak is $K_T=2^{h_T}$, where
+\begin{equation}\label{eq:cost}
+ h_T=\max\Big(\{3\}\cup
+        \{\min(D(a),J(a,b)):a<b,\ ab\in E(T)\}\Big).
+\end{equation}
+Given the edge list and triangle incidences, one can compute $h_T$ and an attaining order in $O(m)$ elementary operations on block indices.
+\end{theorem}
+\begin{proof}
+A prefix of a read order contains every induced path between its vertices. Indeed if an interior vertex came later than both ends, the latest vertex of the path would have two earlier nonadjacent neighbors. This is convexity with respect to induced paths. For the general connection between graph convexity and chordality see \cite{fj}.
+
+Take the first coordinate encountered in each block. The restricted read order is a read order on $T$, even when the original order interleaves blocks. Let $r$ be its first block and fix an edge $ab$ with $a<b$. If $r\ge a$, the first variable already gives at least $D(a)$ bits. Otherwise $r<a$. For $a<t<b$, a shortest path from $r$ to $t$ in $T$ with vertex $a$ deleted must pass through $b$. Such a path exists along the remaining boundary, and crossing from outside the interval to its interior while avoiding both ends would cross $ab$. The shortest path is induced also in $T$. Thus $t$ cannot precede $b$ in the restricted order. Before the first block of index at least $b$, only blocks of index at most $a$ can have occurred. Even if all their coordinates have been read they give at most $H(a)$ bits. Reaching or exceeding $b$ reveals at least $J(a,b)$ new bits. This proves the lower bound by Theorem~\ref{th:ring}.
+
+For attainment put $h=h_T$ and now choose $r$ largest with $D(r)\le h$. This is possible since $h\ge3$, and $r<m$ since the smaller end of every edge has $D(a)<2m$. Start with the boundary edge $r,r+1$ in that order. Append the third vertex of its triangle and recurse on the two remaining subpolygons, using each bordering edge of the triangle as the new base. At entry to a subpolygon only its base endpoints have been read within it. No interior vertex of its boundary arc can be adjacent to a previously read vertex outside the subpolygon other than the base endpoints, by noncrossing. Hence this is a read order. Read each block as $u$ followed by $v$.
+
+The first two blocks have increments at most $h$, since $J(r,r+1)\le1$. Subsequently a block below the current maximum $a$ is already determined. Any new record $b$ must be adjacent to $a$. Otherwise a shortest path from $a$ to $b$ in the interval $[a,b]$ is induced, with all its interior vertices unread when $b$ appears. This violates prefix convexity. Since now $a>r$, we have $D(a)>h$, so \eqref{eq:cost} forces $J(a,b)\le h$. The second variable of a block adds at most one bit. The edge scan and triangle traversal are both linear.
+\end{proof}
+
+In the fan centered at block one every diagonal has smaller end one, so $h_T=3$. For the fan centered at $m$ the formula gives
+\[
+ h_T=\max\left(3,\max_{1\le a<m}\min(2a+1,2m-2a-2)\right)=m-1 .
+\]
+The two affine functions are respectively increasing and decreasing. At $a=m/2-1$ for even $m$ or $a=(m-1)/2$ for odd $m$ the smaller value is $m-1$, and no integer makes both larger. The two optima differ for $m\ge5$. This comparison holds after optimizing over \emph{all} read orders within each completion.
+
+\subsection{Expanded size at the optimum}
+An interpolation over all prefixes in Lemma~\ref{le:fiber} need not be small. Here we can interpolate locally at a jump in the block indices. We only constrain the order by the completion.
+
+\begin{proposition}\label{pr:size}
+For $T$ as in Theorem~\ref{th:fill}, put $K=K_T$. The minimum total number of expanded terms over covers in read orders of the doubled graph lies between $K+1$ and $O(mK^3+K^4)$. The upper bound holds for one exact rational monic chain, squarefree on actual prefixes, of degree peak $K$. Consequently a sequence of such completions admits polynomial total size exactly when $h_T=O(\log m)$.
+\end{proposition}
+\begin{proof}
+The lower bound uses positivity and Lemma~\ref{le:fiber}. Use the attaining block order just constructed. At its first block $r<m$ the $2^{D(r)}$ values of $u_r$ give a monic root polynomial. Interpolate each revealed bit and the sums up to $s_{r-1}$, including $s_m$, as a polynomial in $u_r$ of degree less than $K$. For $r=1$ interpret $s_0=s_m$. The equation for $v_r$ is the second input equation divided by its main leading coefficient, with the preceding sum replaced by this interpolant.
+
+Suppose the current record is $a$ and the next is $b<m$. In the following formulas $s_a=u_a+v_a$ uses the actual earlier coordinates. Iterating \eqref{eq:rec} yields
+\[
+ u_b=\lambda s_a+z,\qquad \lambda=16^{-(b-a-1)}/32 .
+\]
+The offset $z$ depends only on the two bits of each intervening block and the first bit of block $b$. The $2^{J(a,b)}\le K$ offsets are distinct by decoding at any fixed admissible $s_a$. Take the product of $u_b-\lambda s_a-z$ over the offsets. Interpolation in $u_b-\lambda s_a$ recovers every intervening bit and gives
+\[
+             s_t=16^{-(t-a)}s_a+P_t(u_b-\lambda s_a)
+                    \qquad(a\le t<b)
+\]
+with $\deg P_t<K$. This supplies $s_{b-1}$ for the quadratic in $v_b$.
+
+At the record $b=m$ the bit $b_m$ is already known. Set $\lambda=16^{-(m-a-1)}/32$ and write $u_m=\lambda s_a+b_m/32+z$, where $z$ now depends just on intervening bits. There are $2^{J(a,m)}$ choices, including the single choice zero for an empty interval. Interpolate the indicators $I_e(u_r)$ for $b_m=e$, $e=1,2$, choosing $I_2=1-I_1$. Use
+\[
+        \sum_{e=1,2} I_e(u_r)\prod_z (u_m-\lambda s_a-e/32-z),
+        \qquad v_m+u_m-s_m(u_r).
+\]
+The first expression is monic because the indicators sum identically to one. To recover the intervening bits, interpolate in $u_m-\lambda s_a$ on the union of the two offset sets $e/32+z$. These sets are disjoint. For a common starting sum in $(0,1/4)$ the intervening recurrence keeps $s_{m-1}$ in this interval, so $32u_m$ distinguishes the two values of $e$. This numerical argument works even for a starting sum incompatible with one of the two bits. The interpolation degree is less than $2K$.
+
+A nonrecord block either lies below $r$ or was passed over by a jump $a<b$. In the first case its coordinates are functions of $u_r$ alone. In the second each coordinate is a scalar multiple of $s_a$ plus a polynomial in $u_b-\lambda s_a$ of degree less than $2K$, by \eqref{eq:rec}. Use two linear main equations. All values needed are now available in earlier variables. At each step the chosen roots are exactly the possible extensions, with no repetitions. This proves correctness by induction.
+
+Except at the first equation of the break, the expansions of degree $O(K)$ use at most three variables, namely $u_a,v_a,u_b$ or fewer, with possibly another variable of degree at most two. There are $O(K^3)$ terms per equation. The exceptional equation can multiply such a polynomial by a univariate indicator of at most $K$ terms. The asserted total follows. No high-degree interpolant was substituted recursively for $s_a$.
+\end{proof}
+
+\section{Lists chosen before the signs are known}\label{sec:lists}
+Return to the original fixed labels. There are $m$ possible locations of the unique break. Variable names, row order, monomial supports and absolute coefficients are identical across these inputs. For an integer $3\le h<2m$ set
+\[
+                 \ell=\fl{(h-1)/2},\qquad L=\fl{h/2}+1 .
+\]
+A location succeeds for a list if some entry can attain degree peak at most $2^h$.
+
+\begin{theorem}\label{th:portfolio}
+A list of $k$ fixed orders can succeed on at most $\min(m,k\ell)$ locations, and this is attainable. If
+\begin{equation}\label{eq:regime}
+                         m\ge 2\ell+4L-1,
+\end{equation}
+the same optimum holds for $k$ minimum-fill completions, even with free choice of their read orders after the break is revealed. In either case the best worst-location success probability of a randomized list is $\min(1,k\ell/m)$ in the stated range.
+\end{theorem}
+\begin{proof}
+Call the $\ell$ blocks immediately following a break its window. By $D$ in \eqref{eq:DH} any successful order must start inside the window. Conversely an order starting there and reading both coordinates of each successive block ($u$ then $v$) in increasing cyclic order succeeds, since all later steps see at most one new bit. Placing $k$ starting blocks to cover successive arcs of $\ell$ break locations gives the first assertion.
+
+For the second assertion, use Lemma~\ref{le:completions} to write each completion as a doubled triangulation. Call a diagonal long if both boundary distances between its endpoints exceed $L$. For a successful break, rotate it to $m$. A long diagonal $ab$, $a<b$, has $J(a,b)>h$ even when $b=m$, so \eqref{eq:cost} forces $a\le\ell$. Every successful window therefore meets every long diagonal at an endpoint.
+
+We claim that every segment of $2L$ consecutive vertices contains a long-diagonal endpoint. Here $m>3L$ by \eqref{eq:regime}. Take the central boundary edge of the segment. Among triangulation edges with a boundary arc of length at most $L$ containing this edge, take one with longest such arc. Its endpoints lie within the segment. Consider the adjacent triangle on the other side of this arc. If neither of the other two sides is long, each of their corresponding circular gaps between successive triangle vertices is at most $L$ or at least $m-L$. Since the three gaps sum to $m>3L$, one of the other gaps is at least $m-L$. Its complementary arc has length at most $L$ and contains the chosen arc strictly, a contradiction. Thus a long side shares a chosen endpoint.
+
+If two successful windows were disjoint, every long diagonal would join the two windows. Their complement has at least $4L-1$ vertices in at most two segments. One segment contains $2L$ consecutive vertices without a long-diagonal endpoint, contradicting the claim. Successful windows thus intersect pairwise. Fix one start at zero. The others have representatives in $[-(\ell-1),\ell-1]$. Since $m>3\ell$, the reverse circular distance between the extremes is greater than $\ell-1$. Pairwise intersection forces their ordinary difference to be at most $\ell-1$. Hence there are at most $\ell$ starts.
+
+A fan whose center is in the window succeeds by \eqref{eq:cost}, because each diagonal has an endpoint of index at most $\ell$. The same placement as for starting blocks attains the bound. Finally average over the uniform break to upper-bound the worst-location probability. Uniform cyclic rotation of an optimal list attains that average at every location.
+\end{proof}
+
+At budget eight and $m\ge9$, one completion covers just one location at best. Observing the signs first allows one to choose a suitable fan immediately. The theorem uses a distribution on positions of the break within one labeled family.
+
+\section{A complete graph with exponentially few good orders}\label{sec:dense}
+A complete graph removes all restrictions on the order. We now ask how often a rule ignoring signs will succeed when every variable occurs in every equation. Call a rule \emph{sign-independent} if it uses only the ordered monomial supports, coefficient magnitudes, fixed names and independent randomness.
+
+For $n\ge2$ let $N=n-1$ and use the convention $x_j=0$ for $j<1$. Define linear forms
+\begin{equation}\label{eq:dense}
+ y_0=\sum_{j=1}^n x_j,\qquad
+ z_i=x_i+x_{i-1}+x_{i-3},\qquad
+ y_i=y_0-2z_i\quad(1\le i\le N).
+\end{equation}
+Our input consists of the expanded equations $y_i^2-1=0$ for $0\le i\le N$, after a common permutation of the columns of the linear forms. All diagonal coefficients are one and all mixed coefficients are $\pm2$. The only other term is the constant $-1$.
+
+\begin{theorem}\label{th:dense}
+The systems of equations $y_i^2-1=0$ defined by \eqref{eq:dense} have $2^n$ simple integer solutions. An order of minimum degree peak three can be recovered from coefficients in $O(n^3)$ sign operations, even after reordering the equations. In that order two disjoint squarefree rational chains suffice for peak at most four and $O(n)$ terms per layer.
+
+Choose a uniform permutation of the columns with fixed equation order. For every sign-independent rule returning one order and every fixed $A>0$,
+\[
+ \Pr\{\dg_X(\sigma)\le n^A\}=\exp(-\Theta_A(n)),\qquad
+ \Pr\{\tm_X(\sigma)\le n^A\}\le \exp(-\Omega_A(n)).
+\]
+For fixed $A>1$ the probability that a \emph{single cover} meets both budgets $n^A$ is $\exp(-\Theta_A(n))$. The lower probability bounds hold even for exact representations by two disjoint rational chains, allowing repeated roots. With probability at least one half, the first layer alone requires both degree and term sums exponential in $n$, for all sufficiently large $n$.
+\end{theorem}
+
+\subsection{The signed construction and recovery of an order}
+The matrix of the $y_i$ is invertible. Given the $y_i$, first recover $z_i=(y_0-y_i)/2$, then $x_i$ by the recurrence in \eqref{eq:dense}, and finally $x_n$. The independent choices $y_i=\pm1$ give exactly $2^n$ integer points. The Jacobian is the invertible matrix of forms multiplied on the left by $\operatorname{diag}(2y_i)$.
+
+In the displayed order, fixing $y_0=b\in\{-1,1\}$ makes the $z_i$ independent with values $0,b$. Hence two exact disjoint chains, each using one fixed sign throughout, are
+\begin{equation}\label{eq:twobranches}
+                 z_i(z_i-b)=0\quad(1\le i\le N),\qquad
+                 x_n+\sum_{j=1}^N x_j-b=0 .
+\end{equation}
+They are monic and squarefree on all prefixes. Each quadratic has at most nine terms and the last equation has $n+1$.
+
+In the union, each $z_i$ takes at most three values and each $x_i$ for $i\le N$ is determined by $z_i$ and earlier variables. The last variable has at most two extensions. Thus one monic rational chain with degree peak at most three exists by Lemma~\ref{le:fiber}. Explicitly, at a prefix with all preceding $z_i$ zero, use the three roots $0,1,-1$ for the next $z_i$. Otherwise some nonzero $z_i$ has fixed $b$ and the next roots can be $0,b,b$. At the last step use both signs for $y_0$ if still available, or the forced sign twice. Interpolation can be large here.
+
+Every original coordinate takes at least three values. In the inverse matrix a row with only one nonzero entry would make an original coordinate proportional to a single $y_i$, impossible because each $y_i$ uses every coordinate. A linear combination of independent signs with two nonzero coefficients takes at least three values by varying just those signs. This proves optimality.
+
+\paragraph{Recovering an order from the expanded equations.}
+Recover each row of signs up to overall negation by making its first coefficient positive and dividing the cross coefficients with that variable by two. Verify all remaining coefficients. Try each row as an anchor. Relative to the anchor, each other row has a difference set of columns and its complementary choice, corresponding to the two orientations. While there are other rows, take any unused one with an orientation whose difference set contains just one unread column. Read this column and retire the row. When only the anchor remains, read the last column. If stuck, try the next anchor.
+
+Every completed run is a certificate. If the anchor form is $y$ and an oriented row is $y'$, then $(y-y')/2$ has coefficient $\pm1$ at the chosen column and otherwise uses only earlier columns. On $y=b$ its two possible values are $0,b$. In the last column the anchor has coefficient $\pm1$. This gives the same two-chain construction and the same bound three after interpolation, regardless of the choices.
+
+For the true anchor $y_0$ the procedure cannot get stuck. With at least two unread columns take the earliest unread $x_j$ in the hidden order, so $j\le N$. The original difference set for row $j$ meets the unread columns in exactly $x_j$. Had this row been retired earlier, its chosen difference set would now avoid all unread columns. Thus the original difference set would meet either none or all of them, a contradiction. For a fixed anchor the counts of unread differences can be initialized in quadratic time. Scan unused rows for a count equal to one or one less than the number of unread columns. Find the pivot by scanning its row and update all remaining counts by inspecting that column. This costs $O(n^2)$ operations per anchor after the common coefficient checks. For the original row order the explicit sparse chains \eqref{eq:twobranches} are available. With arbitrary row order, retain the linear term bound as follows. Try only anchors for which each other row has an orientation of size at most three, and allow pivots only in those orientations. For $n>6$ each such orientation is unique, and the true anchor still succeeds by the preceding argument. For $n\le6$ the unrestricted construction has bounded size.
+
+\subsection{The cost of skipping a long interval}\label{sec:jump}
+Analyze an arbitrary order in the hidden indexing of \eqref{eq:dense}. For a new record $i$, let $r$ be the largest earlier index, or zero initially, and set $g=i-r$.
+
+\begin{lemma}\label{le:jump}
+At a record of gap $g$, some single actual prefix has at least $2^{q(g)}$ extensions, where $q(g)=\fl{(g-1)/9}$.
+\end{lemma}
+\begin{proof}
+Fix $y_0=1$ and the first $r$ binary values of $z$. This fixes every earlier coordinate. Put
+\[
+ c_0=c_1=c_2=1,\qquad c_j=c_{j-1}+c_{j-3}\ (j\ge3),
+ \qquad A_j=\sum_{v=0}^j(-1)^v c_v.
+\]
+Solving the recurrence by substitution gives
+\begin{equation}\label{eq:inverse}
+ x_i=\sum_{l=1}^i(-1)^{i-l}c_{i-l}z_l\quad(i<n),\qquad
+ x_n=1-\sum_{l=1}^N A_{N-l}z_l .
+\end{equation}
+The first identity follows by induction from the two odd lags one and three. The second follows by summing the first. The $c_j$ increase weakly, $c_{j+3}\ge2c_j$, and pairing adjacent terms from the end gives
+\[
+       |A_j|\le c_j,\qquad |A_j|\ge c_j-c_{j-1}=c_{j-3}\quad(j\ge3).
+\]
+For $i<n$ choose lags $i-l=0,9,18,\ldots$ with $l>r$. Their absolute coefficients increase by factors at least eight. For $i=n$ choose $N-l=3,12,21,\ldots$ with $l>r$. These absolute coefficients are nonzero and increase by factors at least four, since $|A_{j+9}|\ge c_{j+6}\ge4c_j$. In both cases at least $q(g)$ positions are available. Fix all other values of $z$. In two different assignments to the chosen positions the largest changed coefficient exceeds the sum of the smaller absolute coefficients, so the assignments give different values of the same next coordinate.
+\end{proof}
+
+After conditioning on independent randomness, any sign-independent rule gives a fixed order of the visible names. Its sequence of hidden indices is a uniform permutation. Its first index is at least $n/2$ with probability at least one half. Lemmas~\ref{le:fiber} and \ref{le:jump} give the first-layer assertion of Theorem~\ref{th:dense}.
+
+If either peak is at most $n^A$, every record gap must be at most
+\[
+                     L=\cl{9(A\log_2 n+3)} .
+\]
+Partition the hidden indices into consecutive blocks of length $L$ and a possibly shorter remainder. Consider the first reading that passes an entire unvisited full block, even if this reading lies in the short remainder. All earlier indices lie to the left of that block, since any earlier index to its right would already have passed it. The new record would therefore have gap at least $L+1$, which is impossible. Thus the $b=\fl{n/L}$ full blocks first appear in increasing order. By relabeling the equal-sized blocks their first-appearance order is uniform, even in the presence of the remainder. Thus the probability that either peak meets the budget is at most
+\begin{equation}\label{eq:factorial}
+                   1/b!\ \le\ \exp(-\Omega_A(n)).
+\end{equation}
+The estimate follows from $\log b!\ge (b/2)\log(b/2)$ for large $b$. For $k$ candidate orders the union bound gives $k/b!$ without independence between candidates.
+
+\subsection{A matching probability bound from local interpolation}\label{sec:match}
+We next show that the exponential scale persists even when most of the order is left unconstrained. The three consecutive coordinates at the end of an interval determine how the recurrence enters the next interval.
+
+\begin{lemma}[Short intervals]\label{le:interval}
+Let $3\le s\le N$ and $K=2^s$. Divide $1,\ldots,N$ into successive intervals of length $s$ with a possible shorter final interval. First read the last three coordinates of each full interval, in increasing order within and among intervals. Read all remaining coordinates of $1,\ldots,N$ in any order, then $x_n$. Each such order admits two disjoint exact rational monic chains with
+\[
+                         d(\mathcal P)\le 2K,\qquad
+                         t(\mathcal P)=O(K^5+n).
+\]
+\end{lemma}
+\begin{proof}
+Work separately with $y_0=b$ for each sign $b$. Consider an interval starting at $a+1$. At its first use the three boundary values $B=(x_{a-2},x_{a-1},x_a)$ are available, taking zeros at the beginning. By linearity, within this interval
+\[
+                  x_j=L_j(B)+\omega_j ,
+\]
+where $L_j$ is a homogeneous rational linear form and $\omega_j$ is the solution obtained from zero boundary values using just the local choices of $z$. In particular the entire local vector of offsets has at most $K$ possibilities independent of $B$.
+
+At any step in the interval, the possible next offsets are exactly those compatible with the already read local offsets. During the initial reading of the triples there are no later-interval observations when a triple is read. During the remaining steps, a full interval has its last three coordinates fixed. Replacing its local choices by any compatible assignment leaves these three unchanged, so all later coordinates through $N$ can be left unchanged as well. A short final interval has no successor. The anchor always determines $x_n$ last. These facts show both that the local description suffices and that each local extension is realizable.
+
+Let $W$ be the set of local offset prefixes for this step. It has at most $K$ points. For each prefix form a monic root polynomial for the next offset and pad it by repeated roots to the largest such degree at this step, at most $K$. Interpolate its coefficients on $W$. We give the term count because dense interpolation in $s$ variables would be too expensive for the stated result.
+
+Order monomials in the prefix offsets and the current offset by graded lexicographic order. On $W$ use only prefix monomials and keep a monomial exactly when its evaluation vector lies outside the span of the evaluation vectors of all earlier prefix monomials. They span all functions by finite interpolation. The retained set $M$ has cardinality $|W|$ and is closed under divisors. In fact, an evaluation dependence on earlier monomials persists after multiplication by a monomial, since the order respects multiplication. Thus no multiple of a rejected monomial can be retained. Each monomial in $M$ has total degree at most $|M|-1$ by counting its successive divisors.
+
+All interpolated terms lie in $M$ times powers zero through $K$ of the current offset. This product is again closed under divisors and has at most $K(K+1)$ elements. Substitute $\omega_j=x_j-L_j(B)$ for each offset. The local part of each resulting monomial divides the original monomial, so it belongs to this same product with variables renamed. The three boundary coordinates have total degree at most $2K$, giving at most $\binom{2K+3}{3}$ additional choices. The expansion therefore has $O(K^5)$ terms. Leading coefficients stay one. The final equation $y_0-b=0$ has $n+1$ terms. Induction using the local extension property proves exactness, and the two final anchor values separate the branches.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:dense}]
+Fix $A>0$ and take $s=\fl{(A/6)\log_2 n}$ for all sufficiently large $n$. Then $2K\le n^A$, and for $A>1$ we also have $O(K^5+n)\le n^A$ eventually. Lemma~\ref{le:interval} prescribes $p=3\fl{N/s}$ specific distinct initial positions and one final position. The remaining $n-p-1$ indices can be permuted arbitrarily. The probability of this event is
+\[
+             \frac{(n-p-1)!}{n!}\ \ge\ n^{-(p+1)}
+                        =\exp(-O_A(n)).
+\]
+Together with \eqref{eq:factorial} this proves the two-sided estimates. The $A>1$ qualification comes from the last, linear equation in this construction.
+\end{proof}
+
+\begin{corollary}[Lists and advice]\label{co:advice}
+Fix $A>0$ for the degree budget $n^A$, or $A>1$ for the joint budget. As $n$ tends to infinity, the smallest list of orders fixed without the signs and containing a successful order for every column permutation has size $\exp(\Theta_A(n))$. Equivalently a message computed from the signed input needs $\Theta_A(n)$ bits in the worst case to specify a successful order to a deterministic selector with the absolute coefficient data.
+\end{corollary}
+\begin{proof}
+By \eqref{eq:factorial} any successful list has at least $b!$ members. For the upper bound list every choice of the $p$ ordered visible names at the beginning and the last name, filling all intermediate places in a fixed order. There are at most $n^{p+1}$ entries and Lemma~\ref{le:interval} supplies a successful one for every input. A message can name its index. The encoder can find a compatible hidden labeling by exhaustive search over the signed forms. If several labelings fit, any one suffices. Conversely each possible message specifies at most one output order. Even variable-length messages of at most $B$ bits give fewer than $2^{B+1}$ outputs. Taking logarithms gives the claimed bit count.
+\end{proof}
+
+The message bound concerns an encoder with access to all signs. It does not give the number of individual coefficients an adaptive procedure must inspect.
+
+\section{How squarefreeness and sharing affect the order}\label{sec:square}
+The interpolation in Lemma~\ref{le:interval} pads short fibers with repeated roots. What happens if a branch must represent all its fibers without padding? A second choice then matters. If a linear equation occurs in a million branches, do we pay for a million copies or just one?
+
+Keep the dense family \eqref{eq:dense} in its original coordinates. Write $I$ for the ideal generated by the $y_i^2-1$ over $\Q$. The invertible transformation to $y$ and the two distinct rational roots of each quadratic identify the quotient with a product of $2^n$ copies of $\Q$. Thus $I$ is the intersection of the point ideals. We require a finite list of monic rational triangular chains in one common order. Each chain has one equation of positive main degree at each layer. On every actual prefix of that chain the next polynomial must be squarefree. We take all its complex roots, without filters. The final point sets must be disjoint and the intersection of the chain ideals must equal $I$. These conditions hold in \eqref{eq:twobranches}. In particular, on each branch the number of distinct extensions at a layer is constant across its prefixes. Indeed each specialization has the prescribed degree and each root extends all the way to a solution by monicity at later steps.
+
+With \emph{per-branch charging}, sum the main degrees at a layer over all branches, and likewise sum the expanded term counts. Take the maximum of each sum over layers. Denote their separate minima by $D(\sigma),T(\sigma)$. With \emph{sharing}, count each distinct polynomial only once per layer as in Section~\ref{sec:model}, and charge nothing for the list specifying which equations form each chain. By default we do not require full reduction. When imposed, this means that the degree in each earlier variable is strictly below the main degree of its equation on the same branch.
+
+Let $\tau_j$ be the reading time of $x_j$ in the indexing of \eqref{eq:dense}. Put
+\begin{equation}\label{eq:passed}
+ H=\{1\le j\le N:\ \tau_r<\tau_j\text{ for some }j<r\le n\},\qquad m=|H|.
+\end{equation}
+Thus $m$ counts indices passed over, each only once. It includes the effect of the anchor coordinate $x_n$. Reading $x_n$ first gives $m=N$. Reading $x_2,\ldots,x_n,x_1$ gives $m=1$ despite the $n-1$ inversions. With the indexing given, a scan of suffix minima of the reading times computes $m$ in linear time.
+
+\begin{theorem}[Per-branch cost of a given order]\label{th:passed}
+There are absolute constants $c,C>0$ such that
+\[
+\begin{aligned}
+ c(1+m)&\le\log_2(2+D(\sigma))\le C(1+m),\\
+ c(1+m)&\le\log_2(2+T(\sigma))\le C(1+m+\log_2 n).
+\end{aligned}
+\]
+One fully reduced decomposition attains both upper bounds. Along any sequence of orders with growing $n$, either peak is polynomially bounded exactly when $m=O(\log n)$, in which case both are simultaneously polynomially bounded. Given the recurrence labeling and the order in this regime, the decomposition can be written in polynomial bit time.
+\end{theorem}
+
+This criterion allows the polynomial exponent to change. It does not decide the optimum at a prescribed finite threshold. It also requires the recurrence labeling, which is more information than just an order returned by the sign algorithm of Section~\ref{sec:dense}.
+
+\begin{theorem}[Counting squarefree orders]\label{th:sqcount}
+Fix $A>1$. Call an order good if there exists a single squarefree decomposition with both layer peaks at most $n^A$. For a uniform order, the probabilities of success are
+\[
+\begin{array}{ll}
+ \text{per branch, with or without full reduction} &
+       \exp\bigl(\Theta_A((\log n)^2)\bigr)/n!,\\[2pt]
+ \text{sharing, without requiring full reduction} &
+       \exp(-\Theta_A(n)).
+\end{array}
+\]
+The estimates also hold for the term peak alone with $A>1$, and for the degree peak alone with any fixed $A>0$. They apply to every sign-independent rule returning a single order under the column distribution of Theorem~\ref{th:dense}.
+\end{theorem}
+
+\subsection{A branch bound from the recurrence}
+We first set aside $x_n$ in counting passed indices. Its value can still occur anywhere in the observed prefix.
+
+\begin{lemma}\label{le:branches}
+If $B$ branches in the given common order have union exactly the solution set of $y_i^2-1=0$ $(0\le i\le N)$ from \eqref{eq:dense} and each has a constant positive number of distinct extendible successors at each layer across its own prefixes, then
+\[
+ |\{1\le j\le N:\ \tau_r<\tau_j\text{ for some }j<r\le N\}|=O(1+\log B).
+\]
+Here the branches may overlap.
+\end{lemma}
+\begin{proof}
+Call the indices on the left marked. Assign each row $z_t$ to its last read coordinate, ignoring the padded zeros. A column receives at most three rows. A column receiving two or more is marked, since some assigned $t$ exceeds its index. With $N$ rows and $N$ columns, the number of empty columns equals the total excess over one in nonempty columns. Hence at most twice as many columns are empty as there are nonempty marked columns.
+
+For each nonempty marked $j$ with $3\le j\le N-3$, choose one assigned row $t$. Before $x_j$ we have seen $x_u,x_r$ with $1\le t-u\le3$ and $t\le r\le N$. For $t=j$, take $u=j-1$ and a witness $r$ to the mark. For $t=j+1$ take $(u,r)=(j-2,t)$, and for $t=j+3$ take $(j+2,t)$.
+
+\paragraph{Forcing a bit from two observations.}
+On the slice $y_0=1$ the $z_\ell$ are independent binary choices. For the coefficients $c_i$ of \eqref{eq:inverse} let $\lambda>1$ be the real root of $X^3-X^2-1$. The two extrema are negative, so its other roots are distinct nonreal conjugates of modulus $\rho=\lambda^{-1/2}<1$ by the product of the roots. The geometric sequences with these three characteristic roots solve the recurrence and their first three entries form an invertible Vandermonde matrix. Thus $c_i=C_0\lambda^i+O(\rho^i)$ with $C_0>0$ since $c_i\ge1$. In particular $c_i\asymp\lambda^i$. Consider the known value
+\[
+ V=\frac{x_r-(-\lambda)^{r-u}x_u}{(-1)^{r-t}c_{r-t}}
+      =\sum_{\ell=1}^N a_\ell z_\ell .
+\]
+We have $a_t=1$ and $|a_\ell|\le M\theta^{|\ell-t|}$ for absolute $M$ and $\theta=\max(\rho,\lambda^{-1})<1$. Indeed $a_\ell=0$ for $\ell>r$. For $u<\ell\le r$ the bound is $O(\lambda^{t-\ell})$, with at most two indices below $t$. For $\ell\le u$ the leading powers cancel with their signs. The remaining bound is a constant times
+\[
+ \frac{\rho^{r-\ell}+\lambda^{r-u}\rho^{u-\ell}}{\lambda^{r-t}}
+      \le 2\lambda^{t-u}\rho^{u-\ell},
+\]
+which suffices since $t-u\le3$. The irrational coefficients serve only in the proof.
+
+Choose an absolute integer $w\ge3$ so that the sum of absolute coefficients outside $|\ell-t|\le w$ is strictly below one, using the geometric bound. Use the uniform distribution on the slice. Let $E_j$ prescribe a maximizing bit for each summand inside this window, fixing ties in advance. Its probability is at least $p=2^{-(2w+1)}$. When $E_j$ holds, every binary word with the same $V$ has $z_t=1$. A change to zero loses at least one inside the window, more than the entire tail can restore. All other coordinates of row $t$ have been read. Consequently this observation forces $x_j$ whenever the prefix already forces $y_0=1$.
+
+\paragraph{Independent tests on one slice.}
+Choose a row $t_0$ completed first and restrict to $y_0=1,z_{t_0}=1$. Every subsequent prefix on this slice forces $y_0=1$ because $z_{t_0}$ is either zero or $y_0$. The remaining bits are uniform and independent on the slice. Make all index choices using the order alone. Discard the column completing row $t_0$ and all $j$ with $|j-t_0|\le w+3$. From the remaining nonempty marked columns in the stated range choose a maximal set of $h$ indices at pairwise distance greater than $2w+6$. Each choice excludes only a bounded number of columns. Including the empty columns, the original marked count is $O(1+h)$. Since $j\le t\le j+3$, the windows together with their respective triples
+\[
+                    (z_j,z_{j+1},z_{j+3})
+\]
+are disjoint between selected indices and avoid $t_0$.
+
+Fix a branch meeting this slice. At each selected index its constant number of successors is one or two, since the assigned row admits at most two values at a slice prefix. At each of the $q$ indices with two successors every point of the branch on the slice must avoid $E_j$. At each one-successor index, erase the common bit of the triple if all three entries agree, retaining a marker. Leave unequal triples unchanged and retain all other bits. This partitions the entire slice into groups. The avoidance tests at the two-successor indices are constant within each group.
+
+Flipping an erased bit changes only $x_j$ and $x_n$, in opposite directions by one unit. Indeed the column of $x_j$ occurs in exactly those three rows and the sum of the coordinates is fixed. Invertibility gives uniqueness. Thus, relative to the assignment with all erased bits zero, $x_n$ decreases by the number of restored ones. It takes at most $h+1$ values within a group, even if it was read first. For each such value the branch contains at most one point of the group. Otherwise the first differing coordinate would have a unique successor at a common branch prefix.
+
+A group with $e$ erasures has size $2^e$, so its covered fraction is bounded by $(h+1)2^{-e}$ times the indicator of passing all avoidance tests. Average over the uniform slice, before conditioning on branch membership. Each one-successor triple is constant with probability $1/4$, giving a factor $3/4+(1/4)/2=7/8$. Independence across indices bounds the branch fraction by
+\[
+                 (h+1)(1-p)^q(7/8)^{h-q}.
+\]
+Taking a union over branches gives $1\le B(h+1)\max(1-p,7/8)^h$. The base is strictly below one, so $h=O(1+\log B)$.
+\end{proof}
+
+\subsection{A construction for each order}
+\begin{proof}[Proof of Theorem~\ref{th:passed}]
+Let $B$ be the number of branches. For either per-branch peak $X$ of this decomposition, $B\le X$ because every branch pays at every layer. Lemma~\ref{le:branches} bounds the marked indices. Let $r$ be the largest index read before $x_n$, or zero if none. Restoring $x_n$ to the test in \eqref{eq:passed} adds at most $N-r$ indices, since any later index below $r$ was already marked. At this record, Lemmas~\ref{le:fiber} and~\ref{le:jump} imply
+\[
+                      X\ge 2^{\fl{(N-r)/9}-1}.
+\]
+Hence $m=O(1+\log(2+X))$. Minimizing separately proves both lower bounds.
+
+For the upper bounds fix $y_0=b=\pm1$ and $z_j=\eta_j\in\{0,b\}$ for $j\in H$, making $2^{m+1}$ branches. In increasing original index define
+\[
+ P_j=\begin{cases}
+ 0&j\le0,\\
+ x_j&1\le j\le N,\ j\notin H,\\
+ \eta_j-P_{j-1}-P_{j-3}&j\in H.
+ \end{cases}
+\]
+For $1\le j\le N$ outside $H$ put $Z_j=x_j+P_{j-1}+P_{j-3}$. At the reading time of $x_j$ use the polynomial
+\begin{equation}\label{eq:bypass}
+ \begin{cases}
+ Z_j(Z_j-b)&1\le j\le N,\ j\notin H,\\
+ x_j-P_j&j\in H,\\
+ x_n+\sum_{i=1}^N P_i-b&j=n .
+ \end{cases}
+\end{equation}
+Every $1\le i<j$ outside $H$ is read before $j$, including when $j=n$. The affine substitutions involve only such predecessors in the coefficients. Each equation is monic and either linear or quadratic with two roots one unit apart. For $j\in H$,
+\[
+ z_j-\eta_j=(x_j-P_j)+(x_{j-1}-P_{j-1})+(x_{j-3}-P_{j-3}).
+\]
+Induction proves equality of the ideals generated by the fixed-row constraints and by the linear differences for $H$. Modulo them, the other polynomials are precisely $z_j(z_j-b)$ and $y_0-b$. In the invertible coordinates $(y_0,z_1,\ldots,z_N)$ these are product sets of independent fixed or binary choices. Each branch ideal is radical, the branches are disjoint and their intersection as ideals is $I$.
+
+For full reduction the earlier linear leaders have already been eliminated. In each quadratic eliminate earlier squares in reverse reading order by subtracting constant multiples of the original monic quadratics. Total degree stays at most two. No eliminated square reappears, and the main term and all values at actual earlier prefixes are preserved. This unit triangular change preserves the ideal. Each polynomial now has $O(n^2)$ terms. Thus the respective peaks are at most $2^{m+2}$ and $O(2^m n^2)$.
+
+The affine coefficients have $O(n)$ bits since their maximum magnitude at most doubles plus one per step. Expansion gives $O(n+\log n)$ bits per coefficient. Each of at most $n$ reductions per equation adds at most $O(n+\log n)$ bits using the original quadratics, for $O(n^2)$ bits overall per coefficient. The arithmetic and enumeration therefore cost polynomial bit time for $m=O(\log n)$.
+\end{proof}
+
+\subsection{Counting under the two charging conventions}
+\begin{proof}[Proof of Theorem~\ref{th:sqcount}]
+Under per-branch charging either budget forces $m\le M=O_A(\log n)$. Deleting $H$ leaves the other indices in increasing order. Choosing the deleted indices, their positions and their relative order gives at most
+\[
+              \sum_{a=0}^{\min(M,N)}\binom Na\binom na a!
+                 \le (M+1)n^{2M}
+\]
+orders, taking $M$ integral. We need a slightly sparser construction than the general quadratic bound to reach every joint exponent above one.
+
+Choose any $k$ members of $\{j:5\mid j,\ 5\le j\le N-5\}$, read all other indices up to $N$ in increasing order, then these $k$ in any order, then $x_n$. The postponed set is exactly $H$, recoverable from the order. For $k=O_A(\log n)$ this gives at least $(n/10)^k$ orders for large $n$, since even the last of the $k$ successive choices has at least $n/10$ candidates. Each $P_j$ for $j\in H$ is now $\eta_j-x_{j-1}-x_{j-3}$. Each $Z_i$ uses at most one such substitution, hence has at most five terms. Each unreduced quadratic in \eqref{eq:bypass} has at most 30 terms. Even after full reduction it is a linear combination of at most $n$ original quadratics. The anchor equation is affine. Thus the peaks are bounded by $2^{k+2}$ and $O(2^k n)$. Take $k=\fl{((A-1)/2)\log_2 n}$ for joint or term budgets and $k=\fl{(A/2)\log_2 n}$ for degree alone. This proves the claimed count before division by $n!$.
+
+Under sharing, \eqref{eq:factorial} still gives the probability upper bound. For the reverse bound use the orders of Lemma~\ref{le:interval} with $s=\fl{(A/2)\log_2 n}$, $K=2^s$, for large $n$. List a separate chain for each choice of $b$ and all the bits, hence $2^n$ chains. Within an interval use
+\[
+                  x_j-L_j(B)-\omega_j=0
+\]
+with the boundary triple $B$ and the offset for that choice as in Lemma~\ref{le:interval}. Only earlier coordinates occur in $B$. Finish with $y_0-b=0$. These linear chains give the individual point ideals. At each nonfinal layer the linear part is fixed and there are at most $2K$ offsets over both signs. Each polynomial has at most five terms. The degree and term sums are therefore at most $2K$ and $10K$ there, and two and $2(n+1)$ at the final layer. The prescribed initial positions and final anchor leave a fraction at least $n^{-(3\fl{N/s}+1)}=\exp(-O_A(n))$ of orders. The same uniformity argument as in Section~\ref{sec:jump} applies to a sign-independent rule.
+\end{proof}
+
+The last construction leaves the boundary variables in the linear equations. Full reduction would substitute their branch-specific values and could destroy sharing. These estimates do not determine the shared cost under full reduction. Nor does a small set of distinct equations bound the cost of storing the list of chains.
+
+\section{Scope}
+The ring isolates a choice between changing the read order and changing the completion. The dense family removes that distinction and quantifies the loss from ignoring signs even when the graph permits every order. The per-branch estimate further uses the requirement that every root at a branch prefix extends to a final point. Allowing a later filter to discard some of these roots would remove that guarantee. In both examples the domain of the lower bounds is explicit triangular output in the given coordinates. Neither a change of basis nor a bound on the size of a circuit evaluating a factored polynomial is covered by these statements.
+
+\paragraph{Sublinear term budgets.}
+In the dense family every order satisfies $\tm_X(\sigma)\ge\cl{(n-1)/4}$, even with sharing. Thus for any budget $o(n)$ the fraction of successful orders is eventually zero.
+To see this, restore the indexing of \eqref{eq:dense}. At the layer reading $x_n$, let $S$ be the sum of the term counts of the distinct polynomials of a cover. Of these terms, let $d$ involve at least one earlier variable. Choose one such variable from each of those $d$ terms and let $R$ be the set of chosen indices. Setting these variables to zero kills all $d$ terms. Regardless of the other prefix values, the remaining univariate polynomials are the same and have at most $S-d$ terms in total.
+
+Among the indices in $\{1,\ldots,N\}\setminus R$, take a largest residue class $U$ modulo four, of size $k\ge(N-|R|)/4$. For any $W\subseteq U$ set the first $N$ coordinates to the indicator of $W$ and put $x_n=1-|W|$. Then $y_0=1$ and every $z_i$ is zero or one since its three indices are distinct modulo four. These points and their negatives are solutions with the chosen variables zero. If $k\ge1$, using both signs for $1\le|W|\le k$ gives $2k-1$ distinct values of $x_n$. Even though the prefixes can differ, every value must be a root of a nonzero polynomial in the same specialized list. The real-root count in the proof of Lemma~\ref{le:fiber} gives $2(S-d)\ge 2k-1$. Hence $S-d\ge k$, also true for $k=0$. Since $|R|\le d$, we obtain $4S\ge4d+N-|R|\ge N$ as claimed.
+
+\paragraph{Verification and use of AI.}
+Generative AI tools were used in developing theorem proofs, writing Lean code, and drafting the manuscript. Separate Lean checks cover selected root counts, bit decoding, inequalities for the completion formula, and steps of the recurrence and ordering arguments. For Section~\ref{sec:square} they include the cancellation estimate, a finite forcing implication, the first-difference and product bounds, and steps of the affine substitutions. The full theorems rely on the proofs given here. In particular the proofs of local interpolation, the spectral expansion, the passage from branches to independent tests, the ideal identities, the order counts, the sublinear-budget bound and the bit complexity are on paper.
+
+\begin{thebibliography}{9}
+\bibitem{network}
+D. Cifuentes and P. A. Parrilo.
+\href{https://doi.org/10.1137/16M106995X}{Chordal networks of polynomial ideals}.
+\emph{SIAM J. Appl. Algebra Geom.} \textbf{1} (2017), 73--110.
+Numbering from \href{https://arxiv.org/abs/1604.02618v2}{arXiv:1604.02618v2}.
+
+\bibitem{fj}
+M. Farber and R. E. Jamison.
+\href{https://doi.org/10.1137/0607049}{Convexity in graphs and hypergraphs}.
+\emph{SIAM J. Algebraic Discrete Methods} \textbf{7} (1986), 433--444.
+
+\bibitem{mica}
+M. Giesbrecht, J. May, M. Moreno Maza, D. Roche and Y. Xie.
+\href{https://www.csd.uwo.ca/~mmorenom/Publications/MICA-2008-proceedings.pdf\#page=221}{Automatic variable order selection for polynomial system solving}.
+\emph{Milestones in Computer Algebra}, MICA 2008, p.~211 (abstract).
+
+\bibitem{gs}
+R. L. Graham and N. J. A. Sloane.
+\href{https://doi.org/10.1016/0024-3795(84)90090-9}{Anti-Hadamard matrices}.
+\emph{Linear Algebra Appl.} \textbf{62} (1984), 113--137.
+
+\bibitem{mou}
+C. Mou, Y. Bai and J. Lai.
+\href{https://doi.org/10.1016/j.jsc.2019.10.011}{Chordal graphs in triangular decomposition in top-down style}.
+\emph{J. Symbolic Comput.} \textbf{102} (2021), 108--131.
+Numbering from \href{https://arxiv.org/abs/1811.11023v1}{arXiv:1811.11023v1}.
+
+\bibitem{ps}
+A. Poteaux and \'E. Schost.
+\href{https://doi.org/10.1016/j.jsc.2012.05.008}{On the complexity of computing with zero-dimensional triangular sets}.
+\emph{J. Symbolic Comput.} \textbf{50} (2013), 110--138.
+Section reference to the \href{https://cs.uwaterloo.ca/~eschost/publications/equiproj.pdf}{author version}.
+
+\bibitem{qi}
+Z. Qi and C. Mou.
+\href{https://doi.org/10.1016/j.jsc.2025.102549}{Strongly and transitive chordal graphs and their applications in complexity analysis of triangular decomposition}.
+\emph{J. Symbolic Comput.} \textbf{135} (2026), 102549.
+\bibitem{qw}
+Z. Qi and L. Wang.
+\href{https://doi.org/10.1007/978-3-032-09645-6_19}{Choosing variable orderings based on elimination tree for sparse triangular decomposition}.
+In \emph{Computer Algebra in Scientific Computing}, CASC 2025,
+LNCS \textbf{16235} (2026), 360--379.
+\bibitem{av}
+P. Aubry and A. Valibouze.
+\href{https://doi.org/10.1006/jsco.2000.0376}{Using Galois ideals for computing relative resolvents}.
+\emph{J. Symbolic Comput.} \textbf{30} (2000), 635--651.
+\end{thebibliography}
+\end{document}

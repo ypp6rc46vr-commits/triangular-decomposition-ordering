@@ -1,0 +1,160 @@
+Orbit119.coverBound {I R K : Type} [Field K] [DecidableEq K] (s : Finset R) (T : R → I → K) {A : Finset I} (i : I)
+  (L : Finset (Orbit119.Layer A K)) (h : Orbit119.Covers s T i L) :
+  Orbit119.width s T A i ≤ ∑ p ∈ L, Polynomial.natDegree p
+'Orbit119.coverBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.coverPeak {I R K : Type} [DecidableEq I] [Field K] [DecidableEq K] (s : Finset R) (T : R → I → K)
+  (A : Finset I) (l : List I) (D : ℕ)
+  (h :
+    ∀ (B : Finset I) (i : I),
+      (∃ u v, l = u ++ i :: v ∧ B = A ∪ u.toFinset) →
+        ∃ L, Orbit119.Covers s T i L ∧ ∑ p ∈ L, Polynomial.natDegree p ≤ D) :
+  Orbit119.peak (Orbit119.width s T) A l ≤ D
+'Orbit119.coverPeak' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.realizeFibers {J K : Type} [Field K] (s : Finset (J → K)) (n : ℕ) (P : (J → K) → Polynomial K)
+  (hp : ∀ x ∈ s, (P x).Monic ∧ (P x).natDegree = n) :
+  ∃ q, q.Monic ∧ q.natDegree = n ∧ ∀ x ∈ s, Polynomial.map (MvPolynomial.eval x) q = P x
+'Orbit119.realizeFibers' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.oneLayer {I R K : Type} [DecidableEq I] [Field K] [DecidableEq K] (s : Finset R) (T : R → I → K) (A : Finset I)
+  (i : I) :
+  ∃ q,
+    Polynomial.Monic q ∧
+      Polynomial.natDegree q = Orbit119.width s T A i ∧
+        ∀ (x : I → K),
+          Orbit119.Present s T A x →
+            (Polynomial.eval (x i) (Orbit119.spec q x) = 0 ↔ Orbit119.Present s T (insert i A) x)
+'Orbit119.oneLayer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.exactChain {I R K : Type} [DecidableEq I] [Field K] [DecidableEq K] (s : Finset R) (T : R → I → K) [Fintype I]
+  (hs : s.Nonempty) :
+  ∃ c,
+    (∀ (A : Finset I) (i : I), Polynomial.Monic (c A i) ∧ Polynomial.natDegree (c A i) = Orbit119.width s T A i) ∧
+      ∀ (l : List I), Orbit119.order l → ∀ (x : I → K), Orbit119.sat c x ∅ l ↔ ∃ y ∈ s, T y = x
+'Orbit119.exactChain' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cycle119.sparse_complex (p : Polynomial ℂ) (hp : p ≠ 0) (s : Finset ℝ) (pos : ∀ x ∈ s, 0 < x)
+  (zero : ∀ x ∈ s, Polynomial.eval (↑x) p = 0) : s.card < p.support.card
+'Cycle119.sparse_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignPair.realSparse (p : Polynomial ℂ) (hp : p ≠ 0) (s : Finset ℝ) (h : ∀ x ∈ s, Polynomial.eval (↑x) p = 0) :
+  s.card < 2 * p.support.card
+'SignPair.realSparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignPair.shared {I : Type} (L : Finset I) (p : I → Polynomial ℂ) (s : Finset ℝ)
+  (cover : ∀ x ∈ s, ∃ i ∈ L, p i ≠ 0 ∧ Polynomial.eval (↑x) (p i) = 0) : s.card ≤ 2 * ∑ i ∈ L, (p i).support.card
+'SignPair.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignPair.mixed {I X : Type} (L : Finset I) (s : Finset X) (A : I → Finset X) (v : I → X → ℝ) (p : I → Polynomial ℂ)
+  (cap : ℕ) (cover : s ⊆ L.biUnion A)
+  (valid : ∀ i ∈ L, p i ≠ 0 ∧ ∀ x ∈ A i, 0 < v i x ∧ Polynomial.eval (↑(v i x)) (p i) = 0)
+  (size : ∀ i ∈ L, ∀ (y : ℝ), {x ∈ A i | v i x = y}.card ≤ cap) :
+  s.card ≤ (∑ i ∈ L, (p i).natDegree) * cap ∧ s.card + L.card * cap ≤ (∑ i ∈ L, (p i).support.card) * cap
+'SignPair.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignPair.mono (i : ℕ) : SignPair.c i ≤ SignPair.c (i + 1)
+'SignPair.mono' depends on axioms: [propext, Quot.sound]
+SignPair.pair (j : ℕ) : SignPair.alt j ≤ SignPair.c j ∧ 0 < SignPair.c j
+'SignPair.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignPair.alternating (j : ℕ) : SignPair.alt (j + 1) + SignPair.alt j = SignPair.c (j + 1)
+'SignPair.alternating' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignPair.triple (i : ℕ) : 2 * SignPair.c i ≤ SignPair.c (i + 3) ∧ SignPair.c i ≤ SignPair.alt (i + 3)
+'SignPair.triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignPair.stride (i : ℕ) : 8 * SignPair.c i ≤ SignPair.c (i + 9) ∧ 4 * SignPair.alt i ≤ SignPair.alt (i + 9)
+'SignPair.stride' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignPair.separate (w : ℕ → ℤ) (a : ℕ → ℕ) (mag : ∀ (i : ℕ), w i = ↑(a i) ∨ w i = -↑(a i)) (first : 0 < a 0)
+  (fast : ∀ (i : ℕ), 2 * a i ≤ a (i + 1)) (x y : ℕ → Bool) (n : ℕ) :
+  (-↑(a n) < SignPair.read w x n - SignPair.read w y n ∧ SignPair.read w x n - SignPair.read w y n < ↑(a n)) ∧
+    (SignPair.read w x n = SignPair.read w y n → ∀ i < n, x i = y i)
+'SignPair.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignPair.countLag {g : ℕ} (h : 1 ≤ g) (j : ℕ) (hj : j < (g - 1) / 9) : 9 * j < g ∧ 3 + 9 * j < g - 1
+'SignPair.countLag' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignPair.blockSkip {r i b L : ℕ} (a : r ≤ b * L) (next : (b + 1) * L < i) (jump : i - r ≤ L) : False
+'SignPair.blockSkip' depends on axioms: [propext, Quot.sound]
+SignPair.removed {X : Type} (U A : X → Prop) (x y : X) (ux : U x) (uy : U y) (ne : x ≠ y)
+  (only : ∀ (z : X), U z → (A z ↔ z = x)) (gone : (∀ (z : X), U z → ¬A z) ∨ ∀ (z : X), U z → A z) : False
+'SignPair.removed' does not depend on any axioms
+SignPair.decode {b c B C : ℚ} (hb : b = 1 ∨ b = 2) (hc : c = 3 ∨ c = 5) (hB : B = 1 ∨ B = 2) (hC : C = 3 ∨ C = 5)
+  {x y : ℚ} (hx : 0 ≤ x ∧ x < 1 / 4) (hy : 0 ≤ y ∧ y < 1 / 4) {e : ℚ} (he : e = 1 ∨ e = -1) :
+  (b + c + (1 + e) * x = B + C + (1 + e) * y ↔ b = B ∧ c = C ∧ (e = -1 ∨ x = y)) ∧
+    (b + x = B + y ↔ b = B ∧ x = y) ∧
+      (c + e * x = C + e * y ↔ c = C ∧ x = y) ∧ 0 < b + c + (1 + e) * x ∧ b + c + (1 + e) * x < 8 ∧ 0 < c + e * x
+'SignPair.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignPair.convex (t : ℕ → ℕ) (n : ℕ) (adj : ∀ i < n, t i ≠ t (i + 1))
+  (peo : ∀ (i : ℕ), i + 1 < n → t i < t (i + 1) → t (i + 2) < t (i + 1) → False) (j : ℕ) (hj : j ≤ n) :
+  t j ≤ max (t 0) (t n)
+'SignPair.convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignPair.lower {m a b r j known h : ℕ} (first : SignPair.D m r ≤ h) (separator : r < a → b ≤ j ∧ known ≤ SignPair.H m a)
+  (jump : SignPair.D m j - known ≤ h) : SignPair.cut m a b ≤ h
+'SignPair.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignPair.attain {m h r a b : ℕ} (largest : ∀ (i : ℕ), r < i → i ≤ m → h < SignPair.D m i) (hr : r < a) (ha : a ≤ m)
+  (edge : SignPair.cut m a b ≤ h) : SignPair.D m b - SignPair.H m a ≤ h
+'SignPair.attain' depends on axioms: [propext, Quot.sound]
+SignPair.fan {m : ℕ} (hm : 4 ≤ m) :
+  (∀ (a : ℕ), 1 ≤ a → a < m → SignPair.cut m a m ≤ m - 1) ∧
+    (∃ a, 1 ≤ a ∧ a < m ∧ SignPair.cut m a m = m - 1) ∧ ∀ (b : ℕ), SignPair.cut m 1 b ≤ 3
+'SignPair.fan' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignPair.fill {m E : ℕ} (hm : 4 ≤ m) (cross : (m - 3) * 2 ^ m ≤ E * 2 ^ (m - 2)) : 4 * (m - 3) ≤ E
+'SignPair.fill' depends on axioms: [propext, Classical.choice, Quot.sound]
+Interval126.solve (B z : ℕ → ℚ) (a i : ℕ) :
+  Interval126.run B z (a + i) = Interval126.run (Interval126.state (Interval126.run B z) a) (Interval126.state z a) i
+'Interval126.solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+Interval126.linear (B z : ℕ → ℚ) (j : ℕ) : Interval126.run B z j = Interval126.run B 0 j + Interval126.run 0 z j
+'Interval126.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+Interval126.initial (B B' z z' : ℕ → ℚ) (s : ℕ) (a : ∀ k < 3, B k = B' k) (b : ∀ k < s, z k = z' k) (j : ℕ)
+  (h : j < s + 3) : Interval126.run B z j = Interval126.run B' z' j
+'Interval126.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+Interval126.change (B z w : ℕ → ℚ) (a s j : ℕ) (h : j < s + 3) :
+  Interval126.run B (Interval126.splice z w a s) (a + j) =
+    Interval126.run (Interval126.state (Interval126.run B z) a) 0 j + Interval126.run 0 w j
+'Interval126.change' depends on axioms: [propext, Classical.choice, Quot.sound]
+Interval126.follows (B z w : ℕ → ℚ) (a s : ℕ)
+  (eq : ∀ j < 3, Interval126.run 0 w (s + j) = Interval126.run 0 (Interval126.state z a) (s + j)) (r : ℕ) :
+  Interval126.run B (Interval126.splice z w a s) (a + s + r) = Interval126.run B z (a + s + r)
+'Interval126.follows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Interval126.compatible (B z w : ℕ → ℚ) (a s : ℕ) (U : Finset ℕ)
+  (ok : ∀ j ∈ U, j < s ∧ Interval126.run 0 w (j + 3) = Interval126.run 0 (Interval126.state z a) (j + 3)) (j : ℕ) :
+  j ∈ U → Interval126.run B (Interval126.splice z w a s) (a + (j + 3)) = Interval126.run B z (a + (j + 3))
+'Interval126.compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+Interval126.legal (b : ℚ) (z w : ℕ → ℚ) (hz : ∀ (i : ℕ), z i = 0 ∨ z i = b) (hw : ∀ (i : ℕ), w i = 0 ∨ w i = b)
+  (a s i : ℕ) : Interval126.splice z w a s i = 0 ∨ Interval126.splice z w a s i = b
+'Interval126.legal' depends on axioms: [propext]
+SqSign126.force (a z y : ℕ → ℝ) (U W : Finset ℕ) (t : ℕ) (wt : t ∈ W) (tu : W ⊆ U) (at1 : a t = 1) (zt : z t = 1)
+  (yt : y t = 0 ∨ y t = 1) (top : ∀ i ∈ W, a i * y i ≤ a i * z i) (bits : ∀ i ∈ U, |y i - z i| ≤ 1)
+  (tail : ∑ i ∈ U \ W, |a i| < 1) (eq : ∑ i ∈ U, a i * z i = ∑ i ∈ U, a i * y i) : y t = 1
+'SqSign126.force' depends on axioms: [propext, Classical.choice, Quot.sound]
+SqSign126.cover {h : ℕ} {X : Fin h → Type} [(i : Fin h) → Fintype (X i)] (w : (i : Fin h) → X i → ℝ) (r : ℝ)
+  (nn : ∀ (i : Fin h) (x : X i), 0 ≤ w i x) (small : ∀ (i : Fin h), ∑ x, w i x ≤ r * ↑(Fintype.card (X i)))
+  (m : ((i : Fin h) → X i) → ℝ) (cap : ∀ (x : (i : Fin h) → X i), m x ≤ (↑h + 1) * ∏ i, w i (x i)) :
+  ∑ x, m x ≤ (↑h + 1) * r ^ h * ↑(Fintype.card ((i : Fin h) → X i))
+'SqSign126.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+SqSign126.single (a b : ℝ) (eq : a + b = 1) (p : a = 1 / 4) : a * (1 / 2) + b * 1 = 7 / 8
+'SqSign126.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+SqSign126.double (p u v : ℝ) (eq : u + v = 1) (e : p ≤ u) : u * 0 + v * 1 ≤ 1 - p
+'SqSign126.double' depends on axioms: [propext, Classical.choice, Quot.sound]
+SqSign126.cancel (a b c C L R x y : ℝ) (f : a = C * L * R + x) (g : b = C * R + y) (l : 0 ≤ L) (e : |x| ≤ L * c)
+  (d : |y| ≤ c) : |a - L * b| ≤ 2 * L * c
+'SqSign126.cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+SqSign126.same {X : Type} (x y : ℕ → X) (n : ℕ) (one : ℕ → Prop) (fixed : ∀ i < n, ¬one i → x i = y i)
+  (child : ∀ i < n, one i → (∀ j < i, x j = y j) → x i = y i) (i : ℕ) : i < n → x i = y i
+'SqSign126.same' depends on axioms: [propext, Classical.choice, Quot.sound]
+SqSign126.before (t : ℕ → ℕ) (inj : Function.Injective t) (n j i : ℕ) (ij : i < j) (jn : j ≤ n)
+  (e : SqSign126.held t n i = false) : t i < t j
+'SqSign126.before' depends on axioms: [propext, Classical.choice, Quot.sound]
+SqSign126.localize (t : ℕ → ℕ) (inj : Function.Injective t) (n j i : ℕ) (ij : i < j) (jn : j ≤ n) (x y η : ℕ → ℚ)
+  (e : ∀ (k : ℕ), t k < t j → x k = y k) :
+  SqSign126.bypass (SqSign126.held t n) x η i = SqSign126.bypass (SqSign126.held t n) y η i
+'SqSign126.localize' depends on axioms: [propext, Classical.choice, Quot.sound]
+SqSign126.recovered (H : ℕ → Bool) (x η : ℕ → ℚ) (n : ℕ) (pad : ∀ i < 3, x i = 0) :
+  (∀ i < n, H (i + 3) = true → x (i + 3) + x (i + 2) + x i = η (i + 3)) ↔ ∀ i < n + 3, x i = SqSign126.bypass H x η i
+'SqSign126.recovered' depends on axioms: [propext, Classical.choice, Quot.sound]
+DenseTerm126.point {A W : Finset ℤ} {r : ℤ} (e : W ⊆ A) (modu : ∀ i ∈ W, i % 4 = r) (s : ℝ) (ps : s ^ 2 = 1) :
+  DenseTerm126.Point A (fun i => if i ∈ W then s else 0) (s * (1 - ↑W.card))
+'DenseTerm126.point' depends on axioms: [propext, Classical.choice, Quot.sound]
+DenseTerm126.residue (S : Finset ℤ) : ∃ r, ∃ U ⊆ S, (∀ i ∈ U, i % 4 = r) ∧ S.card ≤ 4 * U.card
+'DenseTerm126.residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+DenseTerm126.rangePoints (A R : Finset ℤ) :
+  ∃ s, A.card ≤ R.card + 4 * ((s.card + 1) / 2) ∧ ∀ z ∈ s, ∃ x, DenseTerm126.Point A x z ∧ ∀ i ∈ R, x i = 0
+'DenseTerm126.rangePoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+DenseTerm126.linear {ι τ : Type} (A : Finset ℤ) (L : Finset ι) (p : ι → Polynomial ℂ) (mixed : Finset τ) (label : τ → ℤ)
+  (rest : ι → τ → (ℤ → ℝ) → Polynomial ℂ)
+  (cover :
+    ∀ (x : ℤ → ℝ) (z : ℝ),
+      DenseTerm126.Point A x z →
+        ∃ i ∈ L,
+          have Q := p i + ∑ j ∈ mixed, Polynomial.C ↑(x (label j)) * rest i j x;
+          Q ≠ 0 ∧ Polynomial.eval (↑z) Q = 0) :
+  A.card ≤ 4 * (mixed.card + ∑ i ∈ L, (p i).support.card)
+'DenseTerm126.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
