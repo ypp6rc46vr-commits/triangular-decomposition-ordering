@@ -1,0 +1,487 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{134F60}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Choosing a triangular order with at most three variables per equation},pdfauthor={Jiming Zhang}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\sg}{\{-1,1\}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\RP}{\mathsf{RP}}
+\newcommand{\PP}{\mathsf{P}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\title{Choosing a triangular order with at most three\\variables per equation}
+\author{Jiming Zhang}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study square systems obtained by setting the squares of linearly independent rational linear forms equal to one, allowing a translation. For an order of the original coordinates, the cost is the minimum, over exact triangular representations, of the largest layer sum of main degrees. Repeated roots are allowed. With at most two variables per equation, the optimum is determined by one coordinate on each component's unique cycle. On any inclusion-minimal chordal completion, choosing a minimizing cycle vertex as the start for maximum cardinality search in each component suffices to attain it. An arbitrary prescribed order can be tested at budget $K$ in $K^{O(K)}$ times a polynomial in the input length. With at most three variables per equation, both testing a prescribed order and deciding whether any order works are $\coNP$-complete for every fixed $K\ge4$, even with bounded coefficients and each variable appearing in at most five equations. Budgets through three remain polynomial. We also prove hardness for returning an order alone and quantify the savings from assigning different orders to different branches.
+\end{abstract}
+
+\section{How much does local sparsity buy?}
+Choosing a variable order commits a triangular representation to describing one coordinate at a time. In a single chain the first polynomial may need exponentially many distinct roots. Consider
+\[
+ x_1^2=1,\qquad (x_j-2x_{j-1})^2=1\quad(2\le j\le n).
+\]
+Reading consecutively along the path in increasing index order from $x_1$ gives quadratic equations throughout. Starting at $x_n$ costs $2^n$ at the first step, since successive doublings encode all $n$ signs without collisions. Both directions along this path are compatible with perfect elimination. Which end to start at matters even when no edge needs to be added.
+
+We consider the systems
+\begin{equation}\label{eq:input}
+        (A_i(x-c))^2=1,\qquad i=1,\ldots,n,
+        \qquad A\in{\rm GL}_n(\Q),\quad c\in\Q^n,
+\end{equation}
+where $A_i$ is row $i$, $n\ge1$, and the matrix and center are given explicitly. The \emph{arity} is the maximum number of nonzero entries in a row. The complex solutions are precisely the $2^n$ rational points $c+A^{-1}z$, $z\in\sg^n$. The Jacobian $2\operatorname{diag}(z)A$ is invertible at every solution, so each is nonsingular and has multiplicity one. Any one of them is easy to find. That substitution would also settle the ordering question if we allowed a new coordinate system. We keep the input variables throughout.
+
+\subsection{What is charged}
+Read a permutation $\pi$ from lowest to highest variable. Graph elimination deletes in reverse. Use a finite family of nonempty branches. On each branch use one polynomial over the rationals per step, in the current and earlier variables of the order. The polynomial must vanish at the branch points and specialize to a nonzero univariate polynomial at each prefix realized on that branch. The union of their complex zero sets must equal the solution set. We allow repeated roots. Our lower bounds still hold with complex coefficients and extra filters, imposing the prefix condition on retained points. Every upper bound uses rational monic chains, each branch exact over the complex numbers without any filtering.
+
+Unless otherwise stated, all branches have the same order. The cost at a step is the sum over branches of degrees in the current variable, charging each occurrence. Write $W(\pi)$ for the least possible maximum step cost and $W_*$ for its minimum over orders. We distinguish the prescribed-order test $W(\pi)\le K$ from the existence test $W_*\le K$. Write $H$ for the bit length of the input, including any prescribed order and budget.
+
+\begin{theorem}\label{th:main}
+For systems \eqref{eq:input} the two tests have the following complexity at each fixed positive integer budget.
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Maximum arity allowed & $K\le3$ & $K\ge4$\\
+\midrule
+Two & polynomial & polynomial\\
+Three & polynomial & $\coNP$-complete\\
+\bottomrule
+\end{tabular}
+\end{center}
+The following algorithmic bounds all assume arity at most two. The existence test takes $\poly(H,K)$ time. Testing a prescribed order takes $K^{O(K)}\poly(H)$ time. One can construct an optimal order and a single expanded chain with $O(nW_*^2)$ terms in $\poly(H,W_*)$ time. Given an order promised to pass, one can construct a chain by a shared arithmetic circuit in $\poly(H,K)$ time.
+
+Hardness at arity three holds with $c=0$, entries of $A$ from a fixed finite set and each variable in at most five equations. Even the prescribed order in the decision reduction is optimal on both outcomes.
+\end{theorem}
+
+Can we keep an existing chordal completion when changing a poor start? Section~\ref{sec:cycle} shows that every inclusion-minimal completion works at arity two. Section~\ref{sec:test} handles orders without any connectivity assumption. At arity three the decision construction in Section~\ref{sec:ring} gives away an optimal order. To make the order itself hard to find, Section~\ref{sec:search} couples two cycles. We show that even at promised optimum four, a polynomial-time algorithm returning an order within a factor $2^{n^{1-\eta}}$ for fixed $0<\eta<1$ would imply $\PP=\NP$. Section~\ref{sec:different} separates advance assignment of points and branch orders from a single adaptive reading strategy.
+
+\subsection{Prior work and scope}
+For finite point sets, constant fiber size at each projection between consecutive prefix sets characterize the existence of separable triangular descriptions under the hypotheses of Aubry and Valibouze \cite[Proposition 4.3 and Theorem 4.5]{av}. We can pad a smaller fiber with repeated roots. For fixed coordinates the maximum number of children of a prefix also has a classical interpretation in the lexicographic initial ideal, recalled below.
+
+The companion manuscript \cite{cube} treats affine cubes and rational descent. For rational points we reuse its width formula and common-order branch argument (Section 2), the signed blocks and unread-set certificate (Sections 2 and 4), and the two-instance choice and list arguments (Section 8 and Appendix A). Here nonzero specialization is required explicitly, even when filters are allowed. The unrestricted decision thresholds and search implications by themselves do not give the arity classification. Replacing a long linear form by short ones introduces new coordinates that the order may read first. Our construction at budget four uses local equations whose early readings can be analyzed in every order. On the positive side the two-variable algorithms exploit the structure of the input matrix, even when its inverse is dense.
+
+Mou, Bai and Lai \cite[Theorems 25 and 27]{mou} prove graph containment properties for two top-down decomposition algorithms under chordality and ordering assumptions. Cifuentes and Parrilo \cite[Theorem 2]{net} use chordal networks to represent decompositions of chordally zero-dimensional inputs. Our graph arguments concern the order alone. We impose no clique constraint on output equations and give no estimate of network size or solver time. Bounded occurrence in the hard examples bounds graph degree by ten, with no assertion of chordality or bounded treewidth.
+
+\section{Counting the children of a prefix}\label{sec:width}
+For a finite nonempty rational point set $S$ and a set $I$ of read indices define
+\[
+ D_i(p)=\{x_i:x\in S,\ x_I=p\},\qquad
+ w(I,i)=\max_{p\in S_I}|D_i(p)|\quad (i\notin I),
+\]
+where $S_I$ is the projection and $S_\varnothing$ contains the empty tuple.
+
+\begin{lemma}\label{le:width}
+The cost $W(\pi)$ equals the largest successive $w(I,i)$ along $\pi$. Width cannot increase when more coordinates are fixed. For a product on disjoint coordinates the cost is the maximum of the costs of the restricted orders.
+\end{lemma}
+\begin{proof}
+At a fixed prefix use only the branches covering a point above it. Their nonzero specializations must together have every child as a root. Conversely, at each actual prefix take all children as simple roots and repeat one until the degree equals the maximum for that step. Interpolate each lower coefficient on the finite set of prefixes. An indicator for $p$ is a product over other prefixes $q$ of $(x_j-q_j)/(p_j-q_j)$, choosing a separating coordinate $j$ for each $q$. The monic polynomials give precisely the prescribed extensions, so induction gives exactness. Fixing further coordinates restricts child sets. In a product all combinations of block prefixes extend independently.
+\end{proof}
+
+In pure lex order $v_n>\cdots>v_1$ for reading order $v_1,\ldots,v_n$, the width at step $i$ equals the least $e$ with $v_i^e$ in the initial ideal of the vanishing ideal. This follows directly from the lex game \cite[author version, Lemma 1 and Theorems 2--3]{lexgame}. Allow $e$ guesses only at $v_i$. After a prefix is revealed, Lea can force a hit there exactly when it has at most $e$ children. To win the game she must do so at every possible prefix. This fact concerns distinct point values in a fixed order.
+
+\begin{proposition}\label{pr:low}
+For arbitrary arity both tests are in $\coNP$ at fixed $K$, and both are polynomial-time for $K\le3$.
+\end{proposition}
+\begin{proof}
+One may repeatedly read any coordinate of width at most $K$. At a stop with nonempty unread set $R$, each $i\in R$ has $K+1$ points agreeing outside $R$ and distinct at $i$. They rule out the first entry into $R$ in every order. The set and these sign words certify failure. For a prescribed order it suffices to certify one bad step. Solving a rational linear system on each word takes polynomial bit time by determinant bounds.
+
+For the small budgets we give the signed-block argument of \cite{cube}. Write $B=A^{-1}$. After successful steps the kernel of the read rows of $B$ has a basis of vectors on disjoint supports, each with entries $\pm1$ there. Start with the unit vectors. In a fiber of sign words, a nonzero change on one support must flip every sign on it, so the two interchangeable patterns are the basis vector restricted to its support and its negative. All other patterns on that support are fixed. Coordinates outside the supports are fixed as well. Flips on free supports are independent because their disjoint changes lie in the kernel. There exists a prefix with all supports simultaneously free, by taking one such pattern on each. Thus the width of a new row is the number of signed sums of its products with the basis vectors, where each product is a row times a column.
+
+With $r$ nonzero products there are at least $r+1$ sums, by switching from negative to positive contributions one at a time. If all products vanish, the kernel stays unchanged and the width is one. A single nonzero product gives width two and deletes its vector. Two nonzero products $a,b$ give width at most three exactly when $b=\tau a$ for $\tau=\pm1$. The width is then three and the two vectors $u,v$ are replaced by $u-\tau v$. These are exactly the kernel intersections, maintaining the invariant. All tests use sums of at most $n$ signed inverse entries of polynomial bit length.
+\end{proof}
+
+\section{Choosing the first coordinate}\label{sec:cycle}
+Suppose each row involves at most two variables. Write $y=x-c$. Use one edge for each row, keeping parallel edges and representing a unary row by a loop. For chordality we use the underlying simple graph. Each connected component $C$ has as many rows as vertices, since its block must have both full row and full column rank. It has exactly one cycle, possibly a loop or a pair of parallel edges. Put
+\[
+ m_v=|\{(A^{-1}z)_v:z\in\sg^n\}|,\qquad M_C=\min_{v\in C}m_v .
+\]
+
+\begin{theorem}\label{th:start}
+We have $W_*=\max_C M_C$, and each minimum is attained on the cycle. For any inclusion-minimal chordal completion, every perfect elimination order read backwards costs exactly $\max_C m_{v_C}$, where $v_C$ is the first coordinate read in $C$. One can realize any chosen starts by maximum cardinality search in the components.
+\end{theorem}
+
+\begin{proof}
+The first coordinate in a component costs its full value count, at least two since no inverse row is zero. Each step adjacent to an already read coordinate in the original graph costs at most two by the corresponding equation. Connected growth from a minimizing vertex proves the optimum formula.
+
+Orient tree edges away from the cycle. On each such edge
+\begin{equation}\label{eq:edge}
+             y_w=a_e y_v+b_e z_e,\qquad a_e b_e\ne0.
+\end{equation}
+Removing the trees one leaf at a time gives a nonsingular cycle block. Each outward step adds an independent sign. Two different translates of the same finite nonempty rational set have a strictly larger union, so counts strictly increase along the trees.
+
+Number the cycle from a proposed start $0$, with $\ell$ edges in order. For $\ell\ge2$ write $y_j=a_j y_{j-1}+b_j z_j$, $y_\ell=y_0$. Then
+\begin{equation}\label{eq:close}
+ (1-P)y_0=\sum_{j=1}^{\ell}\lambda_j z_j,\qquad
+ P=\prod_{j=1}^{\ell}a_j,\quad \lambda_j=b_j\prod_{k>j}a_k .
+\end{equation}
+Here $P\ne1$ by nonsingularity and all weights are nonzero. A loop gives $y_0=b_1z_1$ directly. Fixing $y_0$, the possible values at any other cycle vertex lie in a translate of a scaled partial sum set. That set has size at most $m_0$, since fixing the remaining signs embeds the partial sums into the full sums.
+
+In an inclusion-minimal chordal completion every new edge is internal to a cycle. Indeed, retaining only such new edges leaves the induced chordal graph on each cycle with trees attached, still chordal. In reverse perfect elimination order the earlier neighbors of each vertex form a clique. Every nonempty prefix in a component is connected there, since the first vertex joining two earlier pieces would have two nonadjacent earlier neighbors. The first cycle vertex read must therefore be the attachment of the start's tree, and this attachment has full value count at most $m_{v_C}$ by strict growth along tree edges. Every subsequent step in the component lacking an original edge to the prefix is on the cycle. For each fixed realized prefix the first cycle value is known, so \eqref{eq:close} bounds the number of possible next values by the same quantity. This last bound is conditional on the prefix. This proves the stated cost.
+
+For completeness, maximum cardinality search \cite{ty} repeatedly chooses a vertex with most previously chosen neighbors, allowing an arbitrary start. In a chordal graph the previously chosen neighbors of each remaining connected component form a clique. To prove this invariant, suppose the next choice is $v$ in a remaining component with earlier neighbor set $F$, already a clique. If $x\in F$ misses $v$, take a shortest path from $v$ to $x$ through the component. Every earlier neighbor of $v$ sees both ends and hence the whole path. Otherwise a gap between consecutive neighbors along this induced path gives a chordless cycle of length at least four. The penultimate vertex thus sees all earlier neighbors of $v$ and also $x$, contradicting the choice. Hence $v$ sees all of $F$. The newly exposed components have earlier neighbors in $F\cup\{v\}$, completing the induction from the empty set. In particular the chosen order is a reverse perfect elimination order.
+\end{proof}
+
+Thus on an already chordal input one may keep the original graph. On a minimal completion one may keep the same fill edges. If a component fails, try its cycle starts. If all fail, even unrestricted orders fail. Otherwise restart the search in that component at a passing vertex. The search may change the rest of its order. We do not assert that moving one vertex while freezing the suffix suffices.
+
+\paragraph{Computing the counts.}
+Every cycle start has at least $\ell+1$ values by the sign-switching argument. On the same simple cycle with $\ell\ge3$, setting all $b_j=1$, one $a_j=-1$ and the others one gives exactly $\ell+1$ at every start. Setting all $a_j=2$ instead gives $2^\ell$ at every start. For $c=0$ the monomial supports coincide.
+
+For each start build the sum set in \eqref{eq:close} from $\{0\}$ by taking the union of two translates and removing duplicates. Stop as soon as the size exceeds $K$. This is safe by the partial sum embedding. Testing all starts takes $O(n^2 K\log(2K))$ rational operations and comparisons by sorting. Products of edge data along a cycle and sums with a common product denominator have polynomial bit length. If a start lies in a tree, continue the count from its cycle ancestor by \eqref{eq:edge}. Double the trial budget until every component has a passing start. Compare the exact counts of all passing starts in each component to find a minimizer in time polynomial in $H$ and $W_*$. The dependence on the budget is numerical.
+
+\begin{proposition}\label{pr:expand}
+In $\poly(H,W_*)$ time one can construct an optimal order and an exact monic chain in that order using $O(nW_*^2)$ expanded terms.
+\end{proposition}
+\begin{proof}
+Start at a minimizing cycle vertex with $M=M_C$ values. Use their monic root polynomial and read around the cycle. At step $1\le j<\ell$ the prefix determines
+\[
+ p=\sum_{i<j}\lambda_i z_i
+    =\left(\prod_{k=j}^{\ell}a_k\right)y_{j-1}-P y_0 .
+\]
+A sign $e$ is feasible precisely when
+\[
+ (1-P)y_0-p-\lambda_j e\ \in\
+     \left\{\sum_{k>j}\lambda_k z_k:z_k\in\sg\right\}.
+\]
+Indeed, earlier signs are fixed by consecutive values. Any suffix achieving the required sum closes the cycle, including its last edge.
+
+Tabulate this test on the product of the $M$ start values and the at most $M$ prefix sums. Test both signs directly at each grid entry. At each extendible entry form the two roots $a_jy_{j-1}+b_j e$ using the feasible signs, repeating the sole root when necessary. The displayed expression for $p$ determines $y_{j-1}$ there. At unused entries choose arbitrary rational roots, say zero twice. Interpolate the negative sum and product of the two roots separately by tensor product Lagrange interpolation in $(y_0,p)$. Substitution for $p$ gives coefficients of total degree at most $2M-2$ in at most two earlier variables. This includes $p=0$ at the first step. The resulting monic quadratic admits precisely the feasible extensions. A loop needs no further cycle step. Append the original tree equations normalized to be monic in the child, moving outwards.
+
+Translation back to $x$ preserves the degree and support-variable bounds. Each coefficient table expands using at most $M^2$ summands, each with at most $2M$ linear factors of polynomial bit length, including the rational normalizations. Even multiplying their denominators to form a common denominator gives polynomial bit length in $H,M$. Dense multiplication in two variables therefore suffices within the stated bounds.
+\end{proof}
+
+\section{Checking an arbitrary order}\label{sec:test}
+An order can visit distant tree vertices before their common ancestor. Testing the width then requires a maximum over all realized prefixes. We first bound the domains needed for this test. Once these domains are available the graph computation is a finite constraint problem of small width, in the setting of Freuder \cite[Theorems 4 and 5]{freuder}.
+
+\begin{theorem}\label{th:test}
+At arity at most two a prescribed order can be tested in $K^{O(K)}\poly(H)$ time. On failure the algorithm gives the first offending step and $K+1$ actual solutions agreeing at all earlier coordinates and pairwise distinct at the offending coordinate. On a promised passing order one can construct an exact monic chain of peak at most $K$ as a shared rational arithmetic circuit in $\poly(H,K)$ time.
+\end{theorem}
+
+\subsection{Small candidate sets}
+Process steps in order, working separately in each component. For $K=1$ the first step fails, witnessed by changing a sign with nonzero coefficient in its inverse row. Assume $K\ge2$. At the first step of a component compute the full value set of the target $i$, truncated as above. If it exceeds $K$, keep one generating word for each of $K+1$ distinct partial values and complete all of them by identical remaining signs. The distinct values persist under the remaining nonzero scalings and common shifts.
+
+After at least one successful step in a component, let $F$ consist of its whole cycle and the tree paths from the cycle to all previously read vertices. Every solution on $F$ extends by free choices on the other tree edges. For every vertex $v$ of $F$ maintain a table
+\[
+                       \beta_v+Q_v .
+\]
+Here $\beta_v$ is zero or a fixed multiple of one read coordinate in centered variables. The set $Q_v$ consists of distinct rational constants. At every realized prefix the table contains all actual values of $y_v$, possibly others. For read vertices take $\beta_v=y_v$, $Q_v=\{0\}$.
+
+After the first step the cycle ancestor of $i$ has at most $K$ values. At each cycle vertex a table of at most $K^2$ constants suffices by combining the ancestor values and the partial sums in \eqref{eq:close}. The path to $i$ uses the intermediate sets of the first count, of size at most $K$. These are the initial tables.
+
+For a later target $i$ outside $F$, take the new path from $p\in F$ to $i$ and write
+\[
+                   y_i=a y_p+q,\qquad q\in Q,\quad a\ne0 ,
+\]
+using its independent signs. If $|Q|>K$, fix one solution on $F$, choose $K+1$ distinct offsets and recover one generating sign word for each. These witness failure. Truncation and completion work as before. Otherwise all intermediate offset sets have size at most $K$, by fixing the remaining signs. Combining each with the table at $p$ gives temporary tables of size at most $K^3$. Write $F'$ for the enlarged graph. If $i$ was already in $F$, just use $F'=F$.
+
+After a successful step replace only the temporary tables at newly added vertices of the path by solving backwards from $y_i$. The offset set is a nonzero scaling of a suffix sum set, of size at most $K$ by fixing the preceding signs. Keep the old tables, making $i$ a read vertex. This replacement is essential to maintain the $K^2$ bound between steps. All table constants have polynomial bit length in $H$, from simple paths, one cycle closure and rational additions and scalings. We remove duplicate offsets within each table.
+
+\subsection{One base solution for all the differences}
+\begin{proof}[Proof of the test in Theorem~\ref{th:test}]
+We seek solutions numbered $0,\ldots,K$. In the enlarged graph $F'$, at each vertex $v$ consider vectors $\delta_v$ with component zero equal to zero and all other components in $Q_v-Q_v$. Require the zero vector on the read vertices and pairwise distinct entries at $i$. For an edge \eqref{eq:edge}, including an oriented cycle edge, require the existence of a \emph{single} $s_e\in\sg$ such that
+\begin{equation}\label{eq:base}
+     \delta_w^t-a_e\delta_v^t\in\{0,-2b_e s_e\}\qquad(0\le t\le K).
+\end{equation}
+Omit the parent term for a unary row.
+
+Necessity follows by subtracting solution zero. The common linear part of a vertex table cancels because all solutions agree at the prefix. Conversely choose one witnessing sign on each edge and solve on $F'$ with these signs. There is a unique base solution by cycle nonsingularity and the tree equations. Add $\delta_v^t$ to its value at each vertex. The new signs are
+\[
+              s_e+(\delta_w^t-a_e\delta_v^t)/b_e\in\sg .
+\]
+This constructs genuine solutions even though the difference domains used overestimates. Complete outside $F'$ arbitrarily and choose identical solutions in the other components. Hence the test is sufficient. Allowing a different base sign for each difference on the same edge would not justify this construction.
+
+There are at most $D=(K^6)^K$ vectors per vertex. Choose one cycle vertex and try each of its states in turn. What remains is a forest with unary restrictions, checking both parallel edges if present and any loop directly. From leaves to roots keep a state if it satisfies the unary conditions and has a compatible retained state in every child subtree. Disjoint subtrees combine freely given the parent state. Store one supporting choice for backtracking. This takes $O(nD^3)$ state comparisons per step including enumeration at the fixed vertex. Each comparison has polynomial cost in $H,K$. The first feasible witness or earlier count overflow identifies the first failure.
+\end{proof}
+
+\subsection{Constructing the equations under the promise}
+\begin{proof}[Proof of the circuit assertion]
+At the first step in a component use its actual root polynomial. At every later step generate the same tables without searching for differences. The promise rules out overflow. For a given actual prefix a candidate at $v$ has the form $\beta_v+q_v$. To test an edge put $t=\beta_w-a_e\beta_v$. At every actual prefix,
+\[
+ t\in T_e=\{\pm b_e-q_w+a_e q_v:q_w\in Q_w,\ q_v\in Q_v\},
+\]
+because at least one extension exists. For each candidate pair, interpolate on the distinct nodes of $T_e$ the indicator of $t+q_w-a_e q_v=\pm b_e$. There are at most $2K^6$ nodes. The unary case again omits the parent.
+
+For each target candidate fix it and evaluate the same forest recursion on individual candidates, enumerating one cycle vertex. Use products for conjunction and $1-\prod(1-I)$ for disjunction of indicators $I$. At actual prefixes these tests are exact. Every feasible candidate assignment satisfies all edge equations with the given prefix and extends beyond $F'$. Conversely every actual extension occurs in the tables. Distinct offsets give distinct target values.
+
+Scan the target indicators, maintaining indicators for counts $0,\ldots,K$, initialized by $C_0=1$ and $C_j=0$ for $j>0$. With next indicator $I$ update count indicator $C_j$ to $(1-I)C_j+I C_{j-1}$, with $C_{-1}=0$. Before updating, $I C_{j-1}$ selects this candidate as the $j$th feasible value. Sum candidate values with these weights, repeating the first feasible value at each missing rank as detected by the final counts. There is always at least one feasible value. The product of the $K$ corresponding monic linear factors gives the next equation. Induction on prefixes proves exactness over the complex numbers. The recursions reuse gates, and only known nonzero rational differences are inverted in interpolation. Gate counts and bit lengths of the explicit rational constants in these circuits are polynomial in $H,K$. Expansion is a separate cost.
+\end{proof}
+
+\section{A cycle with at most three variables per equation}\label{sec:ring}
+We now encode a Boolean formula while controlling every early reading. In displaying systems we write $L(x)=s$ for $L(x)^2=1$, with $s$ an independent sign. More generally $L(x)=d s$ means $(L(x)/d)^2=1$ for a specified nonzero constant $d$. These signs are never additional coordinates that the order may query.
+
+\subsection{Local equations}
+Use Boolean labels including constants $0,1$ and the relation
+\[
+                    R(i,j,k):\quad |i+j-2k|\le1.
+\]
+This is the not-all-equal relation on $i,j,1-k$, a classical Boolean constraint \cite[problem NP2]{sch}. We spell out the encoding. Requiring both $R(a,b,0)$ and $R(a,b,1)$ imposes $a+b=1$, so we can supply complementary labels. For a clause $a\lor b\lor c$ introduce a fresh $u$ and impose
+\[
+                   R(a,b,1-u),\qquad R(1-u,c,1).
+\]
+When $a=b=0$ the first forces $u=1$ and the second requires $c=1$. Otherwise $u=0$ works. The notation $1-u$ uses the complementary label. If there is no nonconstant label, first introduce a free dummy label. Now add $R(0,1,k)$ for every nonconstant label $k$, including all complements and any dummy. These tautologies constrain differences of sign words. Even an empty conjunction with no variables now has one relation. The resulting list is equisatisfiable with the 3-CNF formula $\Phi$. The number $q$ of relations satisfies $1\le q\le C(1+|\Phi|)$ for an absolute constant $C$, and there are at most $q$ nonconstant labels. Binary indices take $O(\log(q+1))$ bits each.
+
+In one copy use a reference expression $X_0$, specified below. It requires no additional variable. Introduce
+\begin{equation}\label{eq:label}
+ X_i-X_0=z_i\quad(i\ne0),\qquad z_0:=0,\qquad h=z_1 .
+\end{equation}
+The label $1$ has a coordinate like any other nonzero label. Neither $X_1$ nor the key sign $h$ is fixed to one. For each relation introduce fresh coordinates $A',B',V$ with equations
+\begin{equation}\label{eq:trio}
+ A'-X_k+V=p,\qquad B'-X_k+V=r,\qquad A'+B'-2X_k=s .
+\end{equation}
+For each of $(Y,l)=(A',i),(B',j)$ use a separate fresh triple $C,D,E$ and fresh signs in the equations
+\begin{equation}\label{eq:cde}
+ C-X_k+X_l=c',\qquad D-Y+X_l=d,\qquad E-Y+X_l=8e .
+\end{equation}
+For repeated labels combine coefficients. Given the reference and arbitrary right sides, the equations solve uniquely, since $2V=p+r-s$ and then $A',B'$ and the two triples follow. Call $V$ and both sets of $C,D,E$ the ordinary coordinates. They do not depend on the absolute reference.
+
+\begin{lemma}\label{le:ordinary}
+The ordinary coordinates can be read first at cost at most four. Their values together with $h$ determine all the $z_i$ and the offsets $A'-X_0,B'-X_0$. Two local sign choices with the same ordinary values and different keys exist exactly when $\Phi$ is satisfiable. For any such pair, ordered with positive key first, the half-difference of every $X_i-X_0,A'-X_0,B'-X_0$ is zero or one.
+\end{lemma}
+\begin{proof}
+Read $V$ first, then each triple in the order $C,D,E$. The values of $2V$ lie in $\{-3,-1,1,3\}$. Also $C=z_k-z_l+c'$ has at most four values, including when one label is zero. With $p_Y=p$ or $r$ as appropriate,
+\[
+ D-C+V=p_Y-c'+d,\qquad E-D=8e-d.
+\]
+Both right sides have at most four values. Since $|Y-X_l|\le2+1+3/2<8$, the sign of $E$ reveals $e$ and hence $Y-X_l$.
+
+Write $\Delta$ for half the first value minus half the second, and $b_i=\Delta z_i$. Equality of the ordinary coordinates gives
+\[
+ \Delta(A'-X_0)=b_i,\qquad \Delta(B'-X_0)=b_j,\qquad
+ b_i+b_j-2b_k=\Delta s\in\{-1,0,1\}.
+\]
+The tautologies imply $|b_1-2b_k|\le1$ for every nonconstant label. Equal keys force every $b_k=0$. Otherwise orient the pair so $b_1=1$. All $b_k$ are Boolean and satisfy the relations, with $b_0=0$.
+
+Conversely take a satisfying assignment $b$. Choose pairs of signs with $\Delta z_i=b_i$ for nonzero labels. Independently in each relation set
+\[
+   \Delta p=b_i-b_k,\qquad \Delta r=b_j-b_k,\qquad
+   \Delta s=b_i+b_j-2b_k .
+\]
+These are all legal half-differences. They give $\Delta V=0$ and $\Delta(Y-X_l)=0$. Take $\Delta c'=b_l-b_k$ and keep $d,e$ unchanged. All ordinary values agree. Each specified difference is realized independently, since $-1,0,1$ are the half-differences of signs.
+\end{proof}
+
+\subsection{One key word, many separating coordinates}
+Take $L\ge3$ copies with indices modulo $L$. Identify $X_{1,t}=T_{t+1}$ and use the expression $X_{0,t}=2T_t$, with $T_1,\ldots,T_L$ distinct coordinates. No separate reference variable is present. The key equations give
+\begin{equation}\label{eq:ring}
+ T_{t+1}-2T_t=h_t,\qquad
+ (1-2^L)T_t=\sum_{j=0}^{L-1}2^{L-1-j}h_{t+j}.
+\end{equation}
+Thus each $T_t$ encodes the whole key word $(h_1,\ldots,h_L)$, since at the first differing sign its weight exceeds the sum of all subsequent weights. The cycle solves uniquely for arbitrary rational right sides, and the remaining local solves follow. We have a square nonsingular system. Every row has at most three nonzero entries, drawn from a fixed finite set.
+
+Append the independent three-coordinate component
+\[
+                 x_1+x_3=s_1,\quad x_2-x_1=s_2,\quad x_3-x_2=s_3 .
+\]
+Each coordinate has four values, by \eqref{eq:close} with one negative slope and all slope and sign magnitudes one. Its optimum is four. Keep this component separate from the ordinary and nonordinary coordinates of the copies.
+
+\begin{proposition}\label{pr:one}
+For $M=2^L$ there is a prescribed order with
+\[
+                W(\pi)=W_*=
+              \begin{cases}4&\Phi\text{ unsatisfiable},\\
+                            M&\Phi\text{ satisfiable}.\end{cases}
+\]
+In the second case there are $M$ points on which every ordinary coordinate is constant and every nonordinary coordinate of the copies separates all $M$ points.
+\end{proposition}
+\begin{proof}
+Read the ordinary coordinates as in Lemma~\ref{le:ordinary}, then $T_1$, then the remaining coordinates, treating the independent component separately. If the formula is unsatisfiable, the ordinary values determine every key and hence all remaining coordinates in the copies. Otherwise $T_1$ has at most $M$ values and still determines every key.
+
+In the satisfiable case select the two choices in Lemma~\ref{le:ordinary} independently at each position. The reference changes but the ordinary values do not. Fix the independent component. Each nonordinary coordinate outside the cycle is $2T_t+w_t$, where the local offset has half-difference zero or one. In the first case the offset is constant. In the second $w_t-h_t$ is constant, giving $T_{t+1}$ plus a constant. Thus every first nonordinary reading separates the same $M$ points, however few ordinary coordinates preceded it.
+\end{proof}
+
+\subsection{Limiting occurrences}\label{sec:copies}
+\begin{lemma}\label{le:copy}
+For a centered input of arity at most three, a linear increase in the number of variables suffices to limit each variable to five equations. Every old order lifts to an order of cost at most the maximum of four and its old cost. From any new order one can recover an old order of no greater cost.
+\end{lemma}
+\begin{proof}
+For a variable $u$ in $k$ equations use one copy $u_j$ per occurrence. For $1\le j<k$ add a variable $f_j$ and two equations with independent signs
+\[
+ u_{j+1}-u_j=\alpha_j,\qquad f_j-u_{j+1}+u_j=2\beta_j .
+\]
+There are $2(k-1)$ additional variables and as many new equations. Each copy occurs in at most $1+2\cdot2$ equations. The total number of old occurrences is at most three times the old dimension.
+
+The $f_j=\alpha_j+2\beta_j$ have four values, each revealing the two signs. With all links fixed, substitution in the old rows gives the original system on the first copies with fixed shifts of the right sides. The first-copy vector is therefore the old solution plus a fixed translation. This solve also proves nonsingularity for arbitrary right sides. First read all $f_j$, then the first copies in the old order, then the remaining copies. This gives the forward bound.
+
+Conversely fix all link signs in advance. Delete the $f_j$ from the proposed order and retain the earliest encountered copy of each family. At any step of this recovered order, points agreeing on its earlier coordinates give identical earlier readings in the new order on this slice. The new reading differs from the old one by a fixed constant, so a common translate of each old child set occurs on this slice. This proves the reverse bound without assuming any links have been read.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:main}]
+For fixed $K\ge4$ choose a constant $L\ge3$ with $2^L>K$. Apply Proposition~\ref{pr:one} and Lemma~\ref{le:copy}. The prescribed lift and the optimum both retain the displayed values, which are at least four. Unsatisfiability of a 3-CNF formula thus reduces to either test in polynomial time. The link equations add only a fixed set of coefficients. Membership and the low budgets follow from Proposition~\ref{pr:low}. Theorem~\ref{th:start}, Proposition~\ref{pr:expand} and Theorem~\ref{th:test} give the two-variable assertions.
+\end{proof}
+
+\section{When only the order is requested}\label{sec:search}
+The single cycle proves a decision result even with a known optimal order. We next force a choice that cannot be made just by following the layout of the equations.
+
+\begin{theorem}\label{th:search}
+Fix $0<\eta<1$. Suppose a deterministic polynomial-time algorithm, whenever $W_*=4$, returns an order satisfying
+\[
+                       W(\pi)\le4\cdot2^{n^{1-\eta}} .
+\]
+Then $\PP=\NP$. A randomized polynomial-time algorithm succeeding with probability at least $2/3$ on each promised input implies $\NP=\RP$. Both implications hold under the arity, occurrence and coefficient restrictions of Theorem~\ref{th:main}. They also hold for the requirement $W(\pi)\le K$ at any fixed $K\ge4$. We require a polynomial time bound on all inputs, with correctness required on the promise.
+\end{theorem}
+
+\subsection{Two coupled cycles}
+Take independent cycles of length $L$ for formulas $\Phi_1,\Phi_2$ with coordinates $T_{i,t}$ and keys $h_{i,t}$. Keep one independent three-coordinate component. At each position add five equations with five new variables and fresh signs. For $i=1,2$ put $j=3-i$ and use
+\begin{align}
+ J_t-2T_{1,t}-2T_{2,t}&=p_t,\nonumber\\
+ U_{i,t}-J_t+2T_{j,t}&=2q_{i,t},\qquad
+ Z_{i,t}-J_t+T_{j,t+1}=2s_{i,t}.\label{eq:couple}
+\end{align}
+Solve these rows after both cycles, so the full matrix remains nonsingular. Group $i$ consists of all nonordinary coordinates of the single-cycle construction on side $i$, including the local ones off the cycle, together with its $U_{i,t},Z_{i,t}$. Add all $J_t$ to group one only. The ordinary coordinates and the independent component are outside both groups.
+
+\begin{lemma}\label{le:choice}
+If at least one formula is unsatisfiable then $W_*=4$. If the first coordinate read from the union of the groups belongs to a satisfiable side, the order costs at least $2^L$. After limiting occurrences apply this rule to the recovered order of Lemma~\ref{le:copy}.
+\end{lemma}
+\begin{proof}
+Fix any unsatisfiable side $i$ to exhibit a good order. We need not identify such a side algorithmically. Read all ordinary coordinates. At every resulting prefix the key word and hence the cycle on side $i$ are determined by Lemma~\ref{le:ordinary}. Since
+\[
+ U_{i,t}=2T_{i,t}+p_t+2q_{i,t},\qquad
+ Z_{i,t}=2T_{i,t}+p_t-h_{j,t}+2s_{i,t},
+\]
+reading $U_{i,t}$ recovers $p_t$ from at most four candidate residuals. Reading $Z_{i,t}$ next recovers $h_{j,t}$, again from at most four candidates. The prefix may rule out some of them. Doing this for each position determines both cycles and every $J_t$. The remaining cross coordinates have at most two values each. The independent component forces four.
+
+If side $i$ is satisfiable, take its $2^L$ points from Proposition~\ref{pr:one}, fixing the other cycle, the independent component and all added signs. The ordinary coordinates are constant. The new $U_{i,t},Z_{i,t}$ and every $J_t$ are $2T_{i,t}$ plus constants. Thus each member of group $i$ separates this whole set. In particular a first $J_t$ is expensive if either side is satisfiable. Lemma~\ref{le:copy} transfers both assertions.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:search}]
+Evaluate a formula with no variables directly. Otherwise start with the given 3-CNF formula. At each step form the two restrictions of the current formula, with all earlier choices already substituted, by setting the next variable to zero and to one. Use these restrictions as the pair. Encode a shorter nonempty clause by repeating literals, a contradiction by opposing unit clauses and an empty conjunction by a tautology. Cap every call at the stated polynomial time bound. On timeout or any output other than a permutation of the required coordinates, vote for the zero restriction. This rule applies on every input, including a failed run on a promised input. For a timely permutation, recover the old order and vote for the side opposite its first group. No promise or cost test is required. When exactly one restriction is satisfiable, the optimum is four and every answer of cost below $2^L$ retains the satisfiable side. If both are satisfiable either choice works. Substitute the selected value before the next step. Starting from a satisfiable formula, each correct choice preserves satisfiability. Check the final assignment against the original formula.
+
+For fixed $K$ take constant $L$ with $2^L>K$. For the approximation claim let $d$ be one plus the total length of the two formulas. After the copy construction $n\le C dL$ for an absolute $C$. Take $L=d^a$ with $a$ a fixed positive integer and $a/(a+1)>1-\eta$. Then $n^{1-\eta}=o(L)$ and $4\cdot2^{n^{1-\eta}}<2^L$ for sufficiently large $d$. Solve the bounded smaller instances directly. The input coefficients remain in a fixed finite set even though the solution denominators in \eqref{eq:ring} may grow.
+
+This gives a polynomial-time decision algorithm for 3-SAT in the deterministic case. In the randomized case on an initial formula with $r\ge1$ variables, take a majority of $36r$ independent calls on the same current pair per step, using fresh random bits for every call and breaking ties in favor of zero. With exactly one satisfiable restriction, each vote is correct with conditional probability at least $2/3$. Given the history before the step, the number of correct votes has mean at least $24r$ and variance at most $9r$. Chebyshev's inequality bounds the probability of losing the satisfiable side by $1/(4r)$. A union bound gives success at least $3/4$. Verification prevents false acceptance and $\RP\subseteq\NP$ by using the accepting random bits as a witness.
+\end{proof}
+
+\section{Different orders on different branches}\label{sec:different}
+Consider the single-cycle inputs of Proposition~\ref{pr:one}, optionally with the occurrence reduction. Now a branch may have its own permutation. It still visits every variable and pays for one polynomial per step, with separate charges even for repeated equations. Each point must be covered but the assignment of points to branches can be chosen in advance. Fix a positive integer $B$ and allow at most $B$ nonempty branches. Let $P_d$ be the peak of the sums at equal reading depth, $P_v$ the peak of the sums at equal variable, and $P_b=\max(P_d,P_v)$. Write $P^*(B)$ for the optimum for any one of the three measures.
+
+\begin{theorem}\label{th:different}
+Assume throughout this theorem that $\Phi$ is satisfiable. Put $M=2^L$. Each of the three optima satisfies
+\[
+          P^*(B)=\Theta\left(\max\left\{\sqrt M,\frac M n,\frac M B\right\}\right)
+\]
+with absolute constants. The minimum sum of main degrees over all steps and branches is $\Theta(n+M)$. For a single decision tree that queries every coordinate once on each path, the least possible maximum outdegree of a node is $M$. The next query may depend only on earlier values and their labels.
+\end{theorem}
+\begin{proof}
+Take the $M$ points from Proposition~\ref{pr:one}, fixing all link signs when copies are used. Every coordinate on these points is constant or injective. Hence all $M$ points follow the same path in a single tree until a query separates them all. The prescribed common order attains this bound by its tree of actual prefixes.
+
+Use $b\le B$ branches. Assign each of these points to one covering branch, giving counts $m_j$ with sum $M$. In each permutation mark the first coordinate injective on this set. All assigned points have the same preceding prefix on that branch, so its marked degree is at least $m_j$. Every degree costs at least one because the branch is nonempty. For either grouping by depth or by variable let $s$ be the number of groups containing marks and $P$ the peak. Paying the base cost $b$ in each group gives
+\[
+             M\le b+s(P-b),\qquad s\le\min(b,n).
+\]
+Indeed each marked entry contributes at most one plus its excess over the base unit, and there are $b$ marks. Also $M\le sP$. Consequently $P\ge M/n$, $P\ge M/B$, and $P\ge b+M/b-1\ge2\sqrt M-1$.
+
+For the upper bound delay both $D$ coordinates of every relation. Read $V$ and both pairs $C,E$ in each relation. This costs at most six because
+\[
+               E-C+V=p_Y-c'+8e\in\{\pm6,\pm8,\pm10\}.
+\]
+The value of $E$ still recovers $Y-X_l$, leaving at most two possibilities for $D$. The proof of Lemma~\ref{le:ordinary} for equal readings uses these differences together with the third equation of each relation and the tautologies. Thus, at a fixed such prefix, each local offset is determined by its key sign. If both signs are possible, the offset has half-difference zero or one. Hence each nonordinary coordinate is injective in the feasible key word, being a translate of $2T_t$ or $T_{t+1}$ or a cycle coordinate itself. The conclusion persists on reading some delayed entries.
+
+Choose $b=\min(B,\ceil{\sqrt M},qL)$. Split all key words into $b$ nonempty groups of size at most $\ceil{M/b}$. All occur by independence. Branch $j$ takes all points of group $j$. After the common initial readings, insert $j-1$ delayed entries, then query a different $A'$ or $B'$ for each branch. There are $2qL$ delayed entries and $2qL$ possible choices among the $A'$ and $B'$ coordinates. This query costs at most $\ceil{M/b}$ and determines the word. Finish the remaining coordinates, including the independent component. The expensive queries occur at distinct depths and distinct variables. Lemma~\ref{le:width} on each branch gives monic chains with both peaks bounded by
+\[
+                             6b+\ceil{M/b}.
+\]
+With copies, first read all links $f_j$ on every branch. Group points by the key word of the old point obtained by undoing the link translation on first copies. Each branch uses its fixed permutation on first copies for all link readings and appends the other copies in a fixed order. All branches use equally many initial link readings, preserving both separations. Since $9qL\le n\le CqL$ for an absolute $C$, we have $b=O(\sqrt M)$ and $M/b=\max\{M/B,M/\ceil{\sqrt M},M/(qL)\}=O(\max\{M/B,\sqrt M,M/n\})$. Finally the sum of degrees is at least $\max(n,M)$ by the base charges and marks. The single common order costs at most $M+4(n-1)$ in total, also after lifting.
+\end{proof}
+
+With no bound on the number of branches, testing any of the three peaks at fixed $K\ge4$ is $\coNP$-hard. Choose a constant $L$ with $2\sqrt{2^L}-1>K$. The unsatisfiable case has a single chain of peak four. We make no membership claim for these different-order problems. The square-root bound uses separate charges across branches.
+
+\section{Scope}
+At arity two the starting rule can repair an order on an existing minimal completion. The more general test uses $K^{O(K)}\poly(H)$ time to recover a common prefix witnessing failure. Whether it can decide a prescribed order in time polynomial in the numerical budget and input length remains open here. At arity three the reductions use only bounded input coefficients. Solution bit lengths and expanded chain sizes may still grow. Our degree bounds give no running-time guarantee for a decomposition procedure.
+
+\paragraph{Verification and use of AI.}
+Generative AI tools were used in developing theorem proofs, writing Lean code, and drafting the manuscript. Lean checks cover local sum and difference identities, sign constraints, cycle separation, projection under a specified translation and inequalities for branch costs. The graph algorithms, complete representations, complexity reductions and their composition rely on the proofs here.
+
+\appendix
+\section{Explicit lists of candidate orders}\label{sec:list}
+This extension of the list argument in \cite{cube} records which guarantees survive the three-variable restriction. The algorithm need not tell which candidate works. A bound on length alone would be vacuous, since exhaustive search can return a singleton list.
+
+\begin{proposition}\label{pr:list}
+Fix $K\ge4$. Suppose a uniform algorithm explicitly writes the entire list in total time polynomial in the full input bit length $H$. Call a list a hit if it contains an order of cost at most $K$. On each input of optimum four require a hit, with certainty for a deterministic generator and with probability at least $2/3$ for a randomized one. Under the restrictions of Theorem~\ref{th:main} the following implications hold.
+\begin{enumerate}
+\item A deterministic generator always listing $O(n^{1-\delta})$ orders for fixed $0<\delta\le1$ implies $\PP=\NP$.
+\item A deterministic or randomized generator listing at most $\poly(H)$ orders implies $\NP=\RP$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Fix $L$ with $2^L>K$ and $L\ge3$. Even off the promise enforce the time bound, discard malformed orders and allow empty output. A Boolean circuit of bounded fan-in can be represented for satisfiability in 3-CNF with linearly many variables and clauses. Their binary indices contribute a logarithmic factor to the encoding bound. Give each gate a variable, forbid each inconsistent input-output tuple with a clause and require a true output, using fan-in at most two and repeating literals when needed.
+
+Consider $m\ge2$ conditions. For each bit of their distinct $\ceil{\log_2 m}$-bit indices, pair the two disjunctions over indices with bit zero and one. Use the coupled construction for each pair and take the product on disjoint coordinates. A unique satisfiable condition gives optimum four in every block. In a successful order restrict to each block, undo the occurrence reduction and take the bit opposite the first group. By Lemma~\ref{le:choice} this decodes the unique index. Discard invalid codes. This reasoning requires a hit only in the unique case.
+
+For the first assertion use restrictions of an initial formula of length $s$ by partial assignments. The product has $n=O(ms\log m)$ variables by the linear counts of variables and clauses, fixed $L$ and the linear copy construction. Take $m=\ceil{s^a}$ for a positive integer $a$ with $a\delta>1-\delta$. Then $n^{1-\delta}=o(m)$. Handle bounded small $s$ directly. Truncate lists to $m-1$ permutations before decoding, which preserves the guarantee on promised inputs for large $s$.
+
+Use self-reduction with pruning as in \cite[proof of Theorem 2.1]{grochow}. Start at the empty assignment and extend each surviving prefix by both values of the next bit. Whenever at least $m$ prefixes remain, use any $m$ as the conditions and delete one index absent from the decoded list. A unique extendible prefix in the batch cannot be deleted. With several, at least one survives. A batch with none cannot remove a solution. At most $m$ deletions per level suffice, and direct verification at the end decides satisfiability.
+
+For the second assertion first consider a circuit with a unique satisfying input. Pair its two restrictions at each input bit and take their product as above. A hit decodes the whole input. Check every decoded assignment. Uniqueness concerns the input bits alone.
+
+Use the isolation method of Valiant and Vazirani \cite[Theorem 1.1 and Section 2]{vv}. For a formula on $r\ge1$ bits try each $k=1,\ldots,r+1$, requiring additionally $Ax+b=0$ over the binary field with a fresh uniform $k$ by $r$ matrix and independent uniform translation. These constraints have polynomial-size circuits. If there are $s'>0$ satisfying assignments, some trial has $2s'\le2^k<4s'$. Images of two different inputs are independent and uniform, since their difference has uniform image and the translation is independent. For the number $X$ of surviving assignments in this trial,
+\[
+ \Pr(X=1)\ge \mathbb E X-\mathbb E[X(X-1)]
+ =s'2^{-k}-s'(s'-1)2^{-2k}\ge1/8 .
+\]
+The first inequality follows by checking each integer count. For the last, put $u=s^\prime 2^{-k}$. The expression is at least $u(1-u)$, where $1/4<u\le1/2$. Independent generator randomness gives probability at least $1/12$ of recovering a solution per round over all $k$. Nine independent rounds give success above one half. Final verification excludes false positives.
+\end{proof}
+
+\small\begin{thebibliography}{99}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{av}
+P. Aubry and A. Valibouze.
+\href{https://doi.org/10.1006/jsco.2000.0376}{Using Galois ideals for computing relative resolvents}.
+\emph{J. Symbolic Comput.} \textbf{30} (2000), 635--651.
+
+\bibitem{net}
+D. Cifuentes and P. A. Parrilo.
+\href{https://doi.org/10.1137/16M106995X}{Chordal networks of polynomial ideals}.
+\emph{SIAM J. Appl. Algebra Geom.} \textbf{1} (2017), 73--110.
+Numbering from \href{https://arxiv.org/abs/1604.02618v2}{arXiv:1604.02618v2}.
+
+\bibitem{lexgame}
+B. Felszeghy, B. R\'ath and L. R\'onyai.
+\href{https://doi.org/10.1016/j.jsc.2005.11.003}{The lex game and some applications}.
+\emph{J. Symbolic Comput.} \textbf{41} (2006), 663--681.
+Numbering from the \href{https://math.bme.hu/~fbalint/publ/lexgame.pdf}{author version}.
+
+\bibitem{freuder}
+E. C. Freuder.
+\href{https://cdn.aaai.org/AAAI/1990/AAAI90-001.pdf}{Complexity of $k$-tree structured constraint satisfaction problems}.
+In \emph{AAAI-90} (1990), 4--9.
+
+\bibitem{grochow}
+J. A. Grochow.
+NP-hard sets are not sparse unless P = NP.
+An exposition of a simple proof of Mahaney's theorem, with applications.
+\href{https://arxiv.org/abs/1610.05825v1}{arXiv:1610.05825v1} (2016).
+
+\bibitem{mou}
+C. Mou, Y. Bai and J. Lai.
+\href{https://doi.org/10.1016/j.jsc.2019.10.011}{Chordal graphs in triangular decomposition in top-down style}.
+\emph{J. Symbolic Comput.} \textbf{102} (2021), 108--131.
+Numbering from \href{https://arxiv.org/abs/1811.11023v1}{arXiv:1811.11023v1}.
+
+\bibitem{sch}
+T. J. Schaefer.
+\href{https://www.khoury.northeastern.edu/home/lieber/courses/csg260/f06/materials/papers/max-sat/p216-schaefer.pdf}{The complexity of satisfiability problems}.
+In \emph{Proceedings of STOC} (1978), 216--226.
+
+\bibitem{ty}
+R. E. Tarjan and M. Yannakakis.
+\href{https://doi.org/10.1137/0213035}{Simple linear-time algorithms to test chordality of graphs, test acyclicity of hypergraphs, and selectively reduce acyclic hypergraphs}.
+\emph{SIAM J. Comput.} \textbf{13} (1984), 566--579.
+
+\bibitem{vv}
+L. G. Valiant and V. V. Vazirani.
+\href{https://doi.org/10.1016/0304-3975(86)90135-0}{NP is as easy as detecting unique solutions}.
+\emph{Theoret. Comput. Sci.} \textbf{47} (1986), 85--93.
+
+\bibitem{cube}
+J. Zhang.
+Triangular equations for affine cubes: Degree thresholds, rational descent and the cost of finding an order.
+Companion manuscript, version 5, December 2026.
+\end{thebibliography}
+\end{document}
