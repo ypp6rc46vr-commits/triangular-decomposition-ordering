@@ -1,0 +1,71 @@
+Lean (version 4.24.0, arm64-apple-darwin23.6.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+ℹ [2649/2669] Built Check119.OrbitVTable (4.7s)
+info: Check119/OrbitVTable.lean:107:0: 'Orbit119.width_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVTable.lean:108:0: 'Orbit119.greedy_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVTable.lean:109:0: 'Orbit119.minimax' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [2651/2669] Built Check119.Half122Budget (4.8s)
+ℹ [2652/2669] Built Check119.OrbitVCover (1.7s)
+info: Check119/OrbitVCover.lean:85:0: 'Orbit119.spec_match' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVCover.lean:86:0: 'Orbit119.coverBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVCover.lean:87:0: 'Orbit119.coverPeak' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVCover.lean:88:0: 'Orbit119.lift_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVCover.lean:89:0: 'Orbit119.lift_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [2654/2669] Built Check119.Half122Limit (2.7s)
+✔ [2655/2669] Built Check119.Half122Threshold (1.6s)
+ℹ [2656/2669] Built Check119.OrbitVInterp (1.4s)
+info: Check119/OrbitVInterp.lean:67:0: 'Orbit119.interp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVInterp.lean:68:0: 'Orbit119.realizeFibers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVInterp.lean:69:0: 'Orbit119.padRoots' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2657/2669] Built Check119.OrbitVExact (1.4s)
+info: Check119/OrbitVExact.lean:89:0: 'Orbit119.oneLayer' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVExact.lean:90:0: 'Orbit119.exactChain' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2658/2669] Built Check119.OrbitVDiv (4.0s)
+info: Check119/OrbitVDiv.lean:45:0: 'Orbit119.ratPow' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVDiv.lean:46:0: 'Orbit119.rootDiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2659/2669] Built Check119.OrbitVChain (3.3s)
+info: Check119/OrbitVChain.lean:69:0: 'Orbit119.target_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVChain.lean:70:0: 'Orbit119.ratSpec_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVChain.lean:71:0: 'Orbit119.everyDiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVChain.lean:72:0: 'Orbit119.bothOrders' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2660/2669] Built Check119.OrbitVCells (3.4s)
+info: Check119/OrbitVCells.lean:82:0: 'Orbit119.uniqueCell' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVCells.lean:83:0: 'Orbit119.coFactors' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVCells.lean:84:0: 'Orbit119.first_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2661/2669] Built Check119.OrbitVCRT (3.4s)
+info: Check119/OrbitVCRT.lean:80:0: 'Orbit119.crtMonic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVCRT.lean:81:0: 'Orbit119.front_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVCRT.lean:82:0: 'Orbit119.firstBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2662/2669] Built Check119.OrbitVRat (3.4s)
+info: Check119/OrbitVRat.lean:84:0: 'Orbit119.back_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVRat.lean:85:0: 'Orbit119.ratAchieve' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVRat.lean:86:0: 'Orbit119.bestRat' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2663/2669] Built Check119.OrbitVComplex (3.3s)
+info: Check119/OrbitVComplex.lean:86:0: 'Orbit119.complexAchieve' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVComplex.lean:87:0: 'Orbit119.bestComplex' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2664/2669] Built Check119.OrbitVInput (1.9s)
+info: Check119/OrbitVInput.lean:78:0: 'Orbit119.four_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVInput.lean:79:0: 'Orbit119.exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2665/2669] Built Check119.OrbitVGreedy (5.0s)
+info: Check119/OrbitVGreedy.lean:114:0: 'Orbit119.base_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVGreedy.lean:115:0: 'Orbit119.highFirst' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVGreedy.lean:116:0: 'Orbit119.lowFirst' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVGreedy.lean:117:0: 'Orbit119.lowBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2666/2669] Built Check119.OrbitVChoice (3.3s)
+info: Check119/OrbitVChoice.lean:116:0: 'Orbit119.bestRatSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVChoice.lean:117:0: 'Orbit119.bestComplexSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2667/2669] Built Check119.OrbitVAudit (8.4s)
+info: Check119/OrbitVAudit.lean:59:0: 'Orbit119.minimax' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVAudit.lean:60:0: 'Orbit119.coverPeak' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVAudit.lean:61:0: 'Orbit119.exactChain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVAudit.lean:62:0: 'Orbit119.rootDiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVAudit.lean:63:0: 'Orbit119.bothOrders' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVAudit.lean:64:0: 'Orbit119.bestRat' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVAudit.lean:65:0: 'Orbit119.bestComplex' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVAudit.lean:66:0: 'Orbit119.four_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVAudit.lean:67:0: 'Orbit119.exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVAudit.lean:68:0: 'Orbit119.firstMin' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVAudit.lean:69:0: 'Orbit119.bestRatSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVAudit.lean:70:0: 'Orbit119.bestComplexSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Check119/OrbitVAudit.lean:71:0: 'Orbit119.greedyGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [2668/2669] Built Check119 (1.3s)
+Build completed successfully (2669 jobs).

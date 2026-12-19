@@ -1,0 +1,613 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=28mm,vmargin=25.4mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,needspace}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{155260}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdfauthor={Jiming Zhang},
+pdftitle={Peak degrees of rational triangular chains and Landau's function}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\DeclareMathOperator{\lcm}{lcm}
+\allowdisplaybreaks
+\raggedbottom
+\author{Jiming Zhang}
+\date{}
+\title{Peak degrees of rational triangular chains\\and Landau's function}
+\begin{document}
+\maketitle
+\begin{abstract}
+We represent a finite Galois-stable set of algebraic points by a
+single monic triangular chain over the rationals. Repeated roots are
+allowed, and the cost is the largest degree in a main variable.
+For $s$ distinct points in $n\ge2$ coordinates the worst cost in a
+prescribed order is Landau's function $g(s)$, the largest least common
+multiple of the parts of a partition of $s$. If the order can be
+chosen, the worst cost is exactly $g(\lfloor s/2\rfloor)$ for
+$s\ge1024$. Score each coordinate by the total size of the Galois orbits
+on which it is injective. Moving any maximizer to the front of a given
+order guarantees a cost at most this bound. At each later
+step the divisibility constraints are controlled by a list of orbit
+sizes with sum at most $\lfloor s/2\rfloor$.
+Two coordinates suffice for both lower bounds. We also show that
+minimizing the next feasible degree can lose an unbounded factor.
+\end{abstract}
+
+\section{Why a change of order can matter}
+
+Suppose that a first coordinate takes the values $0$ and $1$. Above
+$0$ the second coordinate runs through the roots of $Y^2-2$, and
+above $1$ it runs through the roots of $Y^3-2$. Over $\C$ one can
+give one of the two roots above $0$ multiplicity two and use a
+cubic at both prefixes. Over $\Q$ the two conjugate roots must have
+equal multiplicity. So must the three roots above $1$. A monic
+equation has the same degree at both prefixes, and six is the least
+possible degree. Reversing the order gives five first values, each
+with a unique continuation.
+
+This example illustrates two costs of using the original coordinates.
+The least first degree counts distinct values across the whole set.
+Later equations must accommodate the possible successors at each
+fixed prefix and may face several divisibility requirements at once.
+We ask how large the second cost can become and how much of it one
+can avoid by permuting the coordinates.
+
+\paragraph{Model.}
+Let $S\subset\overline{\Q}^{\,n}\subset\C^n$ be a nonempty finite set
+of $s$ distinct points stable under conjugation over $\Q$. More
+precisely, choose a finite Galois extension $L/\Q$ containing the
+coordinates and require $S$ to be invariant under
+$\Gamma=\operatorname{Gal}(L/\Q)$ acting coordinatewise.
+In an order $\pi$ we read $x_{\pi(1)}$ first, from low to high.
+An elimination order lists the same coordinates in reverse.
+A chain has one polynomial per coordinate,
+\[
+ P_k\in\Q[x_{\pi(1)},\ldots,x_{\pi(k)}],\qquad
+ P_k\ \text{monic of degree }d_k\ge1\text{ in }x_{\pi(k)} .
+\]
+Its common complex zero set must equal $S$. We allow repeated roots
+and impose no condition on the multiplicities of the full points.
+There are no additional branches, inequations or auxiliary
+coordinates. Write $C(S,\pi)$ for the least possible \emph{peak}
+$\max_k d_k$ and $C_*(S)=\min_\pi C(S,\pi)$.
+The degrees of earlier variables in $P_k$ do not enter the cost.
+
+For a positive integer $t$, let
+\[
+ g(t)=\max_{\lambda_1+\cdots+\lambda_r=t}
+           \lcm(\lambda_1,\ldots,\lambda_r),
+ \qquad \lambda_j\in\mathbb Z_{\ge1}.
+\]
+This is Landau's function, equivalently the largest order of a
+permutation of $t$ letters, by disjoint cycle decomposition. Put
+$g(0)=1$. Adding parts equal to one shows that $g$ is nondecreasing.
+Let $F_n(s)$ be the maximum of $C_*(S)$ over the sets just defined.
+
+\begin{theorem}\label{main}
+Let $n\ge2$. For any prescribed order $\pi$ and every $s\ge1$,
+\[
+                       \max_{|S|=s} C(S,\pi)=g(s).
+\]
+For $s\ge2$ put $r=\floor{s/2}$. Then
+\begin{equation}\label{all}
+ \max\{s,g(r)\}\ \le\ F_n(s)\
+ \le\ \max\{g(r),\,2(s^2+s)\}.
+\end{equation}
+In particular,
+\begin{equation}\label{half}
+                       F_n(s)=g(\floor{s/2})\qquad(s\ge1024).
+\end{equation}
+For every input, placing any highest-scoring coordinate first in a
+prescribed order, with all other coordinates kept in relative order,
+guarantees a cost at most the upper bound in \eqref{all}.
+\end{theorem}
+
+Here is the choice of that coordinate. For each $\Gamma$-orbit $O$
+of full points, say that $i$ \emph{separates} $O$ if $x\mapsto x_i$
+is injective on $O$. Give $i$ the score
+\begin{equation}\label{score}
+                 T_i=\sum_{O:\,i\text{ separates }O}|O|.
+\end{equation}
+A maximizer already first may stay there. Values on different orbits may
+coincide. To see why the rule works, consider any later coordinate
+$j$. Within any orbit separated by the first coordinate, each realized prefix singles out one point, so that orbit imposes no divisibility constraint
+at this step. In an orbit on which $j$ fails to separate, every
+$j$-value occurs at least twice. Only orbits separated by $j$ and
+missed by the first coordinate can contribute their full size.
+Maximality of the score bounds the total size of these exceptions by
+the number of points already accounted for. Section~\ref{proofmain}
+turns this count into a bound on a least common multiple.
+
+The cutoff in \eqref{half} is sufficient. The exact answer at smaller
+sizes need not be given by the same formula. For instance,
+$F_n(2)=2$, since the fixed-order upper bound and the first term in
+\eqref{all} coincide, whereas $g(1)=1$.
+The assumption $n\ge2$ also matters. In one coordinate the product
+over the $s$ distinct roots is rational and optimal.
+
+\paragraph{Relation to earlier work.}
+For a zero-dimensional variety over a perfect field, Aubry and
+Valibouze \cite[Proposition~4.3 and Theorem~4.5]{av} relate uniform
+fiber cardinalities at successive projections to a separable triangular
+presentation of the vanishing ideal. Bostan et al.\
+\cite[Section~3.4, Proposition~3]{bst} construct an associated
+triangular set by interpolation on equiprojectable sets supporting
+interpolation. Here only the zero set is prescribed. Repeated roots
+allow a common degree at a level even for unequal fibers.
+
+When the coefficient field contains the point coordinates, the
+finite-table result of \cite[Proposition~1]{finite} identifies the
+optimal peak for a fixed order with the largest number of distinct
+next values at any prefix. That work also gives an optimal greedy
+order and raises the rational coefficient question.
+The multiplicity criterion of \cite[Lemma~5.1]{cube}, used there for
+affine cubes, applies to any nonempty finite Galois-stable set of algebraic points.
+We recall it with proof below. The extremal question requires a
+further step. We separate the bounded cost of filling gaps in the
+possible degrees from divisibility constraints that can grow much
+faster, then bound the latter simultaneously for all continuations
+of the chosen first coordinate.
+
+\section{Feasible degrees in a fixed order}\label{local}
+
+Let $A$ be the set of coordinates already read and $j\notin A$.
+An actual prefix is a tuple $u=x_A$ for some $x\in S$.
+For $A=\varnothing$ there is just the empty tuple. Set
+\[
+ D_j(u)=\{x_j:x\in S,\ x_A=u\},\qquad
+ h_u=|D_j(u)|,\qquad
+ \Gamma_u=\{\sigma\in\Gamma:\sigma u=u\}.
+\]
+The group $\Gamma_u$ permutes the distinct values in $D_j(u)$.
+Write $e_{u,1},\ldots,e_{u,t_u}$ for its orbit sizes, so that
+$\sum_\ell e_{u,\ell}=h_u$. These sizes count values, even when
+several full points yield the same next value.
+
+\begin{lemma}[Orbit multiplicities {\cite[Lemma~5.1]{cube}}]\label{criterion}
+The possible degrees at this step are exactly the integers in
+\begin{equation}\label{mono}
+             \bigcap_u\left(h_u+
+                     \sum_{\ell=1}^{t_u}e_{u,\ell}\mathbb N_0\right),
+             \qquad \mathbb N_0=\{0,1,2,\ldots\}.
+\end{equation}
+Degrees at distinct steps can be chosen independently. In particular
+the fixed-order optimum is the largest of the separate minima.
+\end{lemma}
+
+\begin{proof}
+Any partial solution of a monic chain extends to a full complex
+solution. At every subsequent step a monic polynomial of positive
+degree has at least one root. Thus the roots at $u$ must be precisely
+the elements of $D_j(u)$, each with positive multiplicity.
+The specialized polynomial has coefficients fixed by $\Gamma_u$,
+so the multiplicities are constant on each orbit. Starting with
+multiplicity one gives the necessary condition \eqref{mono}.
+
+Conversely fix a degree in \eqref{mono}. For each orbit of prefixes
+choose a representative $u$ and assign multiplicities according to a
+representation of that degree in the indicated set. Take the monic
+product of the corresponding linear factors over $L$. It is fixed
+by $\Gamma_u$, so conjugation transports it consistently to every
+prefix in the orbit. For each coefficient below the leading one
+this gives a function $f$ on the prefix set satisfying
+$f(\sigma u)=\sigma f(u)$.
+
+Interpolate $f$ over $L$. For example, for each prefix $u$ use the
+indicator
+\[
+               \prod_{v\ne u}\frac{x_{i(v)}-v_{i(v)}}
+                                      {u_{i(v)}-v_{i(v)}},
+\]
+choosing $i(v)\in A$ where $u$ and $v$ differ. The empty product is
+one. If $R$ interpolates $f$, then conjugating the coefficients of
+$R$ by $\sigma$ gives the same values, since
+$(\sigma R)(u)=\sigma(f(\sigma^{-1}u))=f(u)$. Averaging over the
+group gives an interpolant over $\Q$. The resulting monic equation
+extends exactly the actual prefixes to the next projection. Induction
+gives a chain for any sequence of feasible degrees. Finally, a common
+multiple of the $h_u$ is always feasible by repeating all roots in
+each fiber equally often.
+\end{proof}
+
+Over $\C$ any individual root can be repeated, and the least degree
+is simply $\max_u h_u$. At the first step this formula is also
+valid over $\Q$, since there is a single prefix. At later steps
+the following integers give necessary divisibility conditions.
+\[
+       b_u=\gcd_{\ell}e_{u,\ell},\qquad B=\lcm_u b_u .
+\]
+Every feasible degree is divisible by $B$. The least feasible degree may exceed
+the smallest multiple of $B$ at least as large as the width $\max_u h_u$. For example,
+put $A_i=\{y:y^i=2\}$ and consider
+\[
+       \big(\{0\}\times(A_2\cup A_3)\big)
+           \ \cup\ \big(\{1\}\times A_3\big).
+\]
+The polynomials of degrees two and three are irreducible by
+Eisenstein's criterion at $2$, and their roots have different
+absolute values. With the first coordinate read first, the second
+degree lies in $(5+2\mathbb N_0+3\mathbb N_0)\cap 3\mathbb Z_{>0}$.
+Here $B=3$ and the width is five. Six fails and nine works.
+
+\begin{lemma}\label{padding}
+Write $d_*$ for the smallest degree in \eqref{mono} and $H=s^2+s$.
+Every multiple of $B$ at least $H$ is feasible. Consequently
+\[
+ B\le d_*\le\max\{B,2H\},\qquad
+                  B\ge H\ \Longrightarrow\ d_*=B.
+\]
+\end{lemma}
+
+\begin{proof}
+At a fixed prefix divide the generators $e_{u,\ell}$ by $b_u$.
+The resulting integers have greatest common divisor one. Let $a$
+and $M$ be their minimum and maximum. We use the residue graph
+for the Frobenius problem \cite[pp.~3--4]{frob}.
+Modulo $a$, successive additions of generators reach all residues
+from zero. Indeed a submonoid of a finite group is a subgroup, and
+the generators together with $a$ have greatest common divisor one.
+A path using the fewest additions to reach a given residue visits no
+residue twice. Thus every residue has a nonnegative representative
+formed from the generators of size at most $(a-1)M$. Adding copies
+of $a$ represents all integers at least $(a-1)M$, also when $a=1$.
+
+Multiplying back, every multiple of $b_u$ at least
+$b_u(a-1)M\le b_uM^2\le s^2$ belongs to the generated monoid,
+since $b_u M\le h_u\le s$. For a multiple $d$ of $B$ with $d\ge H$,
+the difference $d-h_u$ meets this condition for every $u$.
+If $B\ge H$ take $d=B$. Otherwise the first multiple of $B$ at
+least $H$ is less than $H+B<2H$.
+\end{proof}
+
+\section{The extremal costs}\label{proofmain}
+
+\subsection{A prescribed order}
+
+At one step the sum of $h_u$ over all actual prefixes is the number
+of distinct tuples on $A\cup\{j\}$, at most $s$. Padding this list of
+positive integers with ones gives a partition of $s$. Hence
+$\lcm_u h_u\le g(s)$, and Lemma~\ref{criterion} gives the fixed-order
+upper bound. In particular all the maxima in Theorem~\ref{main}
+exist since the costs are integers in a bounded range.
+
+For the reverse inequality rename the first two coordinates in the
+prescribed order $X,Y$. Choose a partition $\lambda_1+\cdots+\lambda_t=s$
+attaining $g(s)$. Take the points
+\begin{equation}\label{oneway}
+                  \bigcup_{i=1}^t \{-i\}\times A_{\lambda_i},
+              \qquad A_q=\{y\in\C:y^q=2\},
+\end{equation}
+with all other coordinates zero. The sets $A_q$ are full Galois
+orbits of size $q$ by Eisenstein's criterion, with the linear case
+immediate. The centers distinguish the fibers even when parts
+repeat. At the rational prefix $X=-i$, all $\lambda_i$ children
+must have the same multiplicity. The second degree is therefore
+divisible by $g(s)$. This proves the first assertion.
+
+\subsection{The effect of moving one coordinate}
+
+\begin{lemma}\label{budget}
+Choose $i$ maximizing \eqref{score}. For any $A$ containing $i$
+and any $j\notin A$, the integer $B$ at the step from $A$ to $j$
+satisfies
+\[
+                         B\le g(\floor{s/2}).
+\]
+\end{lemma}
+
+\begin{proof}
+Choose $x\in O$ in each full orbit $O$ of size $c_O$. Put
+\[
+       e_O=[\Gamma_{x_A}:\Gamma_{(x_A,x_j)}]
+           =|\{\sigma x_j:\sigma\in\Gamma_{x_A}\}|.
+\]
+Changing $x$ within $O$ conjugates both groups, so $e_O$ is
+well defined. If $i$ separates $O$, then each element fixing
+$x_A$ fixes $x$ and $e_O=1$. If $j$ fails to separate $O$,
+every fiber of its projection on $O$ has size at least two.
+Indeed the transitive action carries the fiber over any one value
+bijectively to the fiber over any other. Thus there are at most
+$c_O/2$ distinct projected values, and $e_O\le c_O/2$.
+In all cases $e_O\le c_O$.
+
+Let $X=T_i$ and let $Y$ count the points in orbits separated by $j$
+but not by $i$. Then $Y\le T_j\le X$. The orbits counted by $X$
+can be omitted, the orbits counted by $Y$ can cost their full size,
+and every other orbit costs at most half its size. Hence
+\begin{equation}\label{charge}
+       \sum_{O:\,e_O>1}e_O
+              \le Y+\frac{s-X-Y}{2}\le\frac{s}{2}.
+\end{equation}
+For each actual prefix $u$ choose any extension $x\in S$.
+For its orbit $O$, the number $e_O$ is one of the child orbit sizes
+$e_{u,\ell}$. Thus $b_u$ divides $e_O$. This argument needs only one
+extension per prefix, even if many full orbits project to the same
+prefix. It follows that
+\[
+             B\mid\lcm_O e_O,\qquad
+             \lcm_O e_O\le g(\floor{s/2}),
+\]
+where the last inequality follows by completing the list in
+\eqref{charge} with ones. An empty list has least common multiple one.
+\end{proof}
+
+The count \eqref{charge} is made separately at each step. No choice
+of the remaining order enters its proof.
+The first coordinate costs at most $s$. For every later one,
+Lemmas~\ref{padding} and~\ref{budget} bound the degree by the
+right side of \eqref{all}. This proves the upper bound and the
+single-move assertion of Theorem~\ref{main}.
+
+\subsection{Two coordinates forcing the same divisor in either order}
+
+Let $r=\floor{s/2}\ge1$. Take a partition of $r$ attaining $g(r)$
+and let $T$ be its set of pairs in \eqref{oneway}. Set
+\[
+ S_0=T\ \cup\ \{(y,x):(x,y)\in T\}.
+\]
+No negative integer is a root of $Y^q-2$ for a positive integer $q$.
+For odd $q$ the sign excludes it, and for even $q$ the absolute
+value of a negative integer raised to $q$ is either one or at least
+four. Thus the two sets are disjoint. Add $(0,0)$ if $s$ is odd and
+append $n-2$ zero coordinates. This gives exactly $s$ distinct
+points stable under conjugation.
+
+In any order, consider the step at which the second of the two
+displayed coordinates is read. At the prefix with the earlier one
+equal to $-i$, the next values are exactly $A_{\lambda_i}$.
+All other read coordinates are zero. The prefix is rational,
+and the same divisibility argument as for \eqref{oneway} forces a
+degree divisible by $g(r)$. For the $s$ rational
+points $(a,\ldots,a)$ with $1\le a\le s$, the least feasible degree is $s$ at the
+first step of every order. Together the two examples give the lower
+bound in \eqref{all}.
+
+The construction also shows the importance of using a single chain.
+For the two displayed coordinates in their given order, each part
+of the partition can instead be covered by the two rational chains
+\[
+        (X+i,\ Y^{\lambda_i}-2),\qquad
+        (X^{\lambda_i}-2,\ Y+i).
+\]
+Append the equations for the zero coordinates and, if necessary,
+a chain for the origin. The sum of degrees across chains at either
+displayed coordinate is $r+t+(s-2r)$, where $t$ is the number of
+parts. At any added coordinate the sum is $2t+(s-2r)$. Both are at
+most $s$ because $t\le r$.
+
+\subsection{An explicit sufficient cutoff}
+
+For a positive integer $h$ write $L_h=\lcm(1,\ldots,h)$. We have
+\begin{equation}\label{binomial}
+                L_h\ge 2^{h-1}/h .
+\end{equation}
+Indeed each $\binom{h-1}{k}$ divides $L_h$. In its exponent at a
+prime $p$, each power $p^a\le h-1$ contributes
+\[
+ \floor{(h-1)/p^a}-\floor{k/p^a}-\floor{(h-1-k)/p^a}
+                 \ \in\ \{0,1\},
+\]
+by counting the multiples of prime powers in the factorials.
+The number of such powers is at most the exponent of $p$ in $L_h$.
+The largest of the $h$ binomial coefficients is at least their
+average, proving \eqref{binomial}.
+
+For $s\ge1024$ take $h=\floor{\sqrt s}-1$. Since $h(h+1)/2\le\floor{s/2}$,
+the parts $1,\ldots,h$ can be completed with ones to give a
+partition of $\floor{s/2}$. We have $h\ge31$ and
+\[
+ g(\floor{s/2})\ \ge\ L_h\ \ge\ \frac{2^{h-1}}h
+           \ \ge\ 3(h+2)^4\ >\ 2(s^2+s).
+\]
+The third inequality holds at $h=31$ by direct substitution.
+For the induction, $2h/(h+1)\ge62/32>(34/33)^4
+\ge((h+3)/(h+2))^4$. The last inequality uses $s<(h+2)^2$
+and $s\ge2$. Equation~\eqref{half} now follows from \eqref{all},
+completing Theorem~\ref{main}.
+
+\begin{corollary}\label{asym}
+As $s\to\infty$, uniformly in $n\ge2$,
+\[
+ \frac{\log \max_{|S|=s}C(S,\pi)}{\sqrt{s\log s}}\longrightarrow 1,
+ \qquad
+ \frac{\log F_n(s)}{\sqrt{s\log s}}\longrightarrow\frac1{\sqrt2}.
+\]
+\end{corollary}
+\begin{proof}
+Apply Landau's asymptotic $\log g(t)\sim\sqrt{t\log t}$
+\cite[(1.1)--(1.2) in the author version]{nicolas} with $t=s$
+and $t=\floor{s/2}$. In the second case $t/s\to1/2$ and
+$\log t/\log s\to1$. Neither extremal formula depends on $n$
+in the stated range.
+\end{proof}
+
+\section{Choosing an order on an individual input}\label{individual}
+
+Theorem~\ref{main} gives a worst-case guarantee. Two different
+failures are possible if one seeks a good approximation on every
+input. The least current degree may postpone an expensive divisibility
+condition. The largest separation score may instead pay for too
+many first values.
+
+\begin{proposition}\label{bad}
+Even for two coordinates, neither choosing the least feasible first
+degree nor maximizing \eqref{score} gives a bounded approximation
+ratio to $C_*(S)$. Each rule can have an unbounded ratio with a
+unique first choice.
+\end{proposition}
+
+\begin{proof}
+For the first rule take $m\ge4$ and
+\[
+ S=\bigcup_{i=2}^m\{i\}\times A_i,\qquad
+ N=\sum_{i=2}^m i,\qquad L_m=\lcm(1,\ldots,m).
+\]
+The sets $A_i$ are disjoint by their absolute values.
+Reading $X$ first costs $m-1$ immediately and forces degree $L_m$
+next, attained by repeating each orbit equally to this degree.
+Reading $Y$ first costs $N$ and leaves only singleton fibers, of
+degree one by Lemma~\ref{criterion}. The greedy first choice is
+$X$, and its ratio to the optimum is at least $L_m/N$, unbounded by
+\eqref{binomial}. Over $\C$ the respective peaks would be $m$ and
+$N$, so the preferred order reverses for large $m$.
+
+For the score rule take an even integer $m\ge2$ and use
+\[
+ S=\{(am+b,a):0\le a,b<m,\ a,b\in\mathbb Z\}
+               \ \cup\ \{(\sqrt2,-1),(-\sqrt2,-1)\}.
+\]
+The rational points are singleton orbits. Only $X$ separates the
+remaining pair, so the rule selects $X$ uniquely. This step costs
+$m^2+2$. Reading $Y$ first costs $m+1$. The second degree can be
+$m$, since each rational fiber above $0,\ldots,m-1$ has $m$ distinct
+values and the conjugate pair above $-1$ can be repeated $m/2$ times.
+The ratio is at least $(m^2+2)/(m+1)$.
+\end{proof}
+
+\subsection{Access to the score}
+
+Suppose a squarefree polynomial $P(t)\in\Q[t]$ is supplied together
+with $x_i=f_i(t)$, $f_i\in\Q(t)$, giving a bijection from its roots to
+$S$. Denominators, if present, must be invertible modulo $P$.
+Each rational irreducible factor $P_j$ corresponds to one full
+orbit by equivariance and injectivity. Let $c_j=\deg P_j$ and work
+in $K_j=\Q[t]/(P_j)$. The coordinate $i$ separates that orbit
+precisely when
+\[
+                 1,f_i,\ldots,f_i^{c_j-1}
+                    \quad\text{have rank }c_j\text{ over }\Q
+                    \quad\text{in } K_j.
+\]
+Indeed after extending scalars to $\C$, evaluation at the $c_j$
+distinct roots identifies $K_j\otimes_\Q\C$ with $\C^{c_j}$ by
+interpolation. The displayed powers then form a Vandermonde
+matrix on the $c_j$ values of $f_i$. Its rank is full precisely
+when these values are pairwise distinct. Summing $c_j$ over the
+passing factors gives $T_i$. This procedure presupposes access to
+the univariate description and its factorization. The parameter
+$t$ need not be a coordinate of the output chain.
+
+\subsection{When the orbit data give an exact order}
+
+Suppose each orbit $O$ has size $c_O\ge2$. On each $O$, the
+coordinates in a nonempty set $I_O$ separate $O$ and every other
+coordinate is constant. In addition, for \emph{each} coordinate the sets of
+values on distinct orbits are pairwise disjoint. Thus reading any
+coordinate identifies the orbit.
+
+\begin{proposition}\label{labelled}
+Given the sizes $c_O$ and the sets $I_O$ under these assumptions,
+an optimal order is computable in polynomial time in the explicit
+coordinate and orbit data. Enumerate the first coordinate $i$,
+charging it
+\[
+          d_i=\sum_O\bigl(1+(c_O-1)\mathbf1_{i\in I_O}\bigr).
+\]
+For each start, while the read set $A$ is a nonempty proper subset of the coordinates, choose an unread
+$j$ minimizing
+\begin{equation}\label{labels}
+           d(A,j)=\lcm\{c_O:A\cap I_O=\varnothing,\ j\in I_O\},
+               \qquad \lcm\varnothing=1 .
+\end{equation}
+Stop when all coordinates have been read. Keep a resulting order with smallest peak, including the first charge.
+\end{proposition}
+
+\begin{proof}
+The disjointness assumption gives the first count directly.
+After a nonempty prefix the orbit is known. If a separating
+coordinate of that orbit has been read, the full point is known.
+Otherwise every read value is constant on the orbit and hence
+rational. A new constant coordinate has a single child, and a new
+separating coordinate has a transitive set of $c_O$ children under
+the prefix stabilizer. Thus Lemma~\ref{criterion} gives precisely
+the minimum in \eqref{labels}, since each transitive fiber can be
+repeated to any positive multiple of its size.
+
+For nonempty $A\subseteq A'$ with $j\notin A'$, the number
+$d(A',j)$ divides $d(A,j)$. This is a monotone bottleneck ordering
+problem as in Boyd and Faigle \cite[Theorem~5.1]{bf}.
+Directly, fix the first coordinate and an optimal continuation.
+Move a current minimizer to the next position. It costs at most
+what the old next coordinate cost, and any displaced coordinate
+now has a larger read set. The peak cannot increase. Iterating
+proves optimality for the fixed start, and enumerating the starts
+gives the global optimum. Only polynomially many scans and least
+common multiples are required. Each least common multiple is at
+most $\prod_O c_O$, so its bit length is polynomial in the supplied
+data. This complexity bound concerns the order alone.
+\end{proof}
+
+These assumptions can hold directly in a polynomial input.
+Use coordinates $x_1,\ldots,x_{n-1},t$ and the equation
+$\prod_j(t-a_j)=0$ for distinct positive integer labels $a_j$.
+For each label prescribe $c_j\ge2$ and a nonempty set $I_j$ of
+other coordinates. Choose $i_j\in I_j$. At label $j$ impose
+\[
+ (x_{i_j}-10a_j)^{c_j}=2,\qquad
+ x_i=x_{i_j}\quad(i\in I_j\setminus\{i_j\}),\qquad
+ x_i=10a_j\quad(1\le i<n,\ i\notin I_j).
+\]
+To impose them by equations alone, multiply each left-minus-right
+difference by $\prod_{\ell\ne j}(t-a_\ell)$. Exactly one label is
+active at each root of the first equation. Irreducibility gives one
+orbit of size $c_j$ at that label. Every other coordinate lies within
+distance two of its label's center $10a_j$, so the value sets for
+distinct labels are disjoint in every coordinate.
+
+\section{Scope}
+
+The one-coordinate choice controls the worst peak by limiting the
+sum in \eqref{charge} at each later step. Proposition~\ref{bad}
+shows why this uniform guarantee alone cannot determine an optimal
+order on an individual input. The exact smaller-size behavior of
+$F_n(s)$ beyond the cases settled by the bounds, and exact ordering
+rules with partially overlapping orbit projections, remain open
+questions here. The cost counts main degrees. It gives no bound on
+the number of expanded terms in arbitrary interpolants or on the running
+time of a triangular decomposition procedure.
+
+\section*{Verification and disclosure}
+Local Lean checks cover the half bound under a partition bound and
+the numerical cutoff under a partition completion hypothesis.
+The asymptotic normalization assumes Landau's estimate. Separate
+checks concern the first family of Proposition~\ref{bad}, where choosing
+the smallest first degree gives unbounded loss. The passage from the
+Galois action to the data, rational descent by averaging, the additive
+monoid argument, the full extremal constructions and the algorithm of
+Proposition~\ref{labelled} rely on the proofs above.
+
+Generative AI tools were used in developing theorem proofs, writing Lean code, and drafting the manuscript.
+
+\small\begin{thebibliography}{9}\setlength{\itemsep}{2pt}
+\bibitem{av} P. Aubry and A. Valibouze.
+\href{https://doi.org/10.1006/jsco.2000.0376}{Using Galois ideals for computing relative resolvents}.
+\emph{J. Symbolic Comput.} 30 (2000), 635--651.
+\bibitem{frob} D. Beihoffer, J. Hendry, A. Nijenhuis and S. Wagon.
+\href{https://doi.org/10.37236/1924}{Faster algorithms for Frobenius numbers}.
+\emph{Electron. J. Combin.} 12 (2005), Research Paper 27.
+\bibitem{bst} A. Bostan, M. Chowdhury, J. van der Hoeven and \'E. Schost.
+\href{https://doi.org/10.1016/j.jsc.2011.08.015}{Homotopy techniques for multiplication modulo triangular sets}.
+\emph{J. Symbolic Comput.} 46 (2011), 1378--1402.
+Numbering from the \href{https://cs.uwaterloo.ca/~eschost/publications/mul.pdf\#page=9}{author version}.
+\bibitem{bf} E. A. Boyd and U. Faigle.
+\href{https://doi.org/10.1016/0166-218X(90)90002-T}{An algorithmic characterization of antimatroids}.
+\emph{Discrete Appl. Math.} 28 (1990), 197--205.
+\bibitem{nicolas} J.-L. Nicolas.
+\href{https://doi.org/10.1007/978-1-4614-7258-2_14}{On Landau's function $g(n)$}.
+In \emph{The Mathematics of Paul Erd\H os I}, Springer (2013), 207--220.
+See \href{https://arxiv.org/pdf/1312.2569v1\#page=1}{arXiv:1312.2569v1}.
+\bibitem{finite} J. Zhang.
+\href{https://github.com/ypp6rc46vr-commits/triangular-decomposition-ordering/blob/879f7843b4b08ec26417793929c6997f9480aed1/papers/reachability/en/main.pdf}{Optimal variable orders for triangular representations of finite point sets}.
+Preprint, version 879f784.
+\bibitem{cube} J. Zhang.
+\href{https://github.com/ypp6rc46vr-commits/triangular-decomposition-ordering/blob/22aec2bff751a7fb78a4184186c84ad121e6e083/papers/affine-cubes/en/main.pdf}{Triangular equations for affine cubes: degree thresholds, rational descent and the cost of finding an order}.
+Preprint, version 22aec2b.
+\end{thebibliography}
+\end{document}

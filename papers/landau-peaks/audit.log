@@ -1,0 +1,101 @@
+Half122.budget {I : Type} (O : Finset I) (c e : I → ℕ) (u v : I → Bool)
+  (best : ∑ i ∈ O, Half122.price c v i ≤ ∑ i ∈ O, Half122.price c u i)
+  (step : ∀ i ∈ O, e i ≤ c i ∧ (u i = true → e i = 1) ∧ (v i = false → 2 * e i ≤ c i)) :
+  ∑ i ∈ O with 1 < e i, e i ≤ (∑ i ∈ O, c i) / 2
+'Half122.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Half122.bridge {I J : Type} (O : Finset I) (P : Finset J) (e : I → ℕ) (b : J → ℕ) (pos : ∀ i ∈ O, 0 < e i)
+  (witness : ∀ j ∈ P, ∃ i ∈ O, b j ∣ e i) : P.lcm b ∣ {i ∈ O | 1 < e i}.lcm e
+'Half122.bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+Half122.layer {I J : Type} (O : Finset I) (P : Finset J) (c e : I → ℕ) (u v : I → Bool) (b : J → ℕ) (g : ℕ → ℕ)
+  (landau : ∀ (S : Finset I), (∀ i ∈ S, 1 < e i) → ∀ (r : ℕ), ∑ i ∈ S, e i ≤ r → S.lcm e ≤ g r)
+  (best : ∑ i ∈ O, Half122.price c v i ≤ ∑ i ∈ O, Half122.price c u i)
+  (step : ∀ i ∈ O, e i ≤ c i ∧ (u i = true → e i = 1) ∧ (v i = false → 2 * e i ≤ c i)) (pos : ∀ i ∈ O, 0 < e i)
+  (witness : ∀ j ∈ P, ∃ i ∈ O, b j ∣ e i) : P.lcm b ≤ g ((∑ i ∈ O, c i) / 2)
+'Half122.layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Half122.double {X Y : Type} [Fintype X] [Fintype Y] [DecidableEq Y] (f : X → Y)
+  (move : ∀ (a b : X), ∃ p, p a = b ∧ ∀ (x y : X), f x = f y → f (p x) = f (p y)) (collide : ¬Function.Injective f) :
+  2 * (Finset.image f Finset.univ).card ≤ Fintype.card X
+'Half122.double' depends on axioms: [propext, Classical.choice, Quot.sound]
+Half122.halfRatio : Filter.Tendsto (fun n => ↑(n / 2) / ↑n) Filter.atTop (nhds (1 / 2))
+'Half122.halfRatio' depends on axioms: [propext, Classical.choice, Quot.sound]
+Half122.constant (g : ℕ → ℝ)
+  (landau : Filter.Tendsto (fun n => Real.log (g n) / √(↑n * Real.log ↑n)) Filter.atTop (nhds 1)) :
+  Filter.Tendsto (fun n => Real.log (g (n / 2)) / √(↑n * Real.log ↑n)) Filter.atTop (nhds (1 / √2))
+'Half122.constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+Half122.binomial (n : ℕ) (hn : 0 < n) : 2 ^ n ≤ (n + 1) * Half122.initial (n + 1)
+'Half122.binomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+Half122.growth (n : ℕ) (h : 30 ≤ n) : 3 * (n + 1) * (n + 3) ^ 4 ≤ 2 ^ n
+'Half122.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+Half122.triangular (h : ℕ) : 2 * ∑ j ∈ Finset.range h, (j + 1) = h * (h + 1)
+'Half122.triangular' depends on axioms: [propext, Classical.choice, Quot.sound]
+Half122.large (s : ℕ) (hs : 1024 ≤ s) (g : ℕ → ℕ)
+  (padding : ∀ (h : ℕ), ∑ j ∈ Finset.range h, (j + 1) ≤ s / 2 → Half122.initial h ≤ g (s / 2)) :
+  2 * (s ^ 2 + s) < g (s / 2)
+'Half122.large' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.rootDiv {i : ℕ} (hi : 0 < i) (P : Polynomial ℚ) (mon : P.Monic)
+  (h : ∀ (z : ℂ), Polynomial.eval z (Polynomial.map (algebraMap ℚ ℂ) P) = 0 → z ^ i = 2) : i ∣ P.natDegree
+'Orbit119.rootDiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.realizeFibers {J K : Type} [Field K] (s : Finset (J → K)) (n : ℕ) (P : (J → K) → Polynomial K)
+  (hp : ∀ x ∈ s, (P x).Monic ∧ (P x).natDegree = n) :
+  ∃ q, q.Monic ∧ q.natDegree = n ∧ ∀ x ∈ s, Polynomial.map (MvPolynomial.eval x) q = P x
+'Orbit119.realizeFibers' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.oneLayer {I R K : Type} [DecidableEq I] [Field K] [DecidableEq K] (s : Finset R) (T : R → I → K) (A : Finset I)
+  (i : I) :
+  ∃ q,
+    Polynomial.Monic q ∧
+      Polynomial.natDegree q = Orbit119.width s T A i ∧
+        ∀ (x : I → K),
+          Orbit119.Present s T A x →
+            (Polynomial.eval (x i) (Orbit119.spec q x) = 0 ↔ Orbit119.Present s T (insert i A) x)
+'Orbit119.oneLayer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.exactChain {I R K : Type} [DecidableEq I] [Field K] [DecidableEq K] (s : Finset R) (T : R → I → K) [Fintype I]
+  (hs : s.Nonempty) :
+  ∃ c,
+    (∀ (A : Finset I) (i : I), Polynomial.Monic (c A i) ∧ Polynomial.natDegree (c A i) = Orbit119.width s T A i) ∧
+      ∀ (l : List I), Orbit119.order l → ∀ (x : I → K), Orbit119.sat c x ∅ l ↔ ∃ y ∈ s, T y = x
+'Orbit119.exactChain' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.ratSpec_at (G : Polynomial (Polynomial ℚ)) (i : ℕ) :
+  Polynomial.map (algebraMap ℚ ℂ) (Polynomial.map (Polynomial.evalRingHom ↑i) G) = Orbit119.ratSpec G ↑i
+'Orbit119.ratSpec_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.bothOrders {m : ℕ} {F : Polynomial ℚ} {G : Polynomial (Polynomial ℚ)} (mon : G.Monic) (pos : 0 < G.natDegree)
+  (e :
+    (∀ (x y : ℂ), Orbit119.pairSol F G x y ↔ Orbit119.target m x y) ∨
+      ∀ (x y : ℂ), Orbit119.pairSol F G y x ↔ Orbit119.target m x y) :
+  (∀ i ∈ Orbit119.idx m, i ∣ G.natDegree) ∧ Orbit119.L m ∣ G.natDegree ∧ Orbit119.L m ≤ G.natDegree
+'Orbit119.bothOrders' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.firstMin {m : ℕ} (hm : 4 ≤ m) (b : Bool) :
+  IsLeast
+    {d |
+      ∃ F G,
+        F.Monic ∧
+          G.Monic ∧
+            0 < F.natDegree ∧
+              0 < G.natDegree ∧ (∀ (x y : ℂ), Orbit119.pairSol F G x y ↔ Orbit119.read m b x y) ∧ F.natDegree = d}
+    (if b = true then Orbit119.N m else m - 1)
+'Orbit119.firstMin' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.bestRatSide {m : ℕ} (hm : 4 ≤ m) (b : Bool) :
+  IsLeast
+    {d |
+      ∃ F G,
+        F.Monic ∧
+          G.Monic ∧
+            0 < F.natDegree ∧
+              0 < G.natDegree ∧
+                (∀ (x y : ℂ), Orbit119.pairSol F G x y ↔ Orbit119.read m b x y) ∧ max F.natDegree G.natDegree = d}
+    (if b = true then Orbit119.N m else Orbit119.L m)
+'Orbit119.bestRatSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.bestComplexSide {m : ℕ} (hm : 4 ≤ m) (b : Bool) :
+  IsLeast
+    {d |
+      ∃ F G,
+        F.Monic ∧
+          G.Monic ∧
+            0 < F.natDegree ∧
+              0 < G.natDegree ∧
+                (∀ (x y : ℂ), Orbit119.complexSol F G x y ↔ Orbit119.read m b x y) ∧ max F.natDegree G.natDegree = d}
+    (if b = true then Orbit119.N m else m)
+'Orbit119.bestComplexSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.Nstrict {m : ℕ} (hm : 4 ≤ m) : m < Orbit119.N m
+'Orbit119.Nstrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit119.greedyGap (C : ℕ) : ∃ m, 4 ≤ m ∧ m - 1 < Orbit119.N m ∧ C * Orbit119.N m < Orbit119.L m
+'Orbit119.greedyGap' depends on axioms: [propext, Classical.choice, Quot.sound]

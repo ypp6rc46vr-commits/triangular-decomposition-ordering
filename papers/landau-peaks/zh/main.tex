@@ -1,0 +1,613 @@
+\PassOptionsToPackage{no-math}{fontspec}\documentclass[UTF8,11pt,a4paper,scheme=plain,fontset=none]{ctexart}
+\usepackage[margin=26mm,headheight=15pt]{geometry}
+\setmainfont[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]{texgyretermes-regular.otf}\setCJKmainfont[Script={},BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]{FandolSong-Regular.otf}\setCJKsansfont[Script={},BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}\setCJKmonofont[Script={}]{FandolFang-Regular.otf}
+\usepackage{amsmath,amssymb,amsthm,booktabs,needspace}\usepackage{unicode-math}\setmathfont{texgyretermes-math.otf}\ctexset{section/format=\large\sffamily\bfseries,subsection/format=\normalsize\sffamily\bfseries}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{134F60}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdfauthor={Jiming Zhang}}\renewcommand{\abstractname}{摘\quad 要}\renewcommand{\refname}{参考文献}\renewcommand{\proofname}{证明}\renewcommand{\figurename}{图}\theoremstyle{definition}
+\hypersetup{pdftitle={有理系数三角链的次数峰值与朗道函数}}
+\newtheorem{theorem}{定理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newcommand{\Q}{{\mathbb Q}}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\DeclareMathOperator{\lcm}{lcm}
+\allowdisplaybreaks
+\raggedbottom\setlength{\emergencystretch}{2em}\setlength{\parskip}{1pt plus 1pt}\setlength{\parindent}{2em}\linespread{1.20}
+\author{Jiming Zhang}
+\date{}
+\title{\bfseries\Large 有理系数三角链的次数峰值与朗道函数}
+\begin{document}
+\maketitle
+\begin{abstract}
+我们研究如何用有理数域上的一条首一三角链表示
+一个在伽罗瓦作用下不变的非空有限代数点集。允许重根，
+以各方程关于各自主变元的次数的最大值为代价。
+对由 $s$ 个互异点组成且坐标数满足 $n\ge2$ 的点集，
+给定读序时的最坏代价为朗道函数 $g(s)$，即
+整数 $s$ 的所有分拆中各部分最小公倍数的最大值。若允许
+选序，则最坏代价恰为 $g(\lfloor s/2\rfloor)$，
+其中 $s\ge1024$。对每个坐标，将其能逐点区分的所有伽罗瓦轨道
+的大小相加作为得分。在任一给定读序中，将任一得分最高的坐标置于首位，
+即可保证代价不超过上述界。
+此后每一步的整除约束均可由一组轨道的大小控制，
+这些大小之和至多为 $\lfloor s/2\rfloor$。
+两项下界都只需两个坐标即可达到。我们还证明，
+每次选取下一步最小可行次数的贪心策略可能造成无界的代价比。
+\end{abstract}
+
+\section{读序为何影响代价}
+
+设第一坐标可取 $0$ 和 $1$。当第一坐标为
+$0$ 时，第二坐标遍取 $Y^2-2$ 的根。
+当第一坐标为 $1$ 时，第二坐标遍取 $Y^3-2$ 的根。在 $\C$ 上，
+可将第一坐标为 $0$ 时的两个根之一取为二重根，
+这样两个前缀处都可使用三次式。在 $\Q$ 上，这两个共轭根的重数
+必须相等。第一坐标为 $1$ 时的三个根也须具有相同重数。首一
+方程在两个前缀处的次数相同，因此最小可行次数
+为六。若颠倒读序，则首个坐标有五个取值，
+每个取值都只有唯一的后继。
+
+这个例子说明，使用原坐标会产生两种代价。
+首步的最小次数等于该坐标在整个点集上的不同取值数。
+后续方程须容纳每个固定前缀下的所有可能后继值，
+因而可能需要同时满足多个整除条件。
+本文考察第二种代价能有多大，以及
+重新排列坐标能将其降低多少。
+
+\paragraph{模型}
+设 $S\subset\overline{\Q}^{\,n}\subset\C^n$ 是非空有限集，
+由 $s$ 个互异点组成，并在 $\Q$ 上的共轭作用下不变。
+具体地，选取有限伽罗瓦扩张 $L/\Q$，使其包含所有点的
+坐标，并要求 $S$ 在
+$\Gamma=\operatorname{Gal}(L/\Q)$ 的逐坐标作用下不变。
+给定读序 $\pi$，从低位向高位读取，先读 $x_{\pi(1)}$。
+本文将其逆序称为消元序。
+三角链对每个坐标各有一个方程，
+\[
+ P_k\in\Q[x_{\pi(1)},\ldots,x_{\pi(k)}],\qquad
+ P_k\ \text{首一，次数为 }d_k\ge1\text{，首一性与次数均相对于 }x_{\pi(k)} .
+\]
+它们的公共复零点集必须恰为 $S$。允许重根，
+对完整点的重数不作限制。
+不引入其他分支、非等式条件或辅助
+坐标。以 $C(S,\pi)$ 表示可达到的最小\emph{峰值}
+$\max_k d_k$，并记 $C_*(S)=\min_\pi C(S,\pi)$。
+$P_k$ 中较早读入的变元的次数不计入代价。
+
+对正整数 $t$，定义
+\[
+ g(t)=\max_{\lambda_1+\cdots+\lambda_r=t}
+           \lcm(\lambda_1,\ldots,\lambda_r),
+ \qquad \lambda_j\in\mathbb Z_{\ge1}.
+\]
+这就是朗道函数。由不交循环分解，它也等于
+$t$ 个字母的置换的最大阶。令
+$g(0)=1$。在分拆中添加大小为一的部分即可看出 $g$ 单调不减。
+令 $F_n(s)$ 表示上述点集上的 $C_*(S)$ 最大值。
+
+\begin{theorem}\label{main}
+设 $n\ge2$。对任意给定读序 $\pi$ 及任意 $s\ge1$，有
+\[
+                       \max_{|S|=s} C(S,\pi)=g(s).
+\]
+对 $s\ge2$，令 $r=\floor{s/2}$。则
+\begin{equation}\label{all}
+ \max\{s,g(r)\}\ \le\ F_n(s)\
+ \le\ \max\{g(r),\,2(s^2+s)\}.
+\end{equation}
+特别地，
+\begin{equation}\label{half}
+                       F_n(s)=g(\floor{s/2})\qquad(s\ge1024).
+\end{equation}
+对每个输入，从任意给定读序出发，将任一得分最高的坐标
+置于首位，其余坐标的相对顺序保持不变，
+即可保证代价不超过式 \eqref{all} 的上界。
+\end{theorem}
+
+选取该坐标的方法如下。对完整点的每个 $\Gamma$ 轨道 $O$，
+称坐标 $i$ \emph{分离} $O$，若映射 $x\mapsto x_i$
+在 $O$ 上为单射。给坐标 $i$ 赋分
+\begin{equation}\label{score}
+                 T_i=\sum_{O:\,i\text{ 分离 }O}|O|.
+\end{equation}
+任选一个得分最高的坐标置于首位，若原已在首位则保持不动。不同轨道上的取值可以
+重合。为说明这一规则，考虑后续任一坐标
+$j$。在任一已由首坐标分离的轨道内，每个实际出现的前缀都只对应一个点，故该轨道对这一步的整除性
+没有额外要求。对于未被 $j$ 分离的轨道，每个
+$j$ 坐标值至少出现两次。只有由 $j$ 分离
+而未被首坐标分离的轨道才可能贡献其全部大小。
+由首坐标得分的最大性，这些例外轨道的总大小不超过
+已由首坐标分离的轨道中的点数。第 \ref{proofmain} 节
+把这一计数转化为最小公倍数的上界。
+
+式 \eqref{half} 中的起点只是充分条件。在更小的规模下，
+精确值未必满足同一公式。例如，
+$F_n(2)=2$，因为固定读序的上界与式
+\eqref{all} 中的第一项相同，而 $g(1)=1$。
+条件 $n\ge2$ 也很重要。仅有一个坐标时，
+对应于 $s$ 个互异根的首一一次因子之积在共轭下不变，故系数有理，且次数最小。
+
+\paragraph{与已有工作的关系}
+对于完全域上的零维代数簇，Aubry 与
+Valibouze \cite[Proposition~4.3 and Theorem~4.5]{av} 将逐次投影中
+各纤维等势的性质与消没理想的可分三角
+表示联系起来。Bostan 等
+\cite[Section~3.4, Proposition~3]{bst} 对可作插值的等投影集
+利用插值构造相应的
+三角集。本文只规定零点集。由于允许重根，
+即使纤维大小不同，同一层仍可采用统一的次数。
+
+当系数域包含各点的坐标时，
+文献 \cite[Proposition~1]{finite} 关于有限点表的结果表明，
+固定读序下的最优峰值等于
+所有实际前缀处不同后继取值个数的最大值。该文还给出了最优的贪心
+读序，并提出了有理系数情形的问题。
+文献 \cite[Lemma~5.1]{cube} 中用于
+仿射立方体的重数判据适用于任意非空、有限且伽罗瓦不变的代数点集。
+下面重述该判据并给出证明。要解决极值问题，
+还需进一步区分两类代价。填补可行次数中空缺的代价
+有一个较小的统一上界，而整除约束所要求的次数
+可能增长得快得多。我们对选定首坐标后的所有后续读序
+同时控制后一类代价。
+
+\section{固定读序下的可行次数}\label{local}
+
+设 $A$ 为全部已读坐标组成的集合，且 $j\notin A$。
+称元组 $u=x_A$ 为实际前缀，若它来自某个 $x\in S$。
+当 $A=\varnothing$ 时，只有空元组。令
+\[
+ D_j(u)=\{x_j:x\in S,\ x_A=u\},\qquad
+ h_u=|D_j(u)|,\qquad
+ \Gamma_u=\{\sigma\in\Gamma:\sigma u=u\}.
+\]
+群 $\Gamma_u$ 置换 $D_j(u)$ 中的互异取值。
+记轨道大小为 $e_{u,1},\ldots,e_{u,t_u}$，于是
+$\sum_\ell e_{u,\ell}=h_u$。即使多个完整点给出同一个后继值，
+这里计数的也只是不同的值。
+
+\begin{lemma}[轨道重数 {\cite[Lemma~5.1]{cube}}]\label{criterion}
+该步的可行次数恰为下列集合中的整数，
+\begin{equation}\label{mono}
+             \bigcap_u\left(h_u+
+                     \sum_{\ell=1}^{t_u}e_{u,\ell}\mathbb N_0\right),
+             \qquad \mathbb N_0=\{0,1,2,\ldots\}.
+\end{equation}
+不同步骤的次数可以独立选取。因此，
+固定读序下的最优值等于各步最小可行次数的最大值。
+\end{lemma}
+
+\begin{proof}
+首一三角链的每个前缀解都能延伸为完整的复数解。
+这是因为后续每步的首一多项式均具有正次数，
+因而至少有一个根。所以在 $u$ 处的根必须恰为
+$D_j(u)$ 中的元素，且每个根的重数均为正。
+特化后多项式的系数在 $\Gamma_u$ 的作用下不变，
+故同一轨道上的根具有相同重数。以每个根的
+初始重数一为起点，即得必要条件 \eqref{mono}。
+
+反之，在式 \eqref{mono} 的集合中固定一个次数。对每个前缀轨道
+选取代表元 $u$，按该次数在相应集合中的一种
+表示分配重数。取
+$L$ 上各相应首一一次因子之积。此积在
+$\Gamma_u$ 的作用下不变，故可用共轭作用将其无歧义地传递到轨道中的
+每个前缀。由此对首项以下的每个系数
+得到前缀集上的函数 $f$，满足
+$f(\sigma u)=\sigma f(u)$.
+
+对 $f$ 在 $L$ 上作插值。具体地，对每个前缀 $u$ 使用
+示性多项式
+\[
+               \prod_{v\ne u}\frac{x_{i(v)}-v_{i(v)}}
+                                      {u_{i(v)}-v_{i(v)}},
+\]
+其中选取 $i(v)\in A$ 使 $u$ 和 $v$ 在该坐标上不同。空积
+为一。若 $R$ 插值 $f$，则用群作用将多项式
+$R$ 的系数按 $\sigma$ 共轭后仍得到相同的值，因为
+$(\sigma R)(u)=\sigma(f(\sigma^{-1}u))=f(u)$。再对整个群
+取平均，就得到 $\Q$ 上的插值多项式。所得首一方程
+将实际前缀恰好延伸为下一层投影。逐层归纳，
+任意一组可行次数都给出一条三角链。最后，
+取所有 $h_u$ 的任一正公倍数作为次数，只需在
+每个纤维内给所有根赋予相同的重数即可。
+\end{proof}
+
+在 $\C$ 上，可单独增加任意一个根的重数，因此最小次数
+就是 $\max_u h_u$。第一步只有一个前缀，故这个公式
+在 $\Q$ 上也成立。对于后续各步，
+下列整数给出必要的整除条件。
+\[
+       b_u=\gcd_{\ell}e_{u,\ell},\qquad B=\lcm_u b_u .
+\]
+每个可行次数都能被 $B$ 整除。
+在所有不小于宽度 $\max_u h_u$（各实际前缀处不同后继值个数的最大值）的 $B$ 的倍数中，最小的一个仍可能不可行。例如，
+令 $A_i=\{y:y^i=2\}$，考虑
+\[
+       \big(\{0\}\times(A_2\cup A_3)\big)
+           \ \cup\ \big(\{1\}\times A_3\big).
+\]
+这两个次数分别为二和三的多项式都满足
+素数 $2$ 处的艾森斯坦判别法，故不可约，且两组根的
+模不同。先读第一坐标时，第二步的
+次数属于 $(5+2\mathbb N_0+3\mathbb N_0)\cap 3\mathbb Z_{>0}$。
+这里 $B=3$，宽度为五。六不可行，九可行。
+
+\begin{lemma}\label{padding}
+记 $d_*$ 为式 \eqref{mono} 中的最小次数，令 $H=s^2+s$。
+只要 $B$ 的倍数不小于 $H$，它就是可行次数。因此
+\[
+ B\le d_*\le\max\{B,2H\},\qquad
+                  B\ge H\ \Longrightarrow\ d_*=B.
+\]
+\end{lemma}
+
+\begin{proof}
+在固定前缀处，将生成元 $e_{u,\ell}$ 各除以 $b_u$。
+所得整数的最大公因数为一。记 $a$
+和 $M$ 分别为其中的最小值和最大值。我们采用
+弗罗贝尼乌斯问题的剩余类图 \cite[pp.~3--4]{frob}。
+模 $a$ 从零出发，逐次加上生成元可以到达所有剩余类。
+事实上，有限群的子幺半群必为子群，
+而所有生成元与 $a$ 的最大公因数为一。
+到达给定剩余类所需加法次数最少的路径不会重复访问同一
+剩余类，所以边数至多为剩余类总数减一。每个剩余类都有由生成元
+相加得到且不超过 $(a-1)M$ 的非负代表元。继续加上若干个
+$a$ 即可表示所有不小于 $(a-1)M$ 的整数，这一论证也适用于 $a=1$。
+
+乘回原因子后，凡是 $b_u$ 的倍数，只要不小于
+$b_u(a-1)M\le b_uM^2\le s^2$ 中最左端的量，就属于生成的幺半群，
+因为 $b_u M\le h_u\le s$。若 $d$ 是 $B$ 的倍数且 $d\ge H$，
+则差 $d-h_u$ 对每个 $u$ 都满足上述条件。
+若 $B\ge H$，只需取 $d=B$。否则，$B$ 的倍数中首个
+不小于 $H$ 的数小于 $H+B<2H$。
+\end{proof}
+
+\section{极值代价}\label{proofmain}
+
+\subsection{给定读序}
+
+在任一步骤中，对全部实际前缀求 $h_u$ 之和，所得即为
+$A\cup\{j\}$ 上的不同元组数，至多为 $s$。在这列正整数中
+补入若干个一，就得到 $s$ 的一个分拆。于是
+$\lcm_u h_u\le g(s)$。由引理 \ref{criterion} 得到固定读序下的
+上界。特别地，定理 \ref{main} 中的所有最大值
+均存在，因为代价是有界的整数。
+
+为证明反向不等式，将给定读序的前两个坐标
+重新命名为 $X,Y$。选取分拆 $\lambda_1+\cdots+\lambda_t=s$
+使各部分的最小公倍数达到 $g(s)$。取点集
+\begin{equation}\label{oneway}
+                  \bigcup_{i=1}^t \{-i\}\times A_{\lambda_i},
+              \qquad A_q=\{y\in\C:y^q=2\},
+\end{equation}
+将其余坐标均置为零。由艾森斯坦判别法，集合 $A_q$ 都是完整的伽罗瓦
+轨道，大小为 $q$，一次情形显然成立。
+即使分拆中有重复的部分，各纤维仍可由首坐标
+区分。在有理前缀 $X=-i$ 处，全部 $\lambda_i$ 个后继值的
+重数必须相同。因此第二步的次数
+能被 $g(s)$ 整除。这就证明了第一个结论。
+
+\subsection{将一个坐标置于首位的作用}
+
+\begin{lemma}\label{budget}
+选取 $i$ 使式 \eqref{score} 最大。设集合 $A$ 包含 $i$。
+对任意 $j\notin A$，整数 $B$ 在已读集合为 $A$、下一步读入 $j$ 时
+满足
+\[
+                         B\le g(\floor{s/2}).
+\]
+\end{lemma}
+
+\begin{proof}
+在每个大小为 $c_O$ 的完整点轨道 $O$ 中选取 $x\in O$。令
+\[
+       e_O=[\Gamma_{x_A}:\Gamma_{(x_A,x_j)}]
+           =|\{\sigma x_j:\sigma\in\Gamma_{x_A}\}|.
+\]
+在 $x$ 所在的轨道 $O$ 中更换代表元只会使两个群同时发生共轭变换，所以 $e_O$
+定义良好。若 $i$ 分离 $O$，则每个固定
+$x_A$ 的群元素都固定 $x$，于是 $e_O=1$。若 $j$ 不能分离 $O$，
+则该坐标在 $O$ 上的每个投影纤维都至少有两个点。
+事实上，传递的群作用将任一取值对应的纤维
+双射到任一其他取值对应的纤维。因此不同投影值的个数
+至多为 $c_O/2$，且 $e_O\le c_O/2$。
+在所有情形下均有 $e_O\le c_O$。
+
+令 $X=T_i$，并用 $Y$ 表示由 $j$ 分离
+而未被 $i$ 分离的轨道中的点数。于是 $Y\le T_j\le X$。计入 $X$ 的轨道
+可以略去，计入 $Y$ 的轨道至多贡献各自的全部大小，
+其余每个轨道至多贡献其大小的一半。因此
+\begin{equation}\label{charge}
+       \sum_{O:\,e_O>1}e_O
+              \le Y+\frac{s-X-Y}{2}\le\frac{s}{2}.
+\end{equation}
+对每个实际前缀 $u$，任选一个延伸点 $x\in S$。
+设其轨道为 $O$，则 $e_O$ 是后继值的某个轨道的大小
+$e_{u,\ell}$。因此 $b_u$ 整除 $e_O$。即使许多完整轨道投影到同一
+前缀，这一论证对每个前缀也只需选取一个
+延伸点。由此可得
+\[
+             B\mid\lcm_O e_O,\qquad
+             \lcm_O e_O\le g(\floor{s/2}),
+\]
+最后一个不等式只需在式
+\eqref{charge} 的数列中补入若干个一即得。空数列的最小公倍数约定为一。
+\end{proof}
+
+式 \eqref{charge} 的计数在各步分别进行。证明中
+无须指定剩余坐标的顺序。
+首坐标的代价至多为 $s$。对每个后续坐标，
+由引理 \ref{padding} 和引理 \ref{budget} 可知，所需次数不超过
+式 \eqref{all} 的右端。这就证明了
+定理 \ref{main} 的上界及只需移动一个坐标的结论。
+
+\subsection{两种读序都迫使次数含有同一因子的两个坐标}
+
+令 $r=\floor{s/2}\ge1$。取 $r$ 的一个分拆，使各部分的最小公倍数达到 $g(r)$。
+将各部分从一开始编号，令 $T$ 为按该分拆在式 \eqref{oneway} 中构造的点对集。置
+\[
+ S_0=T\ \cup\ \{(y,x):(x,y)\in T\}.
+\]
+多项式 $Y^q-2$ 在指数 $q$ 为正整数时没有负整数根。
+若 $q$ 为奇数，符号即可排除这种情形。若 $q$ 为偶数，负整数
+的 $q$ 次幂的绝对值要么为一，要么至少为
+四。因此上式中的两个集合不交。将 $(0,0)$ 补入点集当且仅当 $s$ 为奇数，再
+添上 $n-2$ 个零坐标。这样恰好得到 $s$ 个互异
+点，所成集合在共轭下不变。
+
+对任意读序，考虑上述两个坐标中后一个
+被读到的步骤。在先读的那个坐标
+取 $-i$ 的前缀处，后继值集恰为 $A_{\lambda_i}$。
+其余已读坐标全为零，故前缀是有理的。
+由式 \eqref{oneway} 处相同的整除论证，这一步
+的次数必为 $g(r)$ 的倍数。另取 $s$ 个有理
+点 $(a,\ldots,a)$，其中 $1\le a\le s$，则任意读序下
+首步的最小可行次数均为 $s$。两个例子合起来就给出了
+式 \eqref{all} 的下界。
+
+这个构造也说明限制为一条链为何重要。
+若按上述次序读取两个坐标，则分拆中的每一部分
+都可以改由以下两条有理三角链覆盖，
+\[
+        (X+i,\ Y^{\lambda_i}-2),\qquad
+        (X^{\lambda_i}-2,\ Y+i).
+\]
+再添上各零坐标的方程，必要时
+另用一条链表示原点。对上述任一个坐标，各链在该坐标上的
+次数之和为 $r+t+(s-2r)$，其中 $t$ 为分拆的
+部分数。对每个新增的坐标，次数之和为 $2t+(s-2r)$。这两个和均
+不超过 $s$，因为 $t\le r$。
+
+\subsection{一个显式的充分起点}
+
+对正整数 $h$，记 $L_h=\lcm(1,\ldots,h)$。则
+\begin{equation}\label{binomial}
+                L_h\ge 2^{h-1}/h .
+\end{equation}
+事实上，对从零到上标的所有下标，二项式系数 $\binom{h-1}{k}$ 均整除 $L_h$。对每个
+素数 $p$，计算该系数的素因子指数时，每个正整数次幂 $p^a\le h-1$ 的贡献为
+\[
+ \floor{(h-1)/p^a}-\floor{k/p^a}-\floor{(h-1-k)/p^a}
+                 \ \in\ \{0,1\},
+\]
+这是在阶乘中逐一统计素数幂的倍数得到的。
+这些素数幂的个数不超过 $p$ 在 $L_h$ 中的指数。
+这 $h$ 个二项式系数的最大值不小于
+平均值，式 \eqref{binomial} 得证。
+
+当 $s\ge1024$ 时，取 $h=\floor{\sqrt s}-1$。由于 $h(h+1)/2\le\floor{s/2}$，
+可在 $1,\ldots,h$ 中补入若干个一，得到
+$\floor{s/2}$ 的一个分拆。此时 $h\ge31$，并且
+\[
+ g(\floor{s/2})\ \ge\ L_h\ \ge\ \frac{2^{h-1}}h
+           \ \ge\ 3(h+2)^4\ >\ 2(s^2+s).
+\]
+第三个不等式在 $h=31$ 时可直接代入验证。
+归纳步骤中比较相邻项之比，利用 $2h/(h+1)\ge62/32>(34/33)^4
+\ge((h+3)/(h+2))^4$。最后一个不等式用到 $s<(h+2)^2$
+和 $s\ge2$。因此式 \eqref{half} 可由式 \eqref{all} 推出，
+定理 \ref{main} 得证。
+
+\begin{corollary}\label{asym}
+当 $s\to\infty$ 时，对任意给定读序，下列极限关于 $n\ge2$ 一致成立，
+\[
+ \frac{\log \max_{|S|=s}C(S,\pi)}{\sqrt{s\log s}}\longrightarrow 1,
+ \qquad
+ \frac{\log F_n(s)}{\sqrt{s\log s}}\longrightarrow\frac1{\sqrt2}.
+\]
+\end{corollary}
+\begin{proof}
+应用朗道渐近公式 $\log g(t)\sim\sqrt{t\log t}$
+\cite[(1.1)--(1.2) in the author version]{nicolas}，分别取 $t=s$
+和 $t=\floor{s/2}$。后一种情形中，$t/s\to1/2$ 且
+$\log t/\log s\to1$。两个极值公式在给定范围内都不依赖于 $n$，
+故收敛是一致的。
+\end{proof}
+
+\section{给定点集的选序问题}\label{individual}
+
+定理 \ref{main} 给出最坏情形下的保证。若要求对每个
+输入都给出良好的近似解，则可能出现两种
+困难。选择当前可行次数最小的坐标，可能将代价很高的整除
+条件推迟到后面。选择分离得分最高的坐标，则可能在
+第一步就要为过多的不同取值付出代价。
+
+\begin{proposition}\label{bad}
+即使只有两个坐标，第一步选择可行次数最小的坐标
+或使式 \eqref{score} 最大的坐标，这两种策略相对于
+$C_*(S)$ 的近似比都没有统一上界。对每种策略，即使
+首步选择唯一，近似比仍可能无界。
+\end{proposition}
+
+\begin{proof}
+对第一种策略，取 $m\ge4$，并令
+\[
+ S=\bigcup_{i=2}^m\{i\}\times A_i,\qquad
+ N=\sum_{i=2}^m i,\qquad L_m=\lcm(1,\ldots,m).
+\]
+各集合 $A_i$ 中的根的模随下标而异，故各集合两两不交。
+先读 $X$ 的第一步代价为 $m-1$，第二步所需的最小次数为 $L_m$，
+在各轨道内，将每个根的总重数取为该次数除以所在轨道的大小即可。
+先读 $Y$ 的第一步代价为 $N$，此后只剩单点纤维，
+由引理 \ref{criterion}，所需次数为一。贪心策略首先选取
+$X$，所得代价与最优值之比至少为 $L_m/N$，由式
+\eqref{binomial} 可知该比值无界。在 $\C$ 上，两种顺序的峰值分别为 $m$ 和
+$N$，故当 $m$ 足够大时，较优的读序恰好相反。
+
+对分离得分策略，取偶数 $m\ge2$，并令
+\[
+ S=\{(am+b,a):0\le a,b<m,\ a,b\in\mathbb Z\}
+               \ \cup\ \{(\sqrt2,-1),(-\sqrt2,-1)\}.
+\]
+各有理点均自成单点轨道。只有 $X$ 能分离
+其余两个点，因此该策略唯一选定 $X$。这一步代价为
+$m^2+2$。先读 $Y$ 的代价为 $m+1$。第二步的次数可取
+$m$，因为在首坐标值 $0,\ldots,m-1$ 处，每个有理纤维都有 $m$ 个互异
+取值，而在 $-1$ 处，两个共轭根的重数均可取 $m/2$。
+因此该比值至少为 $(m^2+2)/(m+1)$。
+\end{proof}
+
+\subsection{如何计算分离得分}
+
+设已给定无重因子的多项式 $P(t)\in\Q[t]$，
+以及 $x_i=f_i(t)$，$f_i\in\Q(t)$，从而将其根集双射到
+$S$。若有分母，则分母必须模 $P$ 可逆。取同时包含所有根及原扩张的有限伽罗瓦扩张。其伽罗瓦群到原扩张伽罗瓦群的限制映射满射，故原有的点轨道不变。
+由映射的等变性和单射性，每个有理不可约因子 $P_j$ 对应于一个完整
+轨道。令 $c_j=\deg P_j$，在域
+$K_j=\Q[t]/(P_j)$ 中考虑坐标 $i$。它分离该轨道
+当且仅当
+\[
+                 1,f_i,\ldots,f_i^{c_j-1}
+                    \quad\text{的秩为 }c_j\text{，标量域为 }\Q
+                    \quad\text{且所在空间为 } K_j.
+\]
+事实上，将标量扩张到 $\C$ 后，在 $c_j$ 个
+不同根处取值，由插值即可把 $K_j\otimes_\Q\C$ 与 $\C^{c_j}$
+等同起来。上述各次幂由此构成一个范德蒙德
+矩阵，其节点为 $c_j$ 个 $f_i$ 的取值。该矩阵满秩
+当且仅当这些取值两两不同。将所有通过检验的因子所对应的 $c_j$
+相加即得 $T_i$。该方法以已知一元表示及
+相应的因式分解为前提。参数
+$t$ 无须成为输出三角链中的一个坐标。
+
+\subsection{可由轨道数据求出最优读序的情形}
+
+设每个轨道 $O$ 的大小为 $c_O\ge2$。在每个 $O$ 上，
+非空集合 $I_O$ 中的每个坐标都分离 $O$，其余
+坐标均为常值。进一步假设，对\emph{每一个}坐标，
+不同轨道上的取值集两两不交。因此读取任一
+坐标就能确定所在轨道。
+
+\begin{proposition}\label{labelled}
+在上述假设下，给定轨道大小 $c_O$ 和集合 $I_O$，
+可以在关于显式给出的坐标与轨道数据的
+多项式时间内求出最优读序。逐一枚举首坐标 $i$，
+其代价为
+\[
+          d_i=\sum_O\bigl(1+(c_O-1)\mathbf1_{i\in I_O}\bigr).
+\]
+对每个这样的起点，每当已读坐标集 $A$ 为非空真子集时，在未读坐标中
+选取 $j$ 使下式最小，
+\begin{equation}\label{labels}
+           d(A,j)=\lcm\{c_O:A\cap I_O=\varnothing,\ j\in I_O\},
+               \qquad \lcm\varnothing=1 .
+\end{equation}
+全部坐标读完即停止。将首步代价也计入峰值，保留所得读序中峰值最小的一个。
+\end{proposition}
+
+\begin{proof}
+由取值集两两不交的假设可直接得到首步的计数。
+读完一个非空前缀后，轨道已经确定。若已读入该轨道的一个分离
+坐标，则完整点也已确定，此后每步只有一个后继值。
+否则所有已读坐标在该轨道上为常值，因而均为
+有理数。在尚未分离的轨道上，新读入一个常值坐标时只有一个后继值。若新坐标
+分离该轨道，则它有 $c_O$ 个后继值，且前缀稳定子群
+在这些值上传递地作用。于是由引理 \ref{criterion}，最小可行次数
+恰由式 \eqref{labels} 给出，因为传递作用下的每个纤维
+均可通过重复各根，使总次数达到其大小的任意正整数倍。
+
+对非空的 $A\subseteq A'$ 且 $j\notin A'$，有
+$d(A',j)$ 整除 $d(A,j)$。这属于单调瓶颈排序问题，
+见 Boyd 和 Faigle \cite[Theorem~5.1]{bf}。
+也可以直接证明。固定首坐标和一个最优后续读序，
+把当前使代价最小的坐标移至下一位。它的代价不超过
+原下一坐标的代价，而每个因此后移的坐标
+都有更大的已读坐标集。峰值不会增加。反复操作
+即可证明固定起点时的最优性，再枚举各起点
+便得到全局最优解。所需扫描及计算最小公倍数的次数
+均为多项式量级。每个最小公倍数至多为
+$\prod_O c_O$，其位长因而关于输入数据规模也是
+多项式有界的。此复杂度界只针对选序。
+\end{proof}
+
+上述假设可以直接由多项式输入实现。
+取坐标 $x_1,\ldots,x_{n-1},t$ 以及方程
+$\prod_j(t-a_j)=0$，其中标签 $a_j$ 是互异正整数。
+对每个标签，指定 $c_j\ge2$ 以及其余坐标中的一个非空集合 $I_j$。
+选定 $i_j\in I_j$。在标签 $j$ 处施加以下约束，
+\[
+ (x_{i_j}-10a_j)^{c_j}=2,\qquad
+ x_i=x_{i_j}\quad(i\in I_j\setminus\{i_j\}),\qquad
+ x_i=10a_j\quad(1\le i<n,\ i\notin I_j).
+\]
+为仅用等式施加这些约束，将每一式的左端减去右端，
+再乘以 $\prod_{\ell\ne j}(t-a_\ell)$，并令所得乘积为零。在首个方程的每个根处
+恰有一个标签对应的约束生效。由不可约性，该标签对应
+一个大小为 $c_j$ 的轨道。除标签变元外，每个坐标与
+该标签对应的中心 $10a_j$ 的距离至多为二。因此对每个坐标，
+不同标签的取值集均不交。
+
+\section{适用范围}
+
+选择首坐标可通过逐步控制
+式 \eqref{charge} 的和来限制最坏峰值。命题 \ref{bad}
+说明了为何仅凭这一统一保证还不能确定单个输入的
+最优读序。除已有上下界能够确定的情形外，小规模下
+$F_n(s)$ 的精确值，以及在轨道投影部分重叠时
+求取最优读序的规则，本文尚未
+解决。本文代价只计主变元次数。仅凭这项代价，无法保证
+任意插值表示展开后的项数上界，也无法保证三角分解
+程序的运行时间上界。
+
+\section*{形式化验证与人工智能工具的使用}
+Lean 在给定分拆上界的前提下局部核验了半数界所用的计数与整除关系，
+在给定分拆补齐条件的前提下核验了充分起点的数值估计。
+渐近归一化计算以朗道渐近公式为前提。另有局部核验
+涉及命题~\ref{bad} 的第一族，此时选取首步次数最小的坐标会导致
+代价比无界。从伽罗瓦作用提取数据、通过平均得到有理系数、
+利用加法幺半群推出次数界、完整的极值构造
+以及命题~\ref{labelled} 的算法均以本文给出的
+数学证明为依据。
+
+我们在推导定理证明、编写 Lean 代码和撰写本文时使用了生成式人工智能工具。
+
+\small\begin{thebibliography}{9}\setlength{\itemsep}{2pt}
+\bibitem{av} P. Aubry and A. Valibouze.
+\href{https://doi.org/10.1006/jsco.2000.0376}{Using Galois ideals for computing relative resolvents}.
+\emph{J. Symbolic Comput.} 30 (2000), 635--651.
+\bibitem{frob} D. Beihoffer, J. Hendry, A. Nijenhuis and S. Wagon.
+\href{https://doi.org/10.37236/1924}{Faster algorithms for Frobenius numbers}.
+\emph{Electron. J. Combin.} 12 (2005), Research Paper 27.
+\bibitem{bst} A. Bostan, M. Chowdhury, J. van der Hoeven and \'E. Schost.
+\href{https://doi.org/10.1016/j.jsc.2011.08.015}{Homotopy techniques for multiplication modulo triangular sets}.
+\emph{J. Symbolic Comput.} 46 (2011), 1378--1402.
+Numbering from the \href{https://cs.uwaterloo.ca/~eschost/publications/mul.pdf\#page=9}{author version}.
+\bibitem{bf} E. A. Boyd and U. Faigle.
+\href{https://doi.org/10.1016/0166-218X(90)90002-T}{An algorithmic characterization of antimatroids}.
+\emph{Discrete Appl. Math.} 28 (1990), 197--205.
+\bibitem{nicolas} J.-L. Nicolas.
+\href{https://doi.org/10.1007/978-1-4614-7258-2_14}{On Landau's function $g(n)$}.
+In \emph{The Mathematics of Paul Erd\H os I}, Springer (2013), 207--220.
+See \href{https://arxiv.org/pdf/1312.2569v1\#page=1}{arXiv:1312.2569v1}.
+\bibitem{finite} J. Zhang.
+\href{https://github.com/ypp6rc46vr-commits/triangular-decomposition-ordering/blob/879f7843b4b08ec26417793929c6997f9480aed1/papers/reachability/en/main.pdf}{Optimal variable orders for triangular representations of finite point sets}.
+Preprint, version 879f784.
+\bibitem{cube} J. Zhang.
+\href{https://github.com/ypp6rc46vr-commits/triangular-decomposition-ordering/blob/22aec2bff751a7fb78a4184186c84ad121e6e083/papers/affine-cubes/en/main.pdf}{Triangular equations for affine cubes: degree thresholds, rational descent and the cost of finding an order}.
+Preprint, version 22aec2b.
+\end{thebibliography}
+\end{document}
