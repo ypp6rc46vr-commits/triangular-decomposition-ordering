@@ -1,0 +1,351 @@
+\PassOptionsToPackage{no-math}{fontspec}\documentclass[UTF8,11pt,a4paper,scheme=plain,fontset=none]{ctexart}
+\usepackage[margin=26mm,headheight=15pt]{geometry}
+\setmainfont[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]{texgyretermes-regular.otf}\setCJKmainfont[Script={},BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]{FandolSong-Regular.otf}\setCJKsansfont[Script={},BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}\setCJKmonofont[Script={}]{FandolFang-Regular.otf}
+\usepackage{amsmath,amssymb,amsthm,booktabs,needspace}\usepackage{unicode-math}\setmathfont{texgyretermes-math.otf}\ctexset{section/format=\large\sffamily\bfseries,subsection/format=\normalsize\sffamily\bfseries}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{134F60}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdfauthor={Jiming Zhang}}\renewcommand{\abstractname}{摘\quad 要}\renewcommand{\refname}{参考文献}\renewcommand{\proofname}{证明}\renewcommand{\figurename}{图}\theoremstyle{definition}
+\newtheorem{theorem}{定理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\allowdisplaybreaks
+\raggedbottom\setlength{\emergencystretch}{2em}\setlength{\parskip}{1pt plus 1pt}\setlength{\parindent}{2em}\linespread{1.20}
+\author{Jiming Zhang}
+\date{}
+\newcommand{\NF}{\operatorname{NF}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\GB}{Gröbner 基}
+\title{\bfseries\Large 路径上约化纯字典序 Gröbner 基的填边预算分配}
+\hypersetup{pdftitle={路径上约化纯字典序 Gröbner 基的填边预算分配}}
+\begin{document}
+\maketitle
+\begin{abstract}
+考虑由二次方程构成的一条路径。沿路径依次作二元选择，各坐标的取值编码同一个字的越来越长的前缀。在填边数不超过 $b$ 的所有变元序中，我们求约化纯字典序 Gröbner 基的最少总项数。当 $1\le b=o(n)$ 时，与 $n^2$ 项相比，所节省的项数渐近等于
+$(4\sqrt{2}/3)n^{3/2}\sum_{w=1}^b w^{-1/2}$。填边预算为一时，要使节省项数的首项达到最优，必须在约 $\sqrt{2n}$ 个单位步之后跳过一个位置。为分析任意变元序，我们对相继出现的纪录下标建立递推式，给出项数的上下界，二者之比至多为二。对更一般的一类保持次序的有理数递推，采用压缩求值可在多项式时间内给出有严格保证的界。即使填边数、宽度和主次数多重集完全相同，不同变元序的输出规模也可以分别为多项式量级和指数量级。
+\end{abstract}
+
+\section{路径上的变元序选择}
+输入由 $n\ge1$ 个方程组成。令 $x_0=0$，方程为
+\begin{equation}\label{eq:binary}
+ (x_i-2x_{i-1}-1)(x_i-2x_{i-1}-2)=0,\qquad 1\le i\le n.
+\end{equation}
+按下标递增的顺序，这些方程已经构成一组三角 \GB{}。然而，将一个方程完全约化时，代换前一变元的平方又会引入另一个平方。总项数以二次量级增长。改换变元序，提高某一主次数，可以让展开提前终止。困难在于如何使这些高次方程本身也只有较少的项。
+
+本文的对数均以二为底。在 $\Q$ 上使用原坐标。读序 $\pi$ 按纯字典序中变元由小到大的次序列出各变元。其代价 $C(\pi)$ 为唯一的约化基中所有多项式的支撑集基数之和。计数时包括首项，各多项式分别计数。在输入图即路径 $1,\ldots,n$ 上按读序的逆序消元，每次删除顶点前，在其尚未删除的邻点之间补齐缺边。记 $f(\pi)$ 为所添加的边数。宽度为删除顶点时尚未删除的邻点数的最大值。定义
+\[
+ C_{\min}(n,b)=\min_{f(\pi)\le b} C(\pi).
+\]
+若某个路径下标大于此前读入的所有下标，就称其为纪录下标。设依次出现的纪录下标为 $r_1,\ldots,r_s$，令 $r_0=0$，$d_i=r_i-r_{i-1}$。称正整数 $d_i$ 为相应的步长。步长为一的步称为单位步。在实现这组纪录下标的最少填边方案中，首步不消耗填边预算，此后每步对最少填边数的贡献为 $d_i-1$。若 $f(\pi)\le b$，称该读序可行。若 $i>1$ 且 $d_i\ge2$，称该步为付费步。
+\Needspace{12\baselineskip}
+\begin{theorem}\label{th:saving}
+对方程组 \eqref{eq:binary} 和任意满足 $1\le b=o(n)$ 的整数序列，有
+\begin{equation}\label{eq:saving}
+ n^2-C_{\min}(n,b)\sim
+ \frac{4\sqrt2}{3}\,n^{3/2}\sum_{w=1}^{b}w^{-1/2}.
+\end{equation}
+下面给出达到这一渐近式的一列读序。取 $b$ 个步长为二的步，每次跳过一个下标后立即回读该下标。在第 $j$ 个这样的步之前插入 $\floor{\sqrt{2n/(b-j+1)}}$ 个单位步，最后再用单位步走完剩余路径。消元宽度至多为二。对固定的正整数 $b$，凡达到上述节省项数首项的可行读序序列，当路径充分长时，在首步之后必定恰有 $b$ 个步长为二的步，且除首步外各步的步长均不超过二。紧接在这些付费步之前的各段连续单位步，其步数分别渐近等于 $\sqrt{2n/(b-j+1)}$。
+\end{theorem}
+
+\begin{theorem}\label{th:zero}
+在零填边条件下，最小代价满足下式，其中对数均以二为底。
+\[
+ C_{\min}(n,0)=n^2-2n\log n+2n\log\log n+O(n).
+\]
+在零填边条件下，每个最优读序的起始下标均为 $\log n-\log\log n+O(1)$。对任意给定的非负整数预算序列，$C_{\min}(n,b)/n^2\to1$ 当且仅当 $b=o(n)$。
+\end{theorem}
+
+例如，即使与最优零填边读序相比，一条填边也能节省渐近为 $(4\sqrt2/3)n^{3/2}$ 的项数。当 $b\to\infty$ 且 $b=o(n)$ 时，所节省的项数渐近等于 $(8\sqrt2/3)n^{3/2}\sqrt b$。这两个结论都不能推出求解器的运行时间也有相应的节省。我们的优化对象是展开后的表示，不允许对坐标作线性变换。
+
+\paragraph{相关工作}
+Cifuentes 和 Parrilo \cite[Example 1.1]{cp} 用一条带终端约束的路径编码整数子集和问题。去掉终端约束，在部分和中允许增量为零或 $2^{-i}$，将部分和记为 $y_i$，再令 $x_i=2^i y_i+2^i-1$，就得到方程组 \eqref{eq:binary}。Condrat 和 Kalla \cite[Section 4.3]{ck} 在另一种情形下研究变元的优先次序，在布尔约束的变换中采用分次字典序。对有限点集，字典序博弈 \cite[Theorems 2--3]{lexgame} 刻画了首单项式和标准单项式。为了统计项数，还需要知道约化后哪些标准单项式的系数非零。对于可作插值的等投影点集，Bostan 等 \cite[Section 3.4, Proposition 3]{bost} 已通过对逐层纤维的首一多项式的系数作插值，构造出相应的三角集。我们利用这些系数在路径上的结构，估计完全约化后的支撑集大小。
+
+二进制路径是文献 \cite{fill,joined} 所研究的连接方程组的组成部分。前一篇给出了路径上对任意变元序均成立的二次下界。后一篇研究两条路径相连时满足同一填边上限的所有变元序。我们沿用相同的单步余式恒等式，下文将回顾这一恒等式及其已有的 Schur 函数解释。本文研究单条路径上的最优值，包括相对于二次项所节省项数的首项。我们先估计任意指定读序的代价，再精确统计某些特定的项，以求出式 \eqref{eq:saving} 中的最优常数。
+
+\section{任意读序下的递推式}
+考虑更一般的因式分解形式的输入
+\begin{equation}\label{eq:path}
+ \prod_{k=1}^{b_i}(x_i-a_i x_{i-1}-e_{ik})=0,\qquad
+ a_i>0,\quad 0<e_{i1}<\cdots<e_{ib_i},\quad x_0=0 .
+\end{equation}
+所有参数均为有理数，分支数满足 $b_i\ge2$ 且均为偶数。对每个父值，所有选择都可用。假设较小父值的每个子值都严格小于较大父值的任一子值。无需列出点集即可检验这一条件。记 $g_i$ 为各 $e_{ik}$ 中相邻两数的最小间距，$\sigma_i$ 为它们的极差。先取 $\delta_1=g_1$。当 $i>1$ 时，要求 $a_i\delta_{i-1}>\sigma_i$，然后令
+$\delta_i=\min(g_i,a_i\delta_{i-1}-\sigma_i)$。这些检验是精确的，因为最小间距只能出现在同一块内或相邻两块之间。特别地，每个取值都能唯一确定此前的全部取值。在方程组 \eqref{eq:binary} 中，每一步的最小间距均为一。
+
+对纪录变元 $X_i=x_{r_i}$，定义 $D_i=\prod_{r_{i-1}<j\le r_i}b_j$。令 $F_0(t)=1$ 对所有整数 $t\ge0$ 成立，并令
+\begin{equation}\label{eq:F}
+ F_i(t)=
+ \begin{cases}
+ t+1&t<D_i,\\
+ \displaystyle\sum_{l=0}^{D_i-1}F_{i-1}(t-l)&t\ge D_i .
+ \end{cases}
+\end{equation}
+定义计数
+\begin{equation}\label{eq:W}
+ W=\sum_{i=1}^s\left[
+ 1+\sum_{t=1}^{D_i} F_{i-1}(t)
+ +(d_i-1)\left(1+\sum_{t=0}^{D_i-1}F_{i-1}(t)\right)\right].
+\end{equation}
+
+\begin{theorem}\label{th:rec}
+对每个满足上述假设的给定输入 \eqref{eq:path}，除各方程的列出顺序外，纪录下标完全确定了约化基。此时 $W/2\le C(\pi)\le W$。对任意有理数 $0<\varepsilon\le1$，可计算出 $\widetilde W$，使得
+\[
+ \widetilde W\le W\le(1+\varepsilon)\widetilde W
+\]
+计算时间为显式参数、读序和精度输入的总位长以及 $1/\varepsilon$ 的多项式。给定非空的有限读序列表，选取估计值最小的读序，即可得到该列表中最少总项数的 $2(1+\varepsilon)$ 倍近似。
+\end{theorem}
+
+\subsection{纪录方程与跳过的变元}
+从原坐标到各增量的线性变换可逆，因此输入理想为根理想，其零点集由 $\prod_i b_i$ 个有理点组成。考察相邻的两个纪录变元 $u=X_{i-1}$ 和 $v=X_i$，其中 $X_0=0$。可能的取值为 $v=A u+c_j$，这里 $1\le j\le D_i$，且 $A>0$、$0<c_1<\cdots<c_{D_i}$。每个被跳过的变元 $x_h$（$r_{i-1}<h<r_i$）都在读序中较晚出现。在同一选择下，它的取值为 $B_h u+q_j$，其中 $B_h>0$，各 $q_j$ 构成一个取正值的非降阶梯序列，且至少有一次跳跃。事实上，这些选择按相继选取的数位依字典序排列，因此每一段连续相等的值的个数为 $\prod_{h<l\le r_i}b_l$，是偶数。
+
+设多项式 $p_h$ 的次数小于 $D_i$，其插值数据为函数值 $q_j$ 和对应节点 $c_j$。下列多项式
+\begin{equation}\label{eq:polys}
+ \prod_j(v-Au-c_j),\qquad x_h-B_hu-p_h(v-Au)
+\end{equation}
+在点集上消失。它们的首单项式 $v^{D_i}$ 和 $x_h$ 两两互素，留下的标准单项式恰有 $\prod_i D_i$ 个，等于坐标环的维数。因此，这些方程构成输入理想的一组 \GB{}。约化其尾部时只需用到更早的纪录变元。特别地，回读被跳过的下标的次序不影响结果。
+
+\begin{lemma}\label{le:stairs}
+在 $p_h(-t)$ 中，从常数项到 $D_i-1$ 次项的所有系数均严格为正。
+\end{lemma}
+\begin{proof}
+将插值数据分解为一个正常数与若干阶跃序列的正倍数之和，每个阶跃序列都在某个偶数下标 $l$ 之后从零变为一。对一个阶跃序列，从其插值多项式中提出因子 $Q(x)=\prod_{j\le l}(x-c_j)$。剩下的因子在右侧各节点处对 $1/Q$ 作插值。在 $x>c_l$ 上，由乘积求导法则，待插值函数的 $r$ 阶导数严格具有符号 $(-1)^r$。因此，由差商中值定理，每个 $r$ 阶 Newton 插值系数均具有该符号。代入 $x=-t$ 后，相应的 Newton 乘积的每个系数的符号均为 $(-1)^r$。最后一个乘积含有从零次到 $D_i-l-1$ 次的所有幂，而 $Q(-t)$ 的各系数因 $l$ 为偶数而全为正。引理得证。
+\end{proof}
+
+\subsection{约化与因子二}
+对次数为正整数 $t$ 的多项式，若其一次至 $t$ 次项的系数均非零且同号，而常数项任意，则称其为可容许的。对零次多项式，要求常数非零。
+\Needspace{9\baselineskip}
+\begin{lemma}\label{le:prop}
+当 $i\ge1$ 时，可容许多项式 $P(X_i)$ 若次数为 $t$，则其标准余式的项数介于 $F_i(t)/2$ 与 $F_i(t)$ 之间。
+\end{lemma}
+\begin{proof}
+若 $t<D_i$，只需计入所有正次幂以及可能出现的常数项。若 $t\ge D_i$ 且处于首个纪录变元，记 $G$ 为余式。非零多项式 $P-G$ 有 $D_1$ 个正根。由于 $P$ 的系数序列至多变号一次，改变 $|\supp G|$ 个系数后至多变号 $1+2|\supp G|$ 次。由笛卡尔符号法则及 $D_1$ 的偶性可得 $|\supp G|\ge D_1/2$。上界为 $D_1$。
+
+当 $i>1$ 时，记 $D=D_i$，$\rho_j=A u+c_j$。对 $p\ge D$ 及 $0\le l<D$，将 $v^p$ 约化后，其余式中 $v^l$ 的系数等于 $(-1)^{D-1-l}$ 乘以钩形分拆 $(p-D+1,1^{D-1-l})$ 所对应的 Schur 多项式在这些根处的值。这由 Wu 和 Yang \cite[(17)--(19)]{wu} 的公式可得，其中取 $n=D$、$k=p$，其文中的 $l$ 对应本文的 $l+1$。为追踪逐次约化中支撑集的变化，我们直接推导这些符号。各幂 $v^p$ 的余式的生成函数为
+\[
+ \frac{1-w^D\prod_j(v-\rho_j)/\prod_j(1-w\rho_j)}{1-wv},
+\]
+这可由代入 $v=1/w$ 时分子为零而得到的整除性，以及在各根处的取值看出。当 $p\ge D$ 时，$v^l$ 的系数（$0\le l<D$）用诸根的初等对称函数与完全齐次对称函数表示为 $\sum_{j=0}^{D-1-l}(-1)^j e_j h_{p-l-j}$。令 $q=D-1-l$。乘以 $(-1)^q$ 后，对于每个次数为 $p-l$ 且恰含 $\nu$ 个不同根的单项式，其系数为
+\[
+ \sum_{j=0}^q(-1)^{q-j}\binom{\nu}j=\binom{\nu-1}q .
+\]
+这个数非负，且在 $\nu=q+1$ 时为正。由于 $p-l\ge q+1$，这种单项式确实存在。代入严格为正的斜率与截距后，$u$ 的零次至 $p-l$ 次的所有幂均出现，系数同具上述符号。
+
+因此，按 $v^l$ 取系数时，约化 $P$ 所得的相应系数是次数为 $t-l$ 的可容许多项式。来自 $p<D$ 的项只能影响其常数项。对不同的 $l$，用更早的纪录方程继续约化后，所得各部分的支撑集仍互不相交。故将归纳所得的界相加即得式 \eqref{eq:F}。因子二只在递推终止时引入一次。
+\end{proof}
+
+在纪录方程中，$v^{D_i-t}$ 的系数（$1\le t\le D_i$）是诸根的一个带符号的初等对称多项式。它是次数为 $t$ 的可容许多项式，其变元为 $u$。在被跳过的变元所对应的方程中，$v^l$ 在多项式 $p_h(v-Au)$ 中的系数各项符号均为 $(-1)^l$，次数为 $D_i-1-l$，变元为 $u$，这是引理~\ref{le:stairs} 的结论。当 $l=0$ 时，加上的 $B_hu$ 与之同号。在首个纪录处 $u=0$，每个这样的系数多项式的常数项都非零，故在此取 $F_0=1$ 是合理的。每个方程再计入一个首项，即得定理~\ref{th:rec} 中的界。
+
+\subsection{压缩求值}
+式 \eqref{eq:F} 定义的函数非降。在分段交界处也如此，因为 $F_i(D_i)$ 是 $D_i$ 个正整数之和。函数值介于一与 $\prod_{j\le i}D_j$ 之间。关于单调函数的近似，参见 Halman \cite[Section 2.1]{halman}，其中采用上近似。本文采用向下舍入。令 $U=\max_iD_i$，$M=\prod_iD_i$，$q=1+\varepsilon/(2s)$。在整数区间 $[0,U]$ 上，从 $G_0=1$ 开始。将 $G_{i-1}$ 代入式 \eqref{eq:F} 的右端，将各输出向下舍入到最近的幂 $q^a$，其中 $a\ge0$ 为整数。由此定义 $G_i$。由正性和归纳法可得
+\[
+ G_i\le F_i\le q^iG_i,\qquad q^s\le e^{\varepsilon/2}\le1+\varepsilon.
+\]
+由同样的交界处检验可知，未舍入的更新值仍然非降。对不超过 $M$ 的每个幂，用二分查找确定未舍入更新值首次达到或超过该幂的自变量值。高于最大值的阈值无需考虑。若多个阈值对应同一断点，仅保留该处达到的最大幂。共有 $O(1+s\log M/\varepsilon)$ 个层级。每次查询更新值只需计算上一层阶梯函数的一个区间和，做法是统计该区间与各常值区间的交集所含的整数个数。用相同的区间和方法计算式 \eqref{eq:W}，以 $G$ 代替 $F$，即可得到 $\widetilde W$。
+
+每次查找需要 $O(1+\log U)$ 次求值。若 $q=p/r$，则可取 $r^k$ 为直至所需最大指数 $k$ 的所有幂的公分母。各和所需的位数为 $O(k\log(pr)+\log(MU)+\log(n+1))$。间距检验只需沿路径对给定的有理数作乘法和加减法，所得数的位长不超过输入的显式描述长度的某个多项式。由此无需枚举各根就得到了所述时间界。对列表中的每个读序，都有
+$\widetilde W/2\le C\le(1+\varepsilon)\widetilde W$，故选序结论成立。定理~\ref{th:rec} 得证。
+
+\section{跳步的代价}
+对二元分支（$b_i=2$）的方程组 \eqref{eq:path} 及整数 $1\le g\le n$，用 $C_{\max}(n,g)$ 表示包括首步在内的所有步均满足 $d_i\le g$ 时的最大代价。记 $H$ 为以比特计的二元熵函数。
+\begin{proposition}\label{pr:gap}
+对所有整数 $1\le g\le n$，令 $D=2^g$，则一致地有
+\[
+ \log C_{\max}(n,g)=nH(\min(D/n,1/2))+O(\log(n+1)).
+\]
+\end{proposition}
+\begin{proof}
+式 \eqref{eq:polys} 中所有多项式的总次数均不超过 $D$，用纪录方程约化不会增大总次数。标准单项式中，各纪录变元的指数均小于相应的 $2^{d_i}$，且不含被跳过的变元。将这些各占 $d_i$ 位的二进制指数串接起来，所得 $n$ 位二进制串的汉明重量不超过总次数。因此，每个多项式的尾部至多有 $\sum_{k\le D}\binom nk$ 项。用最大加数估计该和，相差至多一个因子 $n+1$，再用通常的二项式系数熵界即得上界。
+
+先读入 $1,\ldots,n-g$，再读入 $n$，最后读入被跳过的变元。令 $m=n-g$。当 $m\ge1$ 时，对由单位步组成的前缀，利用帕斯卡恒等式得到
+\[
+ F_m(t)=2\sum_{l=0}^{\min(t-1,m-1)}\binom{m-1}l\qquad(t\ge1).
+\]
+最后一个纪录方程关于其纪录变元的常数项至少贡献 $F_m(D)/2$ 项。当 $D<n$ 时，从每个二进制串中删去固定的 $g+1$ 位，即可将重量不超过 $D$ 的串映为长度为 $m-1$、重量不超过 $D$ 的串，每个像至多有 $2^{g+1}$ 个原像。因此 $\sum_{k=0}^D\binom nk\le 2^{g+1}\sum_{l=0}^D\binom{m-1}l$。其中 $l=D$ 处的加数至多是前一加数的 $n$ 倍（下标超出范围的项取零），且 $2^g<n$。当 $D\ge n$ 时，在同一构造中改取 $g'=\ceil{\log n}\le g$，这里假定 $n$ 充分大。所得下界为 $2^{n-O(\log n)}$。较小的 $n$ 可吸收到误差项中。
+\end{proof}
+
+\paragraph{填边计数}
+判定填边的路径准则 \cite[Lemma 4]{rtl} 在这里可以简化。每个读序都至少需要 $\sum_{i\ge2}(d_i-1)$ 条填边。在相邻两个纪录下标之间，所有内部顶点都先于两个端点被删除。每删除一个内部顶点，其两侧最近的尚存顶点就变为相邻顶点，在路径上增加一条边。各区间的内部互不相交，跨过被删顶点所加的边也互不相同。反过来，每读入一个纪录下标，就立即按下标递减的次序回读它跳过的下标。逆序消元时，从右到左处理各区间，先删除内部顶点，再删除右端点。初始区间从自由端起逐个删除顶点。这样便能达到上述下界，且宽度至多为二。由定理~\ref{th:rec}，这样重排所得的约化基完全相同。
+
+令 $g=\ceil{\log n}$。当 $n$ 充分大时，比较两组纪录下标。早跳序的纪录下标为 $1,g+1,g+2,\ldots,n$，晚跳序的纪录下标为 $1,2,\ldots,n-g,n$。两种序都在跳步后立即回读被跳过的变元。二者的填边数同为 $g-1$，宽度均为二，主次数多重集也相同。在早跳序中，跳步之前只有一个二元分支的纪录变元，因此跳步的代价为 $O(g2^g)$，见式 \eqref{eq:W}。此后各二次步的代价均为 $O(n)$，见式 \eqref{eq:F}，故总代价为 $O(n^2)$。在晚跳序中，令 $m=n-g$，$D=2^g$。由上述帕斯卡求和式，$F_m(t)\le 2^m$ 对一切 $t\ge1$ 成立。由对称性，$F_m(t)\ge 2^{m-1}$ 在 $\ceil{m/2}+1\le t<D$ 时成立。这样的自变量值共有 $\Theta(D)$ 个。由于 $F_m(0)=1$，这 $g-1$ 个被跳过的变元所对应的方程合计有 $\Theta(gD2^m)$ 的贡献计入 $W$，而最后一个纪录方程贡献 $O(D2^m)$。再计入前缀中各二次方程的代价并应用定理~\ref{th:rec}，得到晚跳序的代价为 $\Theta(2^n\log n)$。
+
+\section{单位步与四次方程}
+以下使用方程组 \eqref{eq:binary}。每步的代价为该步的纪录方程与所跳过的 $d_i-1$ 个变元各自对应的方程的总项数。步长至少为二的步称为长步。步长为二时得到一个四次纪录方程，并跳过一个变元，故称这样的步为四次步。
+\Needspace{12\baselineskip}
+\paragraph{连续的单位步}
+若从路径起点开始或紧接在某个长步之后有 $m$ 个连续单位步，则这段单位步的总代价为
+\begin{equation}\label{eq:tail}
+ m^2+O(m).
+\end{equation}
+事实上，当前的二次多项式为
+$v^2-(4u+3)v+4u^2+6u+2$。
+若 $u$ 也有对应的二次方程，则作代换
+$u^2=(4z+3)u-4z^2-6z-2$，
+其中 $z$ 是前一个纪录变元或零。于是 $4u^2+6u+2=16zu+18u-16z^2-24z-6$。若 $z$ 为变元，混合项就会出现。余下关于 $z$ 的平方项与一次项的系数比保持不变，两个系数同时乘以 $-4$。每再代换一次，新出现的一次项和相邻变元的混合项都具有互不相同的单项式及非零系数。到达首个纪录变元或此前的某个长步时，剩余项数有常数上界，因为长步对应的纪录变元的平方已是标准单项式。故这段单位步中第 $j$ 个二次方程有 $2j+O(1)$ 项。
+
+\begin{lemma}\label{le:quartic}
+在长步子序列中，取连续的若干步，设其个数为 $h\ge1$，且步长均为二。在完整的步序列中，它们之间可以有单位步。用 $R_j$ 表示紧接在其中第 $j$ 个长步之前的连续单位步的个数，令 $w_j=h-j+1$。记 $x_+=\max(x,0)$。仅这 $h$ 个纪录方程的代价就至少为
+\begin{equation}\label{eq:lower}
+ \frac13\sum_{j=1}^h w_j(R_j-3)_+^3 .
+\end{equation}
+若这些就是全部长步，则从路径起点直至最后一个长步（含该步）的总代价至多为
+\begin{equation}\label{eq:upper}
+ \sum_{j=1}^h w_j\big(R_j^3/3+O((R_j+1)^2)\big).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+固定第 $l$ 个四次方程，考察它关于纪录变元的零次项系数。对所有满足 $j\le l$ 和 $R_j\ge4$ 的情形，该系数在约化开始时是关于前一纪录变元的四次多项式，且各系数为正。向左约化，直至到达由 $R_j$ 个单位步组成的那一段，对沿途各纪录变元都保留指数零。由引理~\ref{le:prop} 的证明，次数始终为四，因为经过的每个纪录方程的主次数为二或四。
+
+在这段单位步中选三个位置，不选最左端的位置。从右向左考察这段单位步，直至第三个选定位置，在选定位置保留指数一，在其他位置保留指数零。每次作出选择前的次数依次为四、三、二。最后一次选择时，输入为 $P(v)=Av^2+Bv+C$，且 $AB>0$。约化后 $v$ 的系数恰为
+\[
+ P(2u+2)-P(2u+1)=4Au+3A+B.
+\]
+这两项均被保留。排除最左端的位置保证了此时仍有一个变元 $u$，而它的一次幂为标准单项式。最靠右的三个正指数能唯一确定所选位置，进而确定它们所属的那一段。保留的指数不同的约化分支此后始终互不相交，因而其他分支不可能抵消这些项。因此，至少有 $2\binom{(R_j-1)_+}{3}\ge (R_j-3)_+^3/3$ 项出现在第 $l$ 个方程中，来自第 $j$ 段。对 $l$ 求和即得式 \eqref{eq:lower}。若此处只用定理~\ref{th:rec} 中的因子二估计，就会损失首项常数。
+
+为证上界，以 $F$ 和 $F'$ 分别表示连续走 $R$ 个单位步之前和之后的递推函数，设这段单位步紧接在一个四次步之后或从起点开始。最初有 $F(t)\le t+1$，其中 $t<4$。每走一个单位步，将上一步在 $t-1$ 处的函数值加到 $t$ 处的函数值上，这里 $t=2,3,4$，并在自变量取一时将函数值置为二。依次求和可得
+\[
+ F'(2)\le 2R+O(1),\quad F'(3)\le R^2+O(R+1),\quad
+ F'(4)\le F(4)+R^3/3+O((R+1)^2).
+\]
+在随后的四次步中，自变量取四时，函数值增加 $F'(1)+F'(2)+F'(3)$，较小自变量处的函数值重置为 $t+1$。由式 \eqref{eq:W}，这一步连同被跳过的变元在内的代价至多为 $F'(4)+O((R+1)^2)$。前一段连续单位步的代价为 $O((R+1)^2)$，见式 \eqref{eq:tail}。从 $F_0(4)=1$ 开始，来自第 $j$ 段的每一次增量至多计入 $w_j$ 次。这就证明了式 \eqref{eq:upper}。
+\end{proof}
+
+\paragraph{定理~\ref{th:saving} 的构造}
+取 $h=b$ 及 $R_j=\floor{\sqrt{2n/w_j}}$。直至最后一个长步为止的总长度为 $2b+\sum_j R_j=O(\sqrt{nb})=o(n)$。当 $n$ 充分大时，首步为单位步，因此每次跳步后立即回读跳过的下标，总共恰好产生 $b$ 条填边。最后再走 $m=n-2b-\sum_j R_j$ 个单位步。由式 \eqref{eq:tail} 和式 \eqref{eq:upper} 可知，代价至多为
+\begin{equation}\label{eq:construct}
+ n^2+\sum_{j=1}^b (w_j R_j^3/3-2nR_j)+O(nb)
+\end{equation}
+这是因为 $(n-m)^2$ 和 $\sum_j w_j(R_j+1)^2$ 均为 $O(nb)$。对 $w>0$，令 $y=\sqrt{2n/w}$，则
+\begin{equation}\label{eq:min}
+ wr^3/3-2nr=-\frac{4\sqrt2}{3}\frac{n^{3/2}}{\sqrt w}
+                 +\frac{w}{3}(r-y)^2(r+2y).
+\end{equation}
+将 $y$ 向下取整，所增加的代价为 $O(n)$，这一估计对每个 $w\le b$ 都成立。由于 $nb=o(n^{3/2}\sqrt b)$，这就证明了式 \eqref{eq:saving} 中节省项数的下界。
+
+\section{对所有候选读序的估计}
+一次更长的跳步可能代替若干个四次方程，并缩短最后一段连续单位步。下面估计这样一个跳步的左侧至多能有多少个单位步。
+
+\begin{lemma}\label{le:prefix}
+设 $1\le b=o(n)$，且预算取整数值。考虑任意一列满足 $C(\pi)\le n^2+Kn$ 的可行读序，其中 $K>0$ 为固定常数。记 $m$ 为末尾连续单位步的个数，$P$ 为此前所有步的总代价。记 $U$ 为最后一个步长至少为三的步之前的单位步个数。若不存在这样的步，则记为零。于是
+\[
+ n-m=O(\sqrt{nb}),\qquad P=O(n^{3/2}\sqrt b),\qquad U=o(\sqrt{nb}).
+\]
+\end{lemma}
+\begin{proof}
+步长为 $g$ 的首步的代价恰为 $g(2^g+1)$，这是由诸根的正性以及引理~\ref{le:stairs} 在 $u=0$ 时的结论得到的。因此 $g=O(\log n)$。长步至多有 $b+1$ 个，其步长之和至多为 $2b+O(\log n)$。
+
+固定阈值 $a=2$ 或 $3$。在步长至少为 $a$ 的步中，若某一步的步长不小于其后任意一步的步长，就选出这一步，相等时也选取。将所选各步从左到右列出，按非增的步长 $d$ 分组。用 $h_d$ 表示步长为 $d$ 的组中的步数。用 $u_{d,j}$ 表示该组第 $j$ 个所选步之前的区间内的单位步个数。这个区间从上一个所选步之后开始，不论上一个所选步属于哪一组。若此前没有所选步，区间就从起点开始。这些区间覆盖了最后一个步长至少为 $a$ 的步之前的所有单位步。
+
+令 $D=2^d$。任意固定一组正整数 $q_d$，使其满足 $D-q_d+1\ge D/2$，则有
+\begin{equation}\label{eq:paths}
+ 2P\ge\sum_{d\ge a}\sum_{j=1}^{h_d}(h_d-j+1)\binom{u_{d,j}}{q_d}.
+\end{equation}
+事实上，从第 $l$ 个所选纪录方程的零次项系数出发，这里限于步长为 $d$ 的组，且 $l\ge j$。在相应的 $F$ 项中统计路径数，该项见式 \eqref{eq:W}。一直向左保留指数零，直至到达该组的第 $j$ 个区间，因为途经各步的主次数至多为 $D$。区间内部所有步的主次数至多为 $D/2$。否则，该区间内步长达到最大值的最右一步本身也会被选出。在该区间内任选 $q_d$ 个单位步，在所选各步保留指数一，直至最后一次选择为止，在其余各步保留指数零。每次选择之前以及向左到达该处的过程中，当前次数都至少为 $D-q_d+1$，故所需的每条分支都存在。任选一种方式将每条路径延伸到叶节点。最先保留指数一的 $q_d$ 个位置就能确定所选子集。这一计数针对形式路径，即使到达首个纪录变元，递推在 $F_0$ 处终止时也适用。引理~\ref{le:prop} 对这些系数给出的下界引入了式 \eqref{eq:paths} 中的因子二。若首步对应的纪录被选中，其前置区间为空，对右端的贡献为零。
+
+取 $(a,p)=(2,3)$ 或 $(3,5)$，令 $q_a=p$，并令 $q_d=p+2$ 对 $d>a$ 成立。两种情形都满足次数条件。记 $v_{d,j}=(u_{d,j}-d-7)_+$，则
+\[
+ \binom{u_{d,j}}{q_d}\ge c\,d^2v_{d,j}^p
+\]
+其中 $c>0$ 为绝对常数。当 $d=a$ 时，因子 $d^2$ 有界。其余情形下，下降阶乘中多出的两个因子都至少为 $d$，只要 $v_{d,j}>0$。由 Hölder 不等式得到
+\begin{align*}
+ \sum_{d,j}v_{d,j}
+ &\le C P^{1/p}
+ \left(\sum_{d,j} d^{-2/(p-1)}(h_d-j+1)^{-1/(p-1)}\right)^{(p-1)/p}\\
+ &\le C' P^{1/p}
+ \left(\sum_d d^{-2/(p-1)}h_d^{(p-2)/(p-1)}\right)^{(p-1)/p}\\
+ &\le C'' P^{1/p}(b+1)^{(p-2)/p}.
+\end{align*}
+最后一行再次使用 Hölder 不等式，并利用 $\sum_d d^{-2}<\infty$ 及 $\sum_d h_d\le b+1$。减去的各项 $d+7$ 之和为 $O(b+\log n)$。分别应用上述两个估计，并在第一个界中计入长步本身，得到
+\begin{align*}
+ n-m&=O(b+\log n+P^{1/3}b^{1/3}),\\
+ U&=O(b+\log n+P^{1/5}b^{3/5}).
+\end{align*}
+由式 \eqref{eq:tail} 可知 $P\le 2n(n-m)+O(n)$。若 $n-m$ 超过第一个估计中加性界的两倍，则将不等式两边立方后除以 $n-m$，得到 $(n-m)^2=O(nb)$。否则由 $b+\log n=O(\sqrt{nb})$ 也可得到同一结论。将这一结论及由此得到的 $P$ 的界代入第二个估计，得到
+$U=O(b+\log n+n^{3/10}b^{7/10})=o(\sqrt{nb})$。
+\end{proof}
+
+\begin{proof}[定理~\ref{th:saving} 证明的最后一步]
+递增序的代价为 $n^2+O(n)$，见式 \eqref{eq:tail}。将引理~\ref{le:prefix} 应用于任意一列代价至多为 $n^2+O(n)$ 的可行读序，尤其可对每个长度都取最优读序。保留最后一个步长至少为三的步之后的长步，若没有步长至少为三的步，就从起点开始考虑。若不消耗预算的首步本身是四次步，则将其略去。剩余的 $h\le b$ 个长步都是付费四次步。当 $h>0$ 时，取 $R_j,w_j$ 如引理~\ref{le:quartic} 所定义，并令 $\eta_j=(R_j-3)_+$。所有长步的步长之和为 $O(b+\log n)$，而此前未计入的单位步共有 $U$ 个。因此
+\[
+ n-m=\sum_{j=1}^h \eta_j+o(\sqrt{nb}).
+\]
+当 $h=0$ 时，求和均为空和，只用式 \eqref{eq:tail} 即可。当 $h>0$ 时，将式 \eqref{eq:lower} 与式 \eqref{eq:tail} 相加，略去其他代价，得到
+\[
+ C(\pi)\ge n^2+\sum_{j=1}^h(w_j \eta_j^3/3-2n\eta_j)-o(n^{3/2}\sqrt b).
+\]
+应用式 \eqref{eq:min}，将各个为负的最小值的求和项数从 $h$ 增至 $b$。结合式 \eqref{eq:construct} 即得式 \eqref{eq:saving}，因为 $\sum_{w\le b}w^{-1/2}$ 与 $\sqrt b$ 同阶。
+
+当 $b$ 固定时，哪怕只少计一个最小值，所节省的项数也会减少 $n^{3/2}$ 的一个正常数倍。因此，达到节省项数首项的任意读序序列最终都满足 $h=b$。这些步恰好用尽全部预算，不再有其他付费长步。式 \eqref{eq:min} 中各项超出最小值的非负部分都必须为 $o(n^{3/2})$，因此 $\eta_j/\sqrt n\to\sqrt{2/w_j}$，且 $R_j/\sqrt n$ 也有相同极限。对于随路径长度增长的 $b$，这里无需逐项收敛的结论。
+\end{proof}
+
+\begin{proof}[定理~\ref{th:zero} 的证明]
+零填边时，可能的步长序列只有 $g,1,\ldots,1$，且每个这样的序列均可实现。其代价为
+\[
+ g(2^g+1)+(n-g)^2+O(n-g).
+\]
+当 $g=1$ 时，也可以对整段单位步应用式 \eqref{eq:tail}，再减去第一个方程的代价。令 $t=\log n-\log\log n$，其中 $n$ 充分大。取 $g=\floor t$ 得 $n^2-2nt+O(n)$。向左移到 $g=t-v$，其中 $v\ge0$，则比这一基准至少多付出 $2nv-O(n)$ 的代价。向右移到 $g=t+v$，则有 $g2^g\ge c n2^v$，其中 $c>0$ 为绝对常数，而所能节省的项数至多为 $2nv+O(n)$。两种情形下最优解都满足 $v=O(1)$，从而证明了第一个断言。
+
+由零填边的估计和定理~\ref{th:saving} 可知，当 $b=o(n)$ 时，比值趋于一，包括预算序列中既有零值又有正值的情形。否则可沿某个子序列，在起点连续走 $h=\floor{cn}$ 个步长为二的步，最后再以单位步走完剩余路径。这里取充分小的 $0<c<8/17$，使得 $h\le b$。所需填边数为 $h-1$，这里假定 $n$ 充分大。从第二个四次步开始，式 \eqref{eq:F} 在自变量取四时的增量等于 $2+3+4=9$。因此按式 \eqref{eq:W}，前 $h$ 步的代价至多为 $9h^2/2+O(h)$。余下部分的代价为 $(n-2h)^2+O(n)$，见式 \eqref{eq:tail}。沿这一子序列，最优代价与路径长度平方之比的上极限至多为 $1-4c+17c^2/2<1$。
+\end{proof}
+
+\paragraph{结论的适用范围}
+定理~\ref{th:zero} 的阈值刻画了何时能保持首项系数不变，尚未确定填边密度为正时的最优系数。定理~\ref{th:saving} 给出了渐近最优的节省项数，未对每个有限长度给出精确的最优读序。定理~\ref{th:rec} 估计给定读序下的支撑集大小。其位复杂度界适用于求取估计值的过程，无需算法实际写出约化基。
+\Needspace{10\baselineskip}
+\paragraph{形式化验证与人工智能工具的使用}
+Lean 已局部核验递推函数的单调性、条件界的传递、在假设单步舍入界成立时的误差传播、一个选序不等式、最后一次二次多项式差分，以及代价优化中的若干代数恒等式。具体舍入过程、插值论证、约化与路径的对应关系、位复杂度及渐近估计均以本文给出的证明为依据。
+我们在推导定理证明、编写 Lean 代码和撰写本文时使用了生成式人工智能工具。
+
+\small\begin{thebibliography}{9}\setlength{\itemsep}{2pt}
+\bibitem{cp}
+D. Cifuentes and P. A. Parrilo.
+\href{https://doi.org/10.1137/151002666}{Exploiting chordal structure in polynomial ideals: A Gr\"obner bases approach}.
+\emph{SIAM J. Discrete Math.} \textbf{30} (2016), 1534--1570.
+Numbering from \href{https://arxiv.org/abs/1411.1745v2}{arXiv:1411.1745v2}.
+
+\bibitem{ck}
+C. Condrat and P. Kalla.
+\href{https://my.ece.utah.edu/~kalla/papers/tacas07_grobner.pdf\#page=8}{A Gr\"obner basis approach to CNF-formulae preprocessing}.
+\href{https://doi.org/10.1007/978-3-540-71209-1_48}{TACAS 2007}, LNCS 4424, 618--631.
+
+\bibitem{lexgame}
+B. Felszeghy, B. R\'ath and L. R\'onyai.
+\href{https://doi.org/10.1016/j.jsc.2005.11.003}{The lex game and some applications}.
+\emph{J. Symbolic Comput.} \textbf{41} (2006), 663--681.
+Numbering from the \href{https://math.bme.hu/~fbalint/publ/lexgame.pdf}{author version}.
+
+\bibitem{halman}
+N. Halman.
+\href{https://doi.org/10.1016/j.tcs.2016.06.015}{A deterministic fully polynomial time approximation scheme for counting integer knapsack solutions made easy}.
+\emph{Theoret. Comput. Sci.} \textbf{645} (2016), 41--47.
+
+\bibitem{rtl}
+D. J. Rose, R. E. Tarjan and G. S. Lueker.
+\href{https://doi.org/10.1137/0205021}{Algorithmic aspects of vertex elimination on graphs}.
+\emph{SIAM J. Comput.} \textbf{5} (1976), 266--283.
+
+\bibitem{fill}
+J. Zhang.
+Fill budgets and the size of triangular and lexicographic representations.
+\href{https://github.com/ypp6rc46vr-commits/triangular-decomposition-ordering/tree/4de0a3f9c7e3f4a0b5d1ea302db5dd7be1abf2dc/papers/fill-budgets/v06/en}{Preprint, version 6} (2026).
+
+\bibitem{joined}
+J. Zhang.
+How much fill preserves the size of a reduced lexicographic basis on two joined paths?
+Companion manuscript, version 2 (2026).
+\bibitem{bost}
+A. Bostan, M. F. I. Chowdhury, J. van der Hoeven and \'E. Schost.
+\href{https://doi.org/10.1016/j.jsc.2011.08.015}{Homotopy techniques for multiplication modulo triangular sets}.
+\emph{J. Symbolic Comput.} \textbf{46} (2011), 1378--1402.
+Numbering from the \href{https://cs.uwaterloo.ca/~eschost/publications/mul.pdf\#page=9}{author version}.
+\bibitem{wu}
+S. Y. J. Wu and A. L. B. Yang.
+\href{https://doi.org/10.1016/j.laa.2005.04.027}{Division and the Giambelli identity}.
+\emph{Linear Algebra Appl.} \textbf{406} (2005), 301--309.
+Numbering from the \href{https://cfc.nankai.edu.cn/_upload/article/files/51/85/f93474b642b19b7452a2005acc83/55a7274c-f449-40f9-812f-ff189aba7b07.pdf\#page=6}{author version}.
+\end{thebibliography}
+\end{document}
