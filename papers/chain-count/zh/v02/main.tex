@@ -1,0 +1,644 @@
+\PassOptionsToPackage{no-math}{fontspec}\documentclass[UTF8,11pt,a4paper,scheme=plain,fontset=none]{ctexart}
+\usepackage[margin=27mm]{geometry}
+\setmainfont[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]{texgyretermes-regular.otf}\setCJKmainfont[Script={},BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]{FandolSong-Regular.otf}\setCJKsansfont[Script={},BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}\setCJKmonofont[Script={}]{FandolFang-Regular.otf}
+\usepackage{amsmath,amssymb,amsthm,booktabs,needspace}\usepackage{unicode-math}\setmathfont{texgyretermes-math.otf}\ctexset{section/format=\large\sffamily\bfseries,subsection/format=\normalsize\sffamily\bfseries}
+\usepackage{xcolor}\usepackage{etoolbox}\AtBeginEnvironment{thebibliography}{\raggedright}
+\definecolor{ink}{HTML}{134F60}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={在原坐标下需要多少条三角链？},pdfauthor={Jiming Zhang}}\renewcommand{\abstractname}{摘\quad 要}\renewcommand{\refname}{参考文献}\renewcommand{\proofname}{证明}\renewcommand{\figurename}{图}\theoremstyle{definition}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\E}{\mathcal E}
+\newcommand{\F}{\mathcal F}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\RP}{\mathsf{RP}}
+\newcommand{\PP}{\mathsf{P}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\opt}{\operatorname{OPT}}
+\raggedbottom\setlength{\emergencystretch}{2em}\setlength{\parskip}{1pt plus 1pt}\setlength{\parindent}{2em}\linespread{1.20}
+\title{\bfseries\Large 在原坐标下需要多少条三角链？}
+\author{Jiming Zhang}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+给定有限个有理点的消失理想，将它表示为若干条首一三角链各自生成的理想之交。我们求所需的最少链数。不同分支可以交叠，多项式次数不限，只允许对原坐标重新排序。考虑 $n$ 个彼此独立的变元对，每对都满足 $(X+Y)^2=(X-Y)^2=4$。无论指定哪一个共同读序，最少链数均为 $\Theta((3/2)^n)$。若可选用至多两个完整读序，则最少链数在偶数情形下为 $2^s$（$n=2s$），在奇数情形下为 $\lceil4\cdot2^s/3\rceil$（$n=2s+1$）。不限读序时，最少链数为 $(1+o(1))(4/3)^n$。以允许使用的读序数的对数为参数，在宽度为 $\sqrt n$ 的整个过渡窗口内，我们给出了最少链数与上述渐近尺度之比的极限。只要允许至少两个读序，且允许使用的读序数的指数增长率有极限，熵下界与覆盖构造就能精确确定最少链数的极限指数。下界允许各变元对的坐标交错排列，每一步可选的后继值也可以依赖此前的全部取值。对另一族稀疏二次方程组，我们用布尔公式的可满足性确定最少链数。特别地，给定两条点集不交、读序相同且主次数逐项相同的链，判定是否存在某个读序，使它们可以合并为一条链，是 $\coNP$-困难的。对每个固定的 $0<\varepsilon<1$，若能在多项式时间内以双侧因子 $2^{m^{1-\varepsilon}}$ 估计含 $m$ 个变元的方程组的最少链数，则 $\PP=\NP$。
+\end{abstract}
+
+\section{显式分支的计数}
+
+有了三角表示，就可以每次求解一个一元方程，逐步扩充部分解。若同时存储多个这样的表示，采用共同的变元序，就能让表中各分支的前 $i$ 个坐标都指向相同的变元。这个要求会迫使我们增加多少个分支？即使输入的每个连通分量只涉及两个变元，增加的分支数也可能是指数级的。
+
+在多项式环 $\Q[x_1,\ldots,x_m]$ 中考虑这一问题，其中 $m\ge1$。设 $S\subset\Q^m$ 为非空有限集，消失理想为 $I(S)$。称变元的一个排列 $v_1,\ldots,v_m$ 为\emph{读序}。在此读序下，一条三角链由依次选取的多项式组成。从 $\Q[v_1,\ldots,v_i]$ 中选一个关于 $v_i$ 首一且次数为正的多项式，作为第 $i$ 步唯一的方程左端。我们希望以尽可能少的链 $T_j$ 满足
+\begin{equation}\label{eq:ideal}
+ I(S)=\bigcap_{j=1}^L (T_j).
+\end{equation}
+目标是最小化 $L$，不对次数或系数大小另行计费。不同分支的点集可以有交集。每条分支都使用一个完整的读序，且在读取任何坐标值之前就要确定该序。不允许引入新坐标、附加筛选条件或在同一分支内改变读序。
+
+\paragraph{规范分解的分支数为何未必最少}
+设平面点集按第一坐标投影得到的三个纤维的大小依次为 $1,2,3$。按纤维大小分类会得到三部分。也可以从第一和第三个纤维中各取一点组成一部分，把第二个纤维中的两点与第三个纤维余下的两点合为另一部分。这两部分各自都能在给定读序下用一条三角链表示。若只用一条链，纤维大小就必须相同。可见，即使要求分支互不相交，规范分解的分支数也可能超过最小值。
+
+Poteaux 和 Schost \cite[P1, Theorem~1 and \S4]{ps} 计算目标读序下的规范等投影划分，其适用范围包括由三角集给出的并集。他们对输入的要求是，每个多项式关于任一先前变元的次数都严格小于该变元对应的主次数。本文的首一链允许系数尚未约化。第~\ref{sec:hard} 节说明如何转换。他们的代数运算次数界依赖于输入各三角集的次数之和，而这一总和可能随稀疏描述长度呈指数增长。我们既问列表的最小长度是多少，也问从紧凑输入判定能否用短列表表示有多难。显式列表本身可能远大于共享表示。例如，Cifuentes 和 Parrilo \cite[Example~1.1]{net} 给出一个小型弦网络，所编码的三角集个数是一个斐波那契数。本文所界定的是显式列表的最小长度，不能由此推出网络规模或求解器运行时间的相应下界。
+
+\paragraph{共用读序的代价}
+用 $P$ 表示下列方程确定的四点集。
+\begin{equation}\label{eq:pair}
+ (X+Y)^2=4,\qquad (X-Y)^2=4 .
+\end{equation}
+两个线性形式线性无关，故商环同构于四个 $\Q$ 的直积。对正整数 $n,K$，在 $P^n$ 上令 $C(n,K)$ 表示满足式~\eqref{eq:ideal} 且使用至多 $K$ 个不同读序的列表的最小长度。读序可以自选。另用 $C_\pi=C_\pi(P^n)$ 表示预先指定共同读序 $\pi$ 时的最小值。凡记作 $\log$ 的对数均以二为底。令
+\[
+ H(t)=-t\log t-(1-t)\log(1-t),\qquad R_* = 1-H(1/3),
+\]
+其中约定 $0\log 0=0$。对 $0\le R\le1$，取 $\delta_R\in[0,1/2]$ 使得 $H(\delta_R)=1-R$。定义
+\[
+ F(R)=\begin{cases}
+ R+\delta_R & 0\le R\le R_*,\\
+ \log(4/3) & R_*\le R\le1.
+ \end{cases}
+\]
+
+\begin{theorem}\label{th:orders}
+任意指定共同读序 $\pi$，则在 $P^n$ 上的最少链数 $C_\pi$ 满足
+\begin{equation}\label{eq:one}
+ (3/2)^n \le C_\pi \le \floor{2(3/2)^n-1}.
+\end{equation}
+允许使用至多两个读序时，有
+\begin{equation}\label{eq:two}
+ \begin{aligned}
+  C(2s,2)&=2^s &&(s\ge1),\\
+  C(2s+1,2)&=\ceil{4\cdot2^s/3} &&(s\ge0).
+ \end{aligned}
+\end{equation}
+对任意指定的一对读序，式~\eqref{eq:two} 的右端都是下界。适当选取这两个读序可以取到等号。对每个 $K\ge1$，有
+\[
+ \log C(n,K)\ge n F\bigl(\min\{1,(\log K)/n\}\bigr).
+\]
+若最终有 $K_n\ge2$，且 $\min\{1,(\log K_n)/n\}\to R$，则
+\begin{equation}\label{eq:rate}
+ \lim_{n\to\infty}\frac{\log C(n,K_n)}{n}=F(R).
+\end{equation}
+令 $\Phi$ 为标准正态分布函数。若
+$(\log K_n-nR_*)/\sqrt n\to s\in[-\infty,\infty]$，则
+\begin{equation}\label{eq:window}
+ \frac{C(n,K_n)}{(4/3)^n}\longrightarrow\frac{1}{\Phi(3s/\sqrt2)}
+\end{equation}
+其中约定 $1/0=+\infty$。若 $\liminf_n(\log K_n)/n>R_*$，则该比值为 $1+O(2^{-cn})$，其中 $c>0$ 为某个常数。
+\end{theorem}
+
+\needspace{6\baselineskip}取一个先读完所有 $X$ 坐标再读所有 $Y$ 坐标的序，另一个序按相反的次序读取这两组坐标，就能达到式~\eqref{eq:two} 的上界。对任何最终允许两个读序的次指数预算，指数均为 $1/2$。若预算为一，指数则为 $\log(3/2)$。每对变元只需以 $R_*\simeq 0.0817$ 比特的速率选择读序，就能达到不限制读序数时的指数。当 $K_n=\ceil{2^{nR_*}}$ 时，式~\eqref{eq:window} 中的极限比值为二。单一读序下的最少链数与不限读序时的最少链数之比为 $(9/8)^{n+o(n)}$。只有一对变元时，两个整数最小值都是二。
+
+在变元相互作用图中，两个不同变元若同时出现在某个输入方程中，就在它们之间连边。这里的图是一个匹配。每次删除一个顶点时，其余下的邻点构成团，所以每个排列都是完美消元序，特别是每个读序的反序也是如此。因此，上述差距出现在填边数完全相同的读序之间。
+
+\paragraph{全文安排}
+第~\ref{sec:product} 节把问题转化为覆盖问题，并给出所需的乘积法则。第~\ref{sec:pair} 节与第~\ref{sec:trade} 节证明定理~\ref{th:orders}。第~\ref{sec:eight} 节给出即使允许各分支分别选序也无法减少分支数的例子。第~\ref{sec:hard} 节利用同一个规模界，从妨碍两条链合并的局部条件出发，导出最少链数的精确公式以及数值估计的间隙。
+
+\section{从理想到直积的覆盖}\label{sec:product}
+
+给定读序 $\pi$，记 $\E_\pi(S)$ 为满足以下条件的非空集合 $E$ 所成的族，即它们均为 $S$ 的子集，且在该读序下为\emph{等投影集}。具体而言，在第 $i$ 步，长度为 $i-1$ 且在 $E$ 中实际出现的每个前缀，其下一坐标都有相同数目 $e_i$ 的不同取值，取值本身则可随前缀而异。称 $(e_1,\ldots,e_m)$ 为分叉数列。对 $E$ 中实际出现的每个长度为 $i$ 的前缀，恰有 $\prod_{j>i}e_j$ 种延拓落在 $E$ 中。记 $\E_*(S)=\bigcup_\pi\E_\pi(S)$。
+
+\begin{lemma}[等投影性判据]\label{le:criterion}
+对每个允许的读序，\eqref{eq:ideal} 中单个分支的点集恰为 $\E_\pi(S)$ 的成员，其分叉数列由各步的主次数依次给出。当每个分支都生成相应点集的消失理想时，等式~\eqref{eq:ideal} 等价于用这些集合覆盖 $S$。
+\end{lemma}
+\begin{proof}
+单链的这一刻画由 Aubry 和 Valibouze \cite[Proposition~4.3 and Theorem~4.5]{av} 给出。这里写出证明，以说明为何无须另对分支施加可分性假设。
+
+每个分支理想都包含 $I(S)$。由中国剩余定理，输入理想的商环为 $\Q^S$，这一乘积环的任一商环都是由某个点子集 $E$ 索引的乘积环。因此分支理想等于 $I(E)$。依次用主次数为 $e_i$ 的首一多项式作除法，可得商环的一组基，即各变元指数分别小于相应主次数的单项式。特别地，$\abs E=\prod_i e_i>0$。每个实际出现的前缀至多有 $e_i$ 个后继。只要有一处严格少于此数，叶子总数便会小于 $\prod_i e_i$。因此各处后继数都恰达上界，且在实际出现的前缀处特化所得的一元多项式均无重根。
+
+反过来，对等投影集的每个前缀，按下一坐标的各个不同取值构造相应首一线性因子的乘积。在有理前缀组成的有限集上对各系数分别插值。例如，要构造仅在某个指定前缀取一、在其余前缀取零的多项式，可对其余每个前缀选取一个与指定前缀不同的坐标，在该坐标上取一个归一化的线性因子，再将这些因子相乘。所得链在 $E$ 上消失，而按上文计算的商环维数等于 $\abs E$，故两理想相等。最后，这些理想的交对应于其点集的并，结论得证。任一符合条件的分支都可用单点集补成一个覆盖。
+\end{proof}
+
+\paragraph{模型的适用范围。}
+若改用零维正则链的饱和理想，且每个坐标对应一个方程、每个初式模此前的饱和理想均为非零因子，则各最小值不变。事实上，由归纳法，此前的商环是有限维的，因而乘以该初式是双射。将方程乘以初式的逆元的一个代表元，再模此前各式将首项系数化为一。这样得到的理想不变，且此前的初式在后续商环中仍为单位，故饱和运算不再改变理想。这就是通常的首一化方法 \cite[author manuscript, \S2.1, Lemma~1]{dahan}。该方法不保证稀疏性。
+
+若只要求零点集的并正确且允许重根，则任一读序下只需一条链。在每一层取最大的后继数，对较短的纤维，在插值前重复其中一个根即可。此外，若允许线性变换坐标，则可在有限多个使两点取值相同的超平面之外选取一个非零有理线性形式，以分离各点。将它补成一组坐标，取以其各个取值为根的无平方因子多项式，再将其他坐标分别插值为它的函数。这两种放宽都消除了本文研究的障碍。例如，对 \eqref{eq:pair} 中的四个点，多项式 $X(X^2-4)$ 和 $Y^2-(4-X^2)$ 给出正确的零点集。在 $X=\pm2$ 时，后者有重根 $Y=0$。所得商环的维数为六，而输入理想的商环维数为四。相关论文 \cite{cube,arity} 在研究主次数峰值或各层主次数之和的峰值时允许重根。\eqref{eq:ideal} 中的最小值刻画同一组坐标的另一种性质。
+
+\subsection{带权乘积法则}
+
+直积上的分支本身未必是直积。例如，在 $\{0,1\}^2$ 上，对角线的分叉数列为 $(2,1)$，第二步的取值取决于第一步。为在允许这种自由度的情况下仍能给出单个分支的界，给每个点赋予非负权 $w$，令
+\[
+ M_\pi(S,w)=\max_{E\in\E_\pi(S)}\sum_{x\in E}w(x).
+\]
+单位权时记为 $M_\pi(S)$，并令 $M(S)=\max_\pi M_\pi(S)$。
+
+\needspace{9\baselineskip}\begin{lemma}\label{le:product}
+设 $S=\prod_{j=1}^n S_j$ 的各坐标块互不相交，$\pi_j$ 为任意读序 $\pi$ 在第 $j$ 块上的限制。给定非负点权，令 $w(x)=\prod_j w_j(x_j)$，其中 $x_j$ 表示点在第 $j$ 块上的全部坐标。则
+\begin{equation}\label{eq:product}
+ M_\pi(S,w)=\prod_j M_{\pi_j}(S_j,w_j).
+\end{equation}
+特别地，$M(S)=\prod_j M(S_j)$。
+\end{lemma}
+\begin{proof}
+固定一个拟采用的正整数分叉数列及其在各块上的子列。对每个前缀，考察是否存在符合剩余分叉数列的子树。若存在，则记录其叶子权重之和的最大可能值。叶子均可行，值为其给定权重。若某节点需要 $d$ 个子节点，则该节点可行当且仅当至少有 $d$ 个子节点可行。此时该节点的值为可行子节点中最大的 $d$ 个值之和。不可行与可行但值为零这两种情形须加以区分。
+
+一个全局前缀在每块中都指定一个前缀。由逆向归纳可知，全局前缀可行当且仅当所有局部前缀均可行，此时它的值为各局部值的乘积。该结论在叶子处成立。当某一步位于第 $j$ 块时，其他各块的前缀及剩余分叉数列均不变。只要其中一块不可行，所有子节点便都不可行。否则，可行子节点恰好对应于第 $j$ 块中的可行选择。其值等于相应的局部值乘以来自其他各块的同一个非负因子。取最大的 $d$ 个值求和与乘以该因子可以交换次序，即使因子为零也成立。
+
+在根节点处，任意一组可行的局部分叉数列均可按 $\pi$ 交错排列。对分叉数列取最大值即得 \eqref{eq:product}。将各块的最优局部读序依次拼接，便得最后一个结论。
+\end{proof}
+
+\paragraph{由已有乘积论证得到的两种证明。}
+对单位权，结论可直接由 Felszeghy、R\'ath 和 R\'onyai 的字典序博弈 \cite[Corollary~8(i)]{lex} 得出。在字典序 $v_m>\cdots>v_1$ 下，单项式 $\prod_i v_i^{e_i-1}$ 是 $I(S)$ 的标准单项式，当且仅当分叉数列 $(e_i)$ 可行。事实上，他们的递推要求第一坐标至少有 $e_1$ 个取值，使余下的单项式在相应纤维上为标准单项式。迭代便得到上述判据。由于不同块的首单项式互素，各块 Gr\"obner 基的并构成各扩张理想之和的一组 Gr\"obner 基。由坐标环的乘积描述，这个和就是 $I(S)$。因此，各块的标准单项式相乘即得整体的标准单项式。
+
+带权递推也是 Goldreich 的单证明者乘积论证 \cite[Claim~3.2 and Lemma~4]{gold} 的一个实例。为在有限情形下作此对照，将不同的局部树及其深度编码为同一验证者的输入，用有限的可行性表指定合法子树。固定可行的分叉数列后，证明者选取 $d$ 个可行子节点，验证者从中均匀选取一个。非法选择可用某个固定的合法选择替代。在叶子处，接受概率为该叶子的权重除以一个正的权重上界。因此，确定性策略的接受概率等于其叶子权重之和除以由该上界和各步分叉数共同构成的乘积。通过插入空步使各块同步，从而允许联合策略利用完整历史。各块的验证者使用相互独立的随机性。只有所有块均接受时才联合接受。最优概率的乘积法则给出相同的分解。若只用有限次公平抛币，可将可选项数向上补至最近的二次幂，均匀抽取，抽到多余的选项即拒绝。这只会改变公共分母。再用二进有理数逼近归一化的叶子权重即可。有限多个连续函数的最大值仍连续。引理~\ref{le:product} 直接在树上计算，无须对策略施加任何计算性假设。
+
+\subsection{分数覆盖与整数覆盖}
+
+对 $a=\pi$ 或 $*$，记 $C_a(S)$ 为用 $\E_a(S)$ 中的集合覆盖所需的最少集合数。记 $f_a(S)$ 为分数覆盖数
+\[
+ \min\left\{\sum_{E\in\E_a(S)} z_E:
+ z_E\ge0,\quad \sum_{E\ni x} z_E\ge1\quad(x\in S)\right\}.
+\]
+其有限线性规划对偶是在每个允许集合上的总权重均不超过一的条件下，最大化所有非负点权之和。单点集保证覆盖问题可行且对偶问题有界。对两个目标分别用下标 $\mathrm{same}$ 表示在所有单一共同读序中取最小值。
+
+\begin{proposition}\label{pr:cover}
+对引理~\ref{le:product} 中的各块，有
+\[
+ f_\pi(S)=\prod_j f_{\pi_j}(S_j),\qquad
+ f_*(S)=\prod_j f_*(S_j),\qquad
+ f_{\mathrm{same}}(S)=\prod_j f_{\mathrm{same}}(S_j).
+\]
+对上述每种 $a$ 的取法，都有
+\begin{equation}\label{eq:round}
+ f_a(S)\le C_a(S)\le\ceil{(1+\ln\abs S)f_a(S)}.
+\end{equation}
+因此，对固定的块 $B$ 及 $a\in\{*,\mathrm{same}\}$，有
+$\lim_{n\to\infty} C_a(B^n)^{1/n}=f_a(B)$。
+\end{proposition}
+\begin{proof}
+对通常的超图直积，分数覆盖的乘积法则与渐近覆盖法则是经典结果 \cite[2008 PDF, Theorems~1.6.1--1.6.2]{su}。这里，将各局部覆盖的系数相乘，所得乘积仍给出可行的分数覆盖。若读序固定，则将局部链交错排列。若读序不限，则对每个乘积集合分别拼接所选的局部读序。为证明反向不等式，取各局部最优对偶权重的乘积。由引理~\ref{le:product}，即使在非直积分支上，这些权重也可行。读序不限时，每个局部对偶解对所有局部读序同时可行，故该论证适用于实际采用的每个全局读序。若要求共同读序，则对固定读序的等式按各块独立选取的限制读序取最小值。
+
+舍入时，按最优覆盖给出的概率 $z_E/f_a$ 独立抽取集合。若要求共同读序，则先固定一个使分数覆盖数最小的读序。采用 \eqref{eq:round} 中的抽取次数，每个点未被覆盖的概率至多为 $e^{-1}/\abs S$。未被覆盖的点数的期望小于一。松弛约束即得下界，对两端开相应次方再取极限即得所述公式。
+\end{proof}
+
+这一论证只对分数覆盖问题确立了乘法性。它也说明，仅对限用乘积集合的覆盖给出下界还不够。
+
+\section{匹配上的单一读序与不限读序}\label{sec:pair}
+
+\Needspace{7\baselineskip}$P$ 的各点为 $(\pm2,0),(0,\pm2)$。在给定的一块中，记先读的坐标为 $U$，后读的坐标为 $V$。将四个点分为三类，分别用下列三个字母表示
+\[
+ D=\{(-2,0),(2,0)\},\qquad A=\{(0,-2)\},\qquad B=\{(0,2)\}
+\]
+这里使用的是 $(U,V)$ 坐标。若局部分支在第二步有两个后继，则它只能使用 $A\cup B$。若第二步只有一个后继，则它至多可取 $D$ 中的两个点以及 $A,B$ 中的一个点。因此，将权重 $1/4$ 赋给 $D$ 中每个点，将权重 $1/2$ 赋给其余每个点，就得到可行的对偶解。反过来，任取两个字母所得的三种并集均可用作分支。给每个并集赋予系数 $1/2$，每个点的总覆盖量恰为一。故分数覆盖数为 $3/2$。
+
+若两个读序均可选，则每个三点子集均可作分支，而全集不可。给每个点赋权 $1/3$，给每个三点集赋予系数 $1/3$，便得 $f_*(P)=4/3$。由命题~\ref{pr:cover} 即可推出 \eqref{eq:one} 中的下界以及以下双边估计
+\begin{equation}\label{eq:free}
+ (4/3)^n\le C_*(P^n)\le \ceil{(1+n\ln4)(4/3)^n}.
+\end{equation}
+如前所述，对单个坐标对，两种情形下都只需两个集合。不限读序时的指数上界还可通过将这四个点与 $\mathbb Z/4\mathbb Z$ 对应起来得到。在这种标号下，每个三点集都是 $\{0,1,2\}$ 的平移。将 Bollob\'as、Janson 和 Riordan 的覆盖界 \cite[Corollary~3.2]{bjr} 应用于该集合的 $n$ 重直积盒，所需平移数至多为 $(4/3)^n(1+n\ln3)$。对每个平移所得的盒，可为各三点集选择适当的先后次序，从而分别确定读序。
+
+\paragraph{对每个固定读序给出更紧的上界。}
+Kuang 和 Wang 在一篇预印本 \cite[Theorem~1.2]{kw} 中给出了用至多 $2(3/2)^n-1$ 个盒覆盖三元立方体的构造，每个盒在每个坐标上允许两个字母。Barnes 和 Jaffe 的预印本 \cite[Theorem~1.1]{bj} 在取 $q=3$ 时也给出常数因子内的界，因为 $\mathbb Z/3\mathbb Z$ 的每个二元子集都是 $\{0,1\}$ 的平移。为得到上述显式界，下面回顾 Kuang 和 Wang 的论证 \cite[Lemmas~2.1--2.2 and \S3]{kw}。
+
+将三个字母标为 $0,1,2$，在 $n$ 个位置上取一个简单图。对每个子集 $F$，若由它诱导的子图中各顶点的度数均为偶数，则构造一个盒，在 $F$ 上禁用字母零。在 $F$ 外，若某位置在 $F$ 中的邻点数为奇数，则禁用一，若为偶数，则禁用二。要覆盖一个给定的词，将邻接矩阵限制到该词中字母非零的位置，记所得矩阵为 $A_0$。在此限制集上，令 $b$ 为字母二所在位置的指示向量。在 $\mathbb F_2$ 上求解
+\[
+ (A_0+\operatorname{diag} b)z=b .
+\]
+事实上，该对称矩阵的任一核向量 $y$ 均满足 $b^\top y=0$。将 $y$ 代入该矩阵的二次型，利用 $A_0$ 是交错矩阵这一点即可得到此式。故 $b$ 在该矩阵的像中。令 $F$ 为 $z$ 的支撑，则其诱导子图中各顶点度数均为偶数。对 $F$ 外的位置，若词中对应的字母为一，则该位置在此支撑中有偶数个邻点，若为二，则有奇数个邻点，故该盒包含此词。若图中各条可能的边独立地以二分之一的概率出现，则对大小为 $s$ 且 $s>0$ 的固定集合，其诱导子图中各顶点度数均为偶数的概率为 $2^{1-s}$。在该集合内，先揭示除一棵生成星形树的边之外的所有边。各叶子度数的奇偶性唯一确定余下各边是否出现，此时中心的度数也为偶数。盒数的期望为 $1+\sum_{s=1}^n\binom ns2^{1-s}=2(3/2)^n-1$。
+
+\needspace{10\baselineskip}在给定读序确定的从 $P^n$ 到字母串的映射下，取每个盒的原像。对每一块，将下列多项式分别置为零。
+\[
+\begin{array}{c|cc}
+ \text{字母}&\text{第一式}&\text{第二式}\\ \hline
+ A,B & U & V^2-4\\
+ D,A & U(U^2-4)& V+2(1-U^2/4)\\
+ D,B & U(U^2-4)& V-2(1-U^2/4)
+\end{array}
+\]
+每行中的第一个多项式只有单根，将其任一根代入第二个多项式后，所得多项式也只有单根。代入可得，解集恰为表中所示的并集。将各链交错排列便得到整个原像，因此上述盒覆盖证明了 \eqref{eq:one} 中的上界。每个这样的分支所含的项数均为线性量级。这里无须反过来将任意分支都对应到盒。特别地，盒覆盖的更精细下界未必能推广到分支覆盖。仅用初等舍入估计 \eqref{eq:round} 就足以得到共同读序下的指数。
+
+给每个坐标平移一个有理常数，通过双向代换可知，各种情形下的链数和分叉数列均保持不变。上述构造中每个方程的项数仍有常数上界。当平移量一致有界时，各系数的绝对值也一致有界，但二次项 $U^2$ 在 $(U-a)((U-a)^2-4)$ 中的系数为 $-3a$。即使有理平移量有界，其分母所需的位数仍可任意大。
+
+\section{多少个读序就够了？}\label{sec:trade}
+
+将 $P^n$ 中的一个点编码为一个方向串 $u\in\{0,1\}^n$ 和 $n$ 个符号。一个坐标对的方向为零表示 $X$ 非零，方向为一表示 $Y$ 非零。每个完整读序都有一个中心 $v$，若 $X$ 先于 $Y$，则相应位为零，否则为一。当 $u_i=v_i$ 时，第 $i$ 对中先读的坐标携带符号，后读的坐标为零。失配时，先读的坐标为零，后读的坐标携带符号。每个读序都有唯一的中心，但不同的交错排列可以具有相同的中心。
+
+\begin{lemma}\label{le:ball}
+对每个中心 $v$ 和整数 $0\le d\le n$，用一个读序和至多 $2^d$ 条链即可覆盖所有汉明距离满足 $\dist(u,v)\le d$ 的点。这些链也可能包含球外的点。
+\end{lemma}
+\begin{proof}
+依次读取各对坐标，每对内部的先后次序由 $v$ 确定。用长度为 $d$ 的符号串给各分支编号。每对中先读的坐标都有三个后继 $-2,0,2$。若读到非零值，则规定下一坐标为零。若读到零，则规定下一坐标为分支符号串第 $j$ 位的符号乘以二，其中本次失配是迄今第 $j$ 次失配。缺省值取 $+2$，用于 $j>d$ 的情形。前缀确定 $j$，故每对坐标的分叉数列为 $(3,1)$。所有叶子均属于 $P^n$。对球内任一点，依次记下其失配位置的符号，再任意填充未用的位置，即得到包含该点的分支。应用引理~\ref{le:criterion} 即得结论。
+\end{proof}
+
+引理~\ref{le:ball} 中的计数允许系数作为此前各变元的多项式展开后规模很大。若要使每条链仅含 $O(n)$ 项，可在每对坐标上独立地以相同概率指定正、负两种失配符号，不考虑其他坐标对。这样便用到了第~\ref{sec:pair} 节的局部三点集。球内每个点被覆盖的概率至少为 $2^{-d}$。由并集界可知，独立抽取 $\ceil{(1+n\ln4)2^d}$ 个分支就足够了。此替代方案保留下文的指数，但不能给出 \eqref{eq:two} 中的精确计数。
+
+\subsection{读序数增长时的速率}
+
+这一覆盖计算在可满足性问题的局部搜索中有直接先例。Dantsin 等人\ \cite[after Lemma~3, Corollary~1 and \S4]{dan} 采用互补的球心，并优化球数与每个球的代价之积。若每个球的代价为 $2^{\delta n}$，则所得指数为 $1-H(\delta)+\delta$，在 $\delta=1/3$ 时达到最小值。这里，引理~\ref{le:ball} 用链数给出了这一代价。为证明反向不等式，还须处理所覆盖的方向远远超出一个球的链。例如，只要在每处失配时都规定取正号，单个分支就能与每个方向相交。
+
+若两个球的球心互补，半径均为非负整数且和为 $n-1$，则这两个球覆盖整个立方体。因此，取半径 $\floor{n/2}$ 和 $\floor{(n-1)/2}$，由引理~\ref{le:ball} 可知，速率的上界为 $1/2$，对应于 $R=0$。下文将联合分配符号，并与分别应用该引理所得的两个球各自的链数上界之和比较。至少有两对坐标时，联合分配严格改进这一有限规模的上界。只有一对坐标时，两个上界均为二。对更大的 $R$，令
+\[
+ V(n,d)=\sum_{j=0}^d\binom nj .
+\]
+采用文献 \cite[Lemma~4]{dan} 的方法，本文独立均匀抽取
+$\ceil{(1+n\ln2)2^n/V(n,d)}$ 个球心。这里的样本数由本文选定。任一方向未被覆盖的概率至多为 $e^{-1}2^{-n}$，故存在能覆盖全部方向的这样一组球心。当 $d=\floor{\delta n}$ 且 $0<\delta<1/2$ 固定时，考察最大项并应用 Stirling 公式可得
+$V(n,d)=2^{nH(\delta)+o(n)}$。
+
+对 $0<R\le R_*$，取 $\delta_R<\delta<1/2$。严格不等式 $1-H(\delta)<R$ 保证当 $n$ 充分大时，球心数不超过预算。对每个球心应用引理~\ref{le:ball}，得到速率上界 $1-H(\delta)+\delta$。令 $\delta$ 递减趋于 $\delta_R$。对 $R>R_*$，取 $\delta=1/3$。由于 $H(1/3)=\log 3-2/3$，两个公式在 $R_*$ 处一致。这些都是存在性论证，无须给出寻找最优码的高效算法。
+
+\subsection{适用于任意读序预算的熵界}
+
+取一个最优覆盖，并固定每个分支的读序。对每个分支，令 $J$ 为后读的坐标有两个后继的那些坐标对所成的集合。该集合由分支的分叉数列决定。先读的坐标若非零，后读的坐标便只能取唯一的值，因此 $J$ 中的每一对在整个分支上都必然失配。在 $J$ 之外，后读坐标的值由读到它时已有的前缀唯一确定。
+
+令 $Z$ 为从 $P^n$ 中均匀抽取的点，按任一固定规则将其分配给包含它的一个分支 $M$。记随机方向串为 $U$，该分支的中心为 $V$，失配串为 $D=U\oplus V$（此处的局部记号）。以 $\mathsf H$ 表示 Shannon 熵，保留 $H$ 表示二元熵。令
+\[
+ r=\min\{1,(\log K)/n\},\qquad q=\frac1n\sum_{i=1}^n\Pr(D_i=1).
+\]
+即使所分配的中心依赖于全部符号，也有 $\mathsf H(V)\le nr$，因为至多出现 $K$ 个中心，且每个中心都是长度为 $n$ 的二元串。由次可加性和凹性得
+\[
+ n(1-r)\le\mathsf H(U\mid V)=\mathsf H(D\mid V)
+ \le\mathsf H(D)\le nH(q).
+\]
+因此 $q\ge\delta_r$。这一步在读序预算中只计入中心。具有同一中心的不同分支可以有不同的集合 $J$。
+
+这里，$Z$ 包含各对坐标的方向和相互独立的符号。给定 $M$，在 $W_i$ 中，对 $i\in J$ 记录后读坐标的符号，对 $i\notin J$ 记录先读坐标的值。由 $M,W$ 可按实际交错的读序恢复 $Z$。对 $J$ 中的坐标对，先读的值为零。对 $J$ 外的坐标对，可在当前已达到的前缀处利用完整分支恢复后读的值。整个论证无须假定分配给一个分支的点集是等投影集。
+
+在具有正概率的事件 $M=a$ 下，令 $x=\Pr(D_i=1\mid M=a)$。在 $J$ 外，先读的值以概率 $x$ 为零，否则至多携带一比特的符号信息，故熵至多为 $H(x)+1-x$。在 $J$ 内，有 $x=1$，且熵至多为一。以下凹函数是这两个界的共同上界
+\[
+ g(x)=\begin{cases}
+ H(x)+1-x & 0\le x\le1/2,\\
+ 2-x & 1/2\le x\le1 .
+ \end{cases}
+\]
+事实上，$H(x)\le1$，且两段在接合处的导数均为 $-1$。对分支和位置取平均，得
+\[
+ 2n=\mathsf H(Z)\le\mathsf H(M)+\mathsf H(W\mid M)
+ \le \log C(n,K)+ng(q).
+\]
+函数 $g$ 的最大值为 $\log 3$，在 $1/3$ 处取得，此后 $g$ 递减。因此 $2-g(q)\ge 2-g(\max\{1/3,\delta_r\})=F(r)$。这就证明了有限规模的界，再由连续性得到 \eqref{eq:rate} 中的速率下界。在 $K=1$ 时，熵界只给出 $n/2$ 比特，弱于 \eqref{eq:one}。
+
+\paragraph{单字母情形的对照。}
+Permuter 和 Weissman \cite[eqs.~(28)--(29)]{pw} 研究了带动作的近无损编码速率最小化问题。Kittichokechai、Oechtering 和 Skoglund \cite[Corollary~3]{kos} 明确给出了单独传输动作的链路。取信源为从一个坐标对中均匀选取的点 $Z$，令编码端的边信息为常量，动作 $A$ 为先读的坐标轴，解码端的边信息 $W$ 为在该轴上观测到的值。要求汉明失真为零，且不计动作代价。他们的速率区域给出
+\[
+ R_1\ge\mathsf I(Z;A),\qquad
+ R_1+R_2\ge\mathsf I(Z;A)+\mathsf H(Z\mid W,A).
+\]
+当 $R_1\le r$ 且 $0\le r\le1$ 时，只要可行，便可取 $R_1=\mathsf I(Z;A)$。最小总速率为 $F(r)$。事实上，观测值 $W$ 由 $Z,A$ 唯一确定，因此
+\[
+ \mathsf I(Z;A)+\mathsf H(Z\mid W,A)=2-\mathsf H(W\mid A).
+\]
+设动作与方向失配的概率为 $x$。由动作和失配指示量可恢复方向位。因此 $1-H(x)\le\mathsf I(Z;A)$ 且 $\mathsf H(W\mid A)\le H(x)+1-x$。后一个上界在可行区间内于 $x=\max\{1/3,\delta_r\}$ 处取到最大值。对均匀方向位独立地以此概率翻转，即得 $A$。翻转事件与 $A$ 独立，且正负符号仍等概率，故两个界均取等号。此计算只涉及一个坐标对。精确覆盖要求在完整读序数量受限的条件下恢复每个点，因此前面的证明需单独处理 $J$。
+
+\subsection{两个读序下的有限规模下界}
+
+固定两个允许的读序，必要时将同一读序重复一次。设它们的中心在 $\ell$ 个坐标对上不同。我们为整个覆盖构造同一个点分布。在两中心一致的 $n-\ell$ 对上，独立地以概率 $2/3$ 选取失配。在两中心不同的 $\ell$ 对上，均匀选取一个大小为 $t$ 的子集，使其与第一个中心失配，且这一选取与两中心一致的那些坐标对独立。若 $\ell$ 为偶数，则取 $t=\ell/2$。若 $\ell$ 为奇数，则在最接近其一半的两个整数中等概率选取一个。取补集保持此分布，因而相对于第二个中心的失配也服从相同分布。所有符号相互独立，正负等概率，且与方向独立。
+
+固定一个分支并采用其自身的中心。对\emph{每个}方向 $u$，令 $D$ 为其失配位置集，令 $b(u)$ 表示使相应点落在此分支内的符号串数。除非 $J\subseteq D$，否则该数为零。若包含关系成立，利用前缀规则，仅凭匹配位置和 $J$ 上的符号即可恢复该点，故 $b(u)\le 2^{n-\abs D+\abs J}$。因此，在符号均匀分布下，相应比例满足
+\begin{equation}\label{eq:sum}
+ 2^{-n}b(u)
+ \le 2^{\abs J-\abs D}\,\mathbf 1_{\{J\subseteq D\}} .
+\end{equation}
+这一逐点不等式与方向的分布无关。对两中心一致的每一对，其因子的期望均为 $2/3$。无论是因属于 $J$ 而必须失配，还是在匹配时取因子一、失配时取因子 $1/2$ 再求平均，结果都相同。
+
+在两中心取值不同的全部 $\ell$ 个位置中，记属于 $J$ 的位置数为 $j$。若以全部 $\ell$ 个位置中相对于本分支中心的失配总数为 $t$ 作条件，则失配位置集在所有大小为 $t$ 的子集上均匀分布。它包含上述 $j$ 个指定位置的概率为 $\binom tj/\binom{\ell}{j}$。乘以 $2^{j-t}$，得到这全部 $\ell$ 个位置的平均因子
+\[
+ 2^{-t}a_j(t),\qquad a_j(t)=2^j\binom tj\big/\binom{\ell}{j}.
+\]
+当 $j>t$ 时，因子为零。当 $0\le j\le t$ 且 $j<\ell$ 时，比值 $a_{j+1}(t)/a_j(t)$ 为 $2(t-j)/(\ell-j)$。对 $\ell=2b$ 和 $t=b$，该序列单调不增，所得上界为 $2^{-b}$，在 $\ell=0$ 时也成立。若 $\ell=2b+1$，则两个序列从 $j=1$ 起均单调不增。对 $j\ge1$，它们的加权平均不超过下标为一时的值，即
+\[
+ \tfrac12 2^{-b}\frac{2b}{2b+1}
+ +\tfrac12 2^{-b-1}\frac{2(b+1)}{2b+1}
+ =2^{-b}\frac{3b+1}{4b+2}\le\tfrac34\,2^{-b}.
+\]
+当 $j=0$ 时，平均值等于 $\tfrac34\,2^{-b}$。这也包括 $\ell=1$ 的情形，此时 $a_1(0)=0$。
+
+各分支的概率之和至少为一。将统一上界取倒数可知，分支数至少为
+\[
+ (3/2)^{n-\ell}2^{\floor{\ell/2}}
+ \begin{cases}1 & \ell\text{ 为偶数},\\ 4/3 & \ell\text{ 为奇数}.\end{cases}
+\]
+将 $\ell$ 增加一，上式的变化因子为 $8/9$（原 $\ell$ 为偶数）或一（原 $\ell$ 为奇数）。该式在 $\ell=n$ 处取得最小值，将其向上取整即得 \eqref{eq:two} 中的下界。
+
+\subsection{无舍入损失地分配全部符号}
+对给定的中心 $v$，匹配上有一个规范读序。先按下标顺序读取各对中由中心指定的第一条坐标轴，再按下标顺序读取各对中余下的坐标轴。每当读取一对中的第一条坐标轴时，保留全部三个取值。这样，前 $n$ 个读数便给出方向 $u$，并恰好给出与 $v$ 匹配的位置上的符号。对每个这样的前缀，独立于其他所有前缀选定一种补齐缺失符号的方式。此后的每一步都只有一个后继，故由引理~\ref{le:criterion}，这就确定了一个分支。
+
+\paragraph{整数覆盖条件。}
+设非负整数重数 $a_v$ 满足
+\begin{equation}\label{eq:weighted}
+ \sum_v a_v 2^{-\dist(u,v)}\ge1\qquad(u\in\{0,1\}^n).
+\end{equation}
+这是带权汉明覆盖 \cite{cohen} 的多重集版本。在每个中心处采用 $a_v$ 个规范分支即可，其中 $v$ 表示相应的中心。为说明这一点，固定方向 $u$。在二分图的左侧放置全部 $2^n$ 个符号串。右侧为每个预留分支及其匹配位置上每种可能的符号模式各设一个槽。每个左侧顶点与每个分支中相容的槽相连，边权为 $2^{-\dist(u,v)}$。每个槽允许 $2^{\dist(u,v)}$ 种补全方式，故接收的总权重为一。由 \eqref{eq:weighted}，每个左侧顶点送出的总权重至少为一。因此，左侧任一顶点子集的邻点数至少等于该子集的大小。由 Hall 定理，可将左侧顶点单射到相容的槽中。任意填充未用的槽即可。不同方向对应的前缀互不相交，故上述分配可同时成立。这一构造利用了允许分支重叠的条件，并且可能需要很大的插值表。
+
+当读序不受限制时，\eqref{eq:weighted} 中的最小总重数等于不限读序时的最少分支数。对每个原分支，将其中心在 $J$ 上的各位翻转，得到 $v'$。对该分支遇到的每个方向，均有 $J\subseteq D$，因此新匹配位置上的符号恰由原匹配位置及 $J$ 上的符号组成。这些符号足以按原来的交错排列恢复相应的点。故每个新前缀至多对应一个原分支中的点。补全未使用的前缀，即可将原分支扩充为规范分支。在方向 $u$ 上，该规范分支覆盖的符号串比例为 $2^{-\dist(u,v')}$。求和即证必要性。这一变换可能增加中心数，故当读序数有预算限制时，我们只用充分性。
+
+\paragraph{两个读序。}
+取中心 $0^n,1^n$，重数分别为 $a,b$。对重量为 $d$ 的方向，须有
+$a2^{-d}+b2^{d-n}\ge1$。若 $n=2s$，则取 $a=b=2^{s-1}$ 并应用算术平均数与几何平均数不等式。若 $n=2s+1$，则中间两层的约束化为
+\[
+ a+\floor{b/2}\ge2^s,\qquad b+\floor{a/2}\ge2^s.
+\]
+这正是两顶点完全图上向任一指定顶点运送 $2^s$ 颗石子的搬石子问题所对应的约束，最优值为 $\ceil{4\cdot 2^s/3}$ \cite[Theorem~3.3 and Proposition~6.3]{hhh}。这里需要满足所有层的约束。令 $M=\ceil{4\cdot2^s/3}$，$a=\floor{M/2}$，$b=M-a$。则 $a\le b\le2a$。令 $x=2^{d-s}$，则或者 $x\le1$，或者 $x\ge2$，故 $(x-1)(bx-2a)\ge0$。于是
+\[
+ 2a/x+bx\ge 2a+b=\floor{3M/2}\ge 2^{s+1}.
+\]
+两边除以 $2^{s+1}$，即验证了所有约束，包括 $n=1$ 的情形。由上述匹配构造便得 \eqref{eq:two}。
+
+\subsection{饱和速率处的过渡}
+这些常数可以从信道的角度解释。给定中心上的分布 $\pi$，通过交叉概率为 $1/3$ 的二元对称信道后，输出分布相对于均匀分布的密度为
+$(4/3)^n\sum_v\pi(v)2^{-\dist(u,v)}$。
+在均匀输入下，单次使用信道时的单字母信息密度有两个相差一比特的取值，概率分别为 $2/3,1/3$。其均值为 $R_*$，方差为 $2/9$。独立使用信道 $n$ 次时，总信息密度为各次信息密度之和，有 $n+1$ 个可能的取值，均值为 $nR_*$，方差为 $2n/9$。单字母均值和方差给出 Watanabe 和 Hayashi \cite[Theorem~2]{wh} 关于固定输入分布的总变差定理中的正态近似尺度。事实上，该信道可逆，故只有均匀输入才能产生均匀的单字母输出，且信道矩阵的各行与该均匀分布之间的散度相同。超过这一速率时，Yagli 和 Cuff \cite[Theorem~1]{yc} 证明，若从 $\{0,1\}^n$ 上的均匀乘积分布中相互独立地抽取各个码字，则输出分布与均匀目标分布之差的一范数的期望呈指数衰减。仅有码字间的独立性并不足够。
+
+\paragraph{与反向散度的比较。}
+为说明逐点要求的一个直接先例，记上述信道的输出分布为 $Q_\pi$，均匀分布为 $U_n$。令 $A_n=(4/3)^n$。则
+\[
+ D_\infty(U_n\Vert Q_\pi)
+ =-\log\min_u\left(A_n\sum_v\pi(v)2^{-\dist(u,v)}\right).
+\]
+因此，若在规范覆盖的各中心上按比例 $\pi$ 分配实数权重，则满足 \eqref{eq:weighted} 所需的最小总权重恰为 $A_n2^{D_\infty(U_n\Vert Q_\pi)}$。向上取整时，每个权重为正的中心至多增加一个分支。特别地，一个允许重复、含 $M$ 个码字的列表至多使用 $M$ 个读序。
+
+Yu \cite[Corollary~2(3) and Corollary~3, (29)]{yu} 给出了以均匀分布为目标的二元对称信道的归一化反向散度，以及未归一化反向散度趋于零的阈值。当交叉概率为 $1/3$ 且散度阶数为无穷大时，后一阈值为 $R_*$。对固定的正码率 $r<R_*$，每个坐标的最小散度的极限为 $r+\delta_r-\log(4/3)$ 比特。事实上，经最优倾斜变换后，交叉概率变为 $\delta_r$，满足 $H(\delta_r)=1-r$，所得值为二元散度 $\delta_r\log(3\delta_r)+(1-\delta_r)\log(3(1-\delta_r)/2)$。当 $r\ge R_*$ 时，归一化后的极限值为零。因此，只要读序数预算的指数增长率为正，也可按如下方式得到 \eqref{eq:rate} 中规范覆盖的指数上界。先取固定的 $0<r<\min(R,R_*)$，再向上取整。向上取整增加的 $2^{nr+o(n)}$ 这一项的指数小于 $r+\delta_r$。令 $r$ 递增趋于 $\min(R,R_*)$ 即可。读序数预算的指数增长率超过饱和速率时，可另取一个固定码率，使其严格高于饱和速率，同时严格低于读序数预算的指数增长率和 $\log(4/3)$。严格下界保证未归一化反向散度趋于零，两个严格上界则分别保证读序数不超预算，以及舍入增加的分支数与基准总量之比趋于零。这一对照只涉及规范读序，既不能给出任意交错排列下的下界，也不能给出有限规模结论或二阶结论。下面直接用截断法证明，不调用文献 \cite{yu} 中关于类型计数的任何辅助断言。
+
+\paragraph{过渡窗口。} 令 $w_n=(\log K_n-nR_*)/\sqrt n$。先设 $w_n\to s$，其中极限有限。记 $p_s=\Phi(3s/\sqrt2)$，另定义两个截断位置
+\[
+ d_-=\floor{n/3-w_n\sqrt n-n^{1/4}},\qquad
+ d_+=\ceil{n/3-w_n\sqrt n+n^{1/4}} .
+\]
+下文均取充分大的 $n$，使得 $0\le d_-\le d_+\le n$，且下文用到的二项分布尾概率为正。对一个实际覆盖，去掉与其中至少一个中心的距离小于 $d_-$ 的所有方向。它们所占的比例至多为
+\[
+ K_n 2^{nH(d_-/n)-n}=2^{-n^{1/4}+O(1)},
+\]
+这里用到了二项式系数和的上界以及 $H'(1/3)=1$。这一展开直接使用有界的 $w_n$。
+
+对于满足 $j=\abs J$ 的分支，按其原中心应用 \eqref{eq:sum}，可知它在剩余点中至多覆盖下式给出的点数。事实上，失配位置集必须包含 $J$。
+\[
+ \sum_{d\ge\max(j,d_-)}^n\binom{n-j}{d-j}2^{n-d+j}
+ =3^n(2/3)^j\Pr\{j+\operatorname{Bin}(n-j,1/3)\ge d_-\}.
+\]
+对固定的 $j$，由中心极限定理，该概率趋于 $p_s$，因为均值为 $n/3+2j/3$，方差为 $2(n-j)/9$。取固定的 $j_0$ 使 $(2/3)^{j_0}<p_s$。从 $j_0$ 起用一作概率的上界，对其余有限多项分别取极限，便得统一上界 $(p_s+o(1))3^n$。剩余点数为 $(1-o(1))4^n$。这就证明了 \eqref{eq:window} 中的下极限估计。
+
+为证明反向不等式，以码长为下标，另记二项分布的尾概率为 $p_n=\Pr\{\operatorname{Bin}(n,1/3)\ge d_+\}\to p_s$。独立均匀抽取 $K_n$ 个中心，允许重复，每次抽取均预留如下数目的分支
+\[
+ a=\ceil{\frac{(1+1/n)A_n}{K_n p_n}}
+\]
+对固定的 $u$，记 $d_i$ 为它到第 $i$ 次所抽中心的距离。只计入距离较远的中心的贡献
+\[
+ Z_u=\sum_i a2^{-d_i}\mathbf1_{\{d_i\ge d_+\}},\qquad
+ \mathbb E Z_u=K_n a(3/4)^n p_n\ge1+1/n .
+\]
+等式由对二项分布的概率质量 $2^{-n}\binom nd$ 赋权 $2^{-d}$ 得到。每一项至多为 $a2^{-d_+}=O_s(2^{-n^{1/4}})$，因为 $\log(A_n/K_n)=n/3-w_n\sqrt n$。将各项除以这一上界，再对取值于 $[0,1]$ 的独立随机变量应用乘法型 Chernoff 不等式，得到
+\[
+ \Pr(Z_u<1)\le\exp(-c_s 2^{n^{1/4}}/n^2)
+\]
+其中 $c_s>0$ 为某个常数。对 $2^n$ 个方向应用并集界即证存在性。对重复的中心，将重数相加后合并，再应用 \eqref{eq:weighted}。所需分支数至多为 $(1+1/n)A_n/p_n+K_n$，其中 $K_n=o(A_n)$。
+
+由关于 $K_n$ 的单调性，与任意固定的有限值 $s$ 比较，即可将公式推广到极限为正负无穷的情形。在正无穷端还要使用熵界给出的 $C(n,K_n)\ge A_n$。最后，当 $\liminf_n(\log K_n)/n>R_*$ 时，选取
+\[
+ R_*<r<\min\{\log(4/3),\liminf_n(\log K_n)/n\},\qquad
+ \log(4/3)-r<\rho<1/3.
+\]
+抽取 $\floor{2^{nr}}$ 次，阈值取为 $\ceil{\rho n}$。略去的二项分布尾概率、最大的求和项以及舍入的相对代价均为指数小量，这分别由二项分布尾界和两个严格的速率差给出。将预留分支数公式中的 $1/n$ 换成 $2^{-cn}$，使 $2c<\rho-\log(4/3)+r$，并使 $c>0$ 相对于其他衰减速率充分小。失败概率仍为双指数小量，从而证明了定理~\ref{th:orders} 的最后一个断言。
+
+\section{改变读序也无法减少分支的情形}\label{sec:eight}
+
+要让分支数按指数增长并不难。考虑三角形的稳定集理想 \cite[\S3.1]{gpt}，其中各坐标取布尔值，任意两个不同坐标的乘积均为零。它的四个点是原点和三个单位向量。无论采用何种读序，整个点集都不是等投影集，因为首坐标的两个纤维分别含一个点和三个点。分叉数列的各项只能为一或二，因此作为真子集的等投影集至多含两个点。任意两点在任何读序下都构成等投影集，只有在两点首次取值不同处才分叉。由引理~\ref{le:product}，再将各块的点两两配对，可知最少分支数恰为 $2^n$，其中 $n$ 为副本数。下面的系统也达到这一数目，每块有三个二次方程和八个单重解。
+
+\begin{proposition}\label{pr:eight}
+取 $n$ 个互不相交的块，每块独立地选取下列两个系统之一。
+\begin{align}
+ &(X-Y)^2=(X-Z)^2=(Y+Z)^2=4,\label{eq:tri}\\
+ &b(b-1)=0,\quad X(X-1)=2(1-b)Y,\quad Y(Y-1)=2bX.\label{eq:switch}
+\end{align}
+对任意预先指定的共同读序，即使要求各分支的点集两两不交，最少分支数仍为 $2^n$。即使允许分支重叠且各自选取读序，也无法减少这一数目。所给划分的每个分支只需 $O(n)$ 项。
+\end{proposition}
+\begin{proof}
+对 \eqref{eq:tri}，三个线性形式线性无关。将 $X$ 变号，把所得坐标记为 $U,V,W$，则三个两两之和的平方都等于四。解为 $\pm(1,1,1)$ 以及 $\pm(3,-1,-1)$ 的各个排列，恰好给出全部八个单重解。由置换对称性，只需考虑读序 $U,V,W$。若首坐标取到极值 $\pm3$ 中的任一个，则该值只有一种延拓，迫使分叉数列的末两项均为一，因而至多保留四个点。否则首坐标至多有两个取值。对每个这样的取值，第二坐标有两个可能的取值，其延拓数构成多重集 $\{1,2\}$。若两者均保留，则每个前缀只允许一个末坐标值。若只保留其中之一，则末坐标至多有两个取值。故上界仍为四。下列划分达到该上界。
+\begin{align*}
+ A&=\{(-3,1,1),(-1,3,-1),(1,-3,1),(3,-1,-1)\},\\
+ B&=\{(-1,-1,-1),(-1,-1,3),(1,1,1),(1,1,-3)\}.
+\end{align*}
+两个分叉数列分别为 $(4,1,1)$ 和 $(2,1,2)$。
+
+\needspace{6\baselineskip}对 \eqref{eq:switch}，先将 $b$ 特化为零或一。此时 $X,Y$ 中有一个取布尔值，另一个的根随该布尔值而定，或为 $0,1$，或为 $-1,2$。逐次分裂得到八个有理单重解。按坐标 $(b,X,Y)$ 写出如下划分。
+\begin{align*}
+ A&=\{(0,-1,1),(0,2,1),(1,0,0),(1,1,-1)\},\\
+ B&=\{(0,0,0),(0,1,0),(1,0,1),(1,1,2)\}.
+\end{align*}
+先考虑 $X$ 先于 $Y$ 的情形。此时 $A,B$ 在读序 $b,X,Y$ 下的分叉数列均为 $(2,2,1)$。在以 $X$ 开头的两种读序下，两者的分叉数列分别为 $(4,1,1)$ 和 $(2,2,1)$。对其余三种读序，只需对上述划分施以对称变换 $(b,X,Y)\mapsto(1-b,Y,X)$。
+
+为验证单个分支至多含四个点，考虑 $X$ 先于 $Y$ 的三种读序。
+\begin{itemize}
+\item 在读序 $b,X,Y$ 下，若 $b$ 只取一个值，则至多有四个点。若两个值均出现，则 $b=1$ 将第二步的选择数限制在两个以内，$b=0$ 将第三步的选择数限制在一个以内。
+\item 在读序 $X,b,Y$ 下，若末步有两个选择，则所有前缀都必须满足 $b=1$。此时 $X$ 取布尔值，故至多有 $2\cdot1\cdot2=4$ 个点。若末步只有一个选择，则中间一步有两个选择时必须有 $X\in\{0,1\}$，而中间一步只有一个选择时首坐标至多有四个取值。
+\item 在读序 $X,Y,b$ 下，只有前缀 $(0,0)$ 才可能在末步有两个选择。若末步只有一个选择，则 $Y$ 的可能取值数在 $X=-1,0,1,2$ 时依次为 $1,2,3,1$。若要求中间一步有一个、两个或三个选择，则点数上界依次为 $4,2\cdot2,1\cdot3$。
+\end{itemize}
+因此，对任一种块，在任意读序下单个分支所含的最大点数均为四。由引理~\ref{le:product}，每个分支至多覆盖 $4^n$ 个点，而总点数为 $8^n$。反过来，将给定读序限制到各块，选取相应划分，再对 $2^n$ 个乘积中的每一个按给定读序交错排列各块的局部链即可。每块大小为常数，故每块的插值代价也是常数。
+\end{proof}
+
+这里的相互作用图均由互不相交的三角形组成，同样允许任意消元序。两个例子中的划分也都可以通过每块存储两个选项来描述。这种简短的描述说明，以上计数依赖于逐条显式列出各条链的要求。
+
+\section{由紧凑输入判定合并与计算分支数}\label{sec:hard}
+
+在 \eqref{eq:switch} 中，一个比特的取值决定两个坐标中哪一个更适合先读。现在用两个布尔公式分别决定在何种情形下必须采用哪一种先后次序。这样，即使判定两条链能否合并很困难，我们仍能给出两条规模很小的链作为输入。
+
+\subsection{主次数序列相同的两条链}
+
+设 $\Phi_+,\Phi_-$ 是定义在普通输入比特上的布尔公式，二者可以共用输入比特。另加一个独立的选择比特 $b$。我们考虑基本版本和另加一个独立比特 $u$ 的版本。在基本版本中取常数 $a=1$，在另一版本中取 $a=u$。用布尔电路计算
+\[
+ g_+=(1-b)a\Phi_+,\qquad g_-=ba\Phi_-.
+\]
+两个公式的内部门分别使用两组互不相交的坐标。记所有自由比特的总数为 $k$，其中包括 $b$，若引入了 $u$ 也将其计入。每个自由比特和每个门输出各占一个坐标，门输出包括 $g_+,g_-$。编码中的两个末端变元为 $X,Y$，这里不限制它们在读序中的位置。输入理想由电路方程与下列方程共同生成。
+\begin{equation}\label{eq:gates}
+ X(X-1)=2g_+Y,\qquad Y(Y-1)=2g_-X.
+\end{equation}
+
+具体地，对每个自由比特施加方程 $z(z-1)=0$。与门、非门和复制门依次用方程 $z=vw$、$z=1-v$ 和 $z=v$ 表示，常数门用 $z=0$ 或 $z=1$ 表示。用复制门构成二叉树，使每条连线在定义后至多使用两次。\eqref{eq:gates} 中用到的输出均配有专用连线。以门数和连线出现次数衡量公式的描述长度，所得编码的规模与之呈线性关系。每个方程的总次数至多为二，至多含三个变元，整数系数有界。每个变元至多出现在三个方程中，对电路变元而言，这也包括它自身的定义方程。编码中的所有变元都是实例的原始坐标。每条输出链必须保留所有坐标。搜索读序时无须输出方程。
+
+先消去各门输出，再分裂布尔因子，电路商环便分解成若干个 $\Q$ 的直积，每个输入赋值对应一个因子。数对 $(g_+,g_-)$ 只能是 $(0,0),(1,0)$ 或 $(0,1)$。第一种情形给出两个独立的布尔坐标。第二种情形下，$Y$ 取布尔值，$X$ 对每个 $Y$ 值都有两个单根，在零处为 $0,1$，在一处为 $-1,2$。第三种情形只需交换 $X,Y$。因此 \eqref{eq:gates} 连同电路方程给出完全分裂的根理想，点数为 $N=2^{k+2}$，方程数等于变元数。由于在多项式环中该理想的高度等于生成元个数，它是零维完全交。若需要所有坐标均为正数，可将包括门输出在内的每个布尔坐标加一，再将 $X,Y$ 分别加二。这样，所有坐标都落在 $\{1,2,3,4\}$ 中，在方程中作相应的逆代换即可保留有关读序与次数的论证。以下所有公式和计数均使用未经平移的原始坐标。
+
+\begin{lemma}\label{le:merge}
+对电路块的两个版本，以下结论均成立。
+\begin{enumerate}
+\item 在同一读序下，两个点集互不相交的分支就已足够。两者的主次数相同，各含 $N/2$ 个点，项数均为线性量级。
+\item 存在某个读序使一条链就已足够，当且仅当至少一个公式不可满足。只要这样的链存在，就可以取项数为线性量级且每个方程总次数至多为二的链。若 $\Phi_+$ 可满足，则在每个可行的单链读序中，$Y$ 都先于 $X$。若 $\Phi_-$ 可满足，则在每个可行的单链读序中，$X$ 都先于 $Y$。
+\item 在另加比特 $u$ 的版本中，若两个公式各自可满足，即使两侧的见证在共用输入比特上取值不同，单个分支所含的最大点数也恰为 $N/2$。
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+先读各比特，再按拓扑序读各门，最后依次读 $X,Y$。在分支 $j\in\{0,1\}$ 中保留所有电路方程，并将 \eqref{eq:gates} 替换为
+\begin{equation}\label{eq:twochains}
+ X(X-1)=2j g_+,\qquad Y=j+(2j-1)g_- X .
+\end{equation}
+固定任意赋值，若 $g_-=0$，这些方程给出 $Y=j$ 及相应的两个 $X$ 值所确定的点。若 $g_-=1$，则 $g_+=0$ 且 $X$ 取布尔值。在 $X=0$ 处，分支 $j$ 给出 $Y=j$，在 $X=1$ 处则给出 $Y=3j-1$。两种情形下，两个分支都互不相交且穷尽四个点。自由比特的主次数均为二，各门的主次数均为一，最后两个主次数依次为二和一。逐步得到的根都是单根，故由逐次分裂或引理~\ref{le:criterion} 即得所需的理想交表示。
+
+若 $\Phi_+$ 不可满足，则 $g_+$ 在电路商环中为零。删去 $2g_+Y$ 这一项不会改变理想，该项位于 \eqref{eq:gates} 的第一个方程中。此时按同一读序便得到一条首一链。若 $\Phi_-$ 不可满足，则交换最后两个变元，改为删去 $2g_-X$。
+
+设 $\Phi_+$ 可满足，而 $X$ 先于 $Y$。选取一个激活 $g_+$ 的赋值，将所有比特和门的取值固定下来。无论坐标如何交错排列，对应的四个点在 $X$ 之前的前缀都相同，却给出四个不同的 $X$ 值。由引理~\ref{le:criterion}，若一条链能生成整个理想，则在 $X$ 之前实际出现的每个前缀处，全部四个可能值都必须出现，且各有相同的延拓数。特别地，应当恰有 $1/4$ 的点满足 $X=-1$。只有激活 $g_+$ 的赋值才各贡献一个这样的点，而由于 $b$ 的限制，至多一半的赋值能激活它。因此实际比例至多为 $1/8$。这一矛盾排除了该读序，即使不限制次数也不例外。交换两侧的角色，便得到另一个方向的必要条件。这里给出的是相对次序的必要条件，充分性仅针对上述特定的比特和门的读序。
+
+\needspace{6\baselineskip}现在加入 $u$，并设两个公式各自可满足。选择比特可在不同输入上分别激活两侧，无须两侧共用同一个见证。整个点集在任意读序下都不是等投影集。对 $X,Y$ 中的每个坐标，称 $-1,2$ 为稀有值。相应的激活要求 $(b,u)$ 取指定的值对，故至多有 $1/4$ 的赋值能激活这一侧，此时四个点中有两个点在该坐标上取稀有值。因此在该坐标上取稀有值的点至多有 $N/8$ 个。若某个等投影子集在这两个坐标之一处有三个或更多后继值，则在每个前缀处，至少三分之一的后继值是稀有值。由于各后继值的延拓数相同，该子集至多含 $3N/8$ 个点。否则分叉数列的各项均为一或二，子集的大小是严格小于 $N$ 的二的幂，因而至多为 $N/2$，且 \eqref{eq:twochains} 达到此界。
+\end{proof}
+
+
+\subsection{判定与读序搜索}
+
+所谓\emph{带标记}输入，是指在上述构造中同时给出公式、各门的作用和块的边界。可以固定门展开、命名与排序的确定性规则，再按规则重新生成编码以检查语法。在带标记的判定问题中，拒绝格式错误的编码。编码用二进制下标显式列出全部方程。对于一对链，列出 \eqref{eq:twochains} 和公共的电路部分即可，尤其无须列出这 $N$ 个点。
+
+\needspace{14\baselineskip}\begin{theorem}\label{th:merge}
+对于带标记的块，判定给定两条链所生成的理想之交能否在原始坐标的某个读序下由一条链生成，是 $\coNP$-完全的。若必须保留给定的共同读序，结论仍成立。即使承诺存在某个可行读序，检验该给定读序仍是 $\coNP$-困难的。即使去掉标记，上述困难性结论对满足下列条件的输入仍成立。输入为两条首一链，二者的点集互不相交，读序相同，主次数相同，各步的根均为单根，且每个多项式的总次数至多为二。
+
+读序搜索要求输出全部原始坐标的一个排列。在承诺可以合并的条件下，若存在能返回任一可行读序的多项式时间算法，则 $\PP=\NP$。若存在随机多项式时间算法，对每个满足承诺的输入都以至少 $2/3$ 的概率成功，则 $\NP=\RP$。对于带标记的输入，算法只需返回某个可行读序中 $X,Y$ 的相对次序，便可推出相同结论。
+\end{theorem}
+\begin{proof}
+对于是否存在可行读序的问题，否定答案的证书是两个公式各自的一个满足赋值，二者在共用输入比特上的取值可以不同。对于给定的以 $X,Y$ 结尾的读序，只需给出 $\Phi_+$ 的一个满足赋值。由引理~\ref{le:merge}，这些检验都是充要的。令两个公式相同，便可将 UNSAT 归约到上述任一问题。在固定读序的检验中令 $\Phi_-$ 恒假，就能保证承诺成立。构造这对链无须知道公式是否可满足，因此这些归约在去掉标记后仍给出困难性。这里及下文的 SAT 和 UNSAT 均指布尔公式的标准完全问题。
+
+对于搜索，采用标准的承诺选择论证 \cite[Theorem~2]{sel}。在寻找满足赋值的每一步，先将此前的所有选择代入公式。取下一个比特固定为零和一所得的两个限制公式，分别标为 $+$ 和 $-$。若恰有一个可满足，则可以合并。若只有 $\Phi_+$ 可满足，则 $Y$ 先于 $X$，于是保留零。若只有 $\Phi_-$ 可满足，则 $X$ 先于 $Y$，于是保留一。因此在这两个坐标中，投票选 $Y$ 在先就选择零，选 $X$ 在先就选择一。若二者均可满足，任一选择均可。对每次调用，即使输入满足承诺，也在达到多项式时间上限时截断计算，对超时或格式错误的回答一律按预先指定的方式投票。为明确起见，规定此时选择固定为零的限制公式。整个过程无须识别输入是否满足承诺。最后用原公式检验所得的完整赋值。在确定性情形下，这就判定了 SAT。
+
+在随机情形下，设有 $s\ge1$ 个比特待选。每一步都用新的随机比特进行 $36\ceil{\log(3s)}+1$ 次独立投票，取多数结果。在给定先前各步选择的条件下，若恰有一侧可满足，由 Hoeffding 不等式，$t$ 次投票的错误概率至多为 $\exp(-2t(1/6)^2)\le1/(3s)$。对可满足的输入，由并集界，得到满足赋值的概率至少为 $2/3$。对不可满足的输入，最后的检验总会拒绝。因此 SAT 属于 $\RP$，由其 NP 完全性及 $\RP\subseteq\NP$ 即得结论。
+\end{proof}
+
+对满足承诺的带标记实例，把分别以 $X,Y$ 和 $Y,X$ 结尾的两个指定电路读序列成一张表，表中总有一个可行读序。返回这张表仍未在两者之间作出选择。定理也没有断言任意无标记链对的判定问题属于 $\coNP$。若各点已显式列出，检验固定读序只需逐步按前缀分组并比较计数。
+
+\paragraph{用于比较次数的转换。}
+文献 \cite[pp.~2 and 6]{ps} 中的问题 P1 要求 $\deg_{v_j}T_i<\deg_{v_j}T_j$ 对一切 $j<i$ 成立。这里的稀疏输入未必满足这一条件。例如，在连续的复制方程 $z_1=x$ 和 $z_2=z_1$ 中，第二个方程关于 $z_1$ 的次数仍为一。为比较次数，按各条链的给定读序依次处理。保留关于当前变元的首项单项式，将其余各次项的系数对已约化的前缀取余，即从前缀中最靠后的变元开始逆序进行首一除法，消去前面各变元的过高次幂。此后每次除法只涉及更靠前的变元，故所有严格次数界同时成立。每次替换前后两个多项式之差都属于前缀理想，因此前缀理想、首一性和所有主次数均保持不变。在 P1 中不扣除任何集合时，所得两个三角集的次数各为 $2^{k+1}$，次数之和为 $2^{k+2}$。展开可能增加项数。我们的归约使用原来的稀疏链，无须作此转换。
+
+\subsection{精确最小值与数值估计}
+
+\begin{theorem}\label{th:count}
+取 $n$ 个互不相交的带标记电路块，每块均含额外比特。令 $d$ 表示两个公式各自可满足的块数，两侧的见证即使在共用输入比特上也可以不同。无论允许各分支自由选取读序，还是只允许选取一个共同读序，\eqref{eq:ideal} 中的最小值均为 $2^d$。采用一个共同读序即可由互不相交的分支构成达到此最小值的划分，其中每条链的项数为线性量级，每个多项式的总次数至多为二。
+
+在这些带标记的系统上，判定最小值是否不超过给定的二进制正整数 $T$ 是 $\coNP$-完全的。对上述任一种最小值 $\opt$ 以及任意固定的 $0<\varepsilon<1$，若确定性算法能在多项式时间内给出满足
+\begin{equation}\label{eq:est}
+ 2^{-m^{1-\varepsilon}}\opt\ \le\ \widehat T\ \le\
+ 2^{m^{1-\varepsilon}}\opt
+\end{equation}
+的估计，其中 $m$ 为原始变元数，则 $\PP=\NP$。若随机多项式时间算法给出上述估计的成功概率对每个输入都至少为 $2/3$，则 $\NP=\RP$。估计值可采用任意固定格式的数值输出，只要能在多项式时间内与二进制整数阈值比较即可。将 $m$ 换成显式稀疏输入的比特长度，上述关于估计的结论仍成立。
+\end{theorem}
+\begin{proof}
+在两个公式各自可满足的块中，单个分支所能覆盖的最大点数比例为 $1/2$，这是引理~\ref{le:merge} 的结论。在其余各块中，一个分支即可覆盖整个点集。由引理~\ref{le:product}，即使各分支单独选取读序，每个全局分支至多覆盖全部点的 $2^{-d}$。反过来，在两个公式各自可满足的每一块中，取点集互不相交的两条链，在其余每一块中取一条可行的链。将各块的读序串接起来并取所有乘积，便得到所述划分。其共同读序可以依赖于公式。若每块内的两个公式相同，则先读各比特，再按拓扑序读各门，最后依次读 $X,Y$，这一固定读序在每块内都达到局部最优。公式不可满足时一条链即足够，可满足时则在这一读序下恰需两条链。
+
+若最小值超过 $T$，给出 $\floor{\log T}+1$ 个不同的、两个公式各自可满足的块，并给出每块的两个见证。若不存在这么多块，则不可能得到否定答案。因此该问题属于 $\coNP$。取只有一个块、两个公式相同且 $T=1$ 的情形即可得到困难性。
+
+取编码长度为 $s$ 的 SAT 公式，使用 $n=s^p$ 个副本，各副本使用各自的新坐标，每个副本的两侧都采用该公式。选取整数 $p>(1-\varepsilon)/\varepsilon$。此时 $m=O(ns)$，若将连线连续编号，则包括门下标和标记在内的整个稀疏描述需要 $O(ns\log(2ns))$ 比特。由于 $(p+1)(1-\varepsilon)<p$，两种规模的 $1-\varepsilon$ 次幂均为 $o(n)$。公式不可满足时最小值为一，可满足时为 $2^n$。当 $s$ 充分大时，\eqref{eq:est} 中两个允许的估计区间严格分居 $2^{\floor{n/2}}$ 两侧。对余下有限多个较小的长度，可用穷举搜索处理。
+
+对随机估计值作上述比较，首先得到一个双侧错误概率有界的 SAT 检验。为得到单侧错误算法，逐步代入先前选定的比特，每次都检验将当前公式的下一比特固定为零所得的限制公式。若接受则选零，否则选一。如上所述，每次检验都用新的独立试验放大成功概率，使错误概率至多为 $1/(3s)$，最后再验证所得赋值。该归约只使用估计出的数值，从不要求给出各条链的列表。
+\end{proof}
+
+\section{适用范围}
+
+匹配例子单独揭示了在同一个完全分裂的根理想中共用读序的代价。电路例子单独揭示了判定分支能否合并的代价，即使各分支的主次数相同，这一代价仍然存在。两个例子中，理想相等这一要求都迫使每个分支完全分裂且无重根。因此，若改用集合意义下的表示，优化目标可能完全改变。匹配的速率公式使用允许重叠的覆盖，未给出划分的相应速率。我们只计量链的条数，不计其系数展开后的规模。
+
+\needspace{8\baselineskip}\paragraph{验证与披露。}
+Lean 已核验的内容包括关于两个块的任意可行分叉数列及乘积权重的局部命题、\eqref{eq:switch} 的有限表、末端两条链的部分计算、三元盒构造中四个点的轴向描述及局部拉回关系，以及两个读序情形下界证明中的中心层不等式。此外，还核验了一个关于有限加权匹配的蕴涵、两个中心的标量分配和一个二项式重赋权恒等式。两个读序下的精确公式尚未完成从头到尾的形式化验证。与理想的联系、完整的覆盖与熵论证、渐近分析和复杂性归约均依赖于本文的数学证明。生成式人工智能工具参与了定理证明的推导、Lean 代码编写和论文起草。
+
+\small\begin{thebibliography}{99}\setlength{\itemsep}{4pt}
+\bibitem{av}
+P. Aubry and A. Valibouze.
+\href{https://doi.org/10.1006/jsco.2000.0376}{Using Galois ideals for computing relative resolvents}.
+\emph{J. Symbolic Comput.} \textbf{30} (2000), 635--651.
+
+\bibitem{bj}
+D. Barnes and S. Jaffe.
+Cubes in the torus.
+\href{https://arxiv.org/abs/2608.16883v1}{arXiv:2608.16883v1} (2026).
+
+\bibitem{bjr}
+B. Bollob\'as, S. Janson and O. Riordan.
+\href{https://doi.org/10.1002/rsa.20346}{On covering by translates of a set}.
+\emph{Random Structures Algorithms} \textbf{38} (2011), 33--67.
+Numbering from \href{https://arxiv.org/abs/0910.3815v2}{arXiv:0910.3815v2}.
+
+\bibitem{net}
+D. Cifuentes and P. A. Parrilo.
+\href{https://doi.org/10.1137/16M106995X}{Chordal networks of polynomial ideals}.
+\emph{SIAM J. Appl. Algebra Geom.} \textbf{1} (2017), 73--110.
+Numbering from \href{https://arxiv.org/abs/1604.02618v2}{arXiv:1604.02618v2}.
+
+\bibitem{dahan}
+X. Dahan, X. Jin, M. Moreno Maza and \'E. Schost.
+\href{https://cs.uwaterloo.ca/~eschost/publications/DaJiMoSc.pdf}{Change of order for regular chains in positive dimension}.
+\emph{Theoret. Comput. Sci.} \textbf{392} (2008), 37--65. The link is to the author manuscript.
+
+\bibitem{dan}
+E. Dantsin, A. Goerdt, E. A. Hirsch, R. Kannan, J. Kleinberg, C. Papadimitriou, P. Raghavan and U. Sch\"oning.
+\href{https://people.inf.ethz.ch/emo/SatSem05/Papers/DantsinEtal02TCS.pdf}{A deterministic $(2-2/(k+1))^n$ algorithm for $k$-SAT based on local search}.
+\emph{Theoret. Comput. Sci.} \textbf{289} (2002), 69--83.
+
+\bibitem{lex}
+B. Felszeghy, B. R\'ath and L. R\'onyai.
+\href{https://doi.org/10.1016/j.jsc.2005.11.003}{The lex game and some applications}.
+\emph{J. Symbolic Comput.} \textbf{41} (2006), 663--681.
+Numbering from the \href{https://math.bme.hu/~fbalint/publ/lexgame.pdf}{author version}.
+
+\bibitem{gold}
+O. Goldreich.
+\href{https://doi.org/10.1007/978-3-031-88946-2_8}{On parallel repetition of interactive proof systems}.
+In \emph{Computational Complexity and Local Algorithms}, LNCS 15700, Springer (2025).
+Numbering from the \href{https://www.wisdom.weizmann.ac.il/~oded/COL3/paral-ips.pdf}{author version}.
+
+\bibitem{gpt}
+J. Gouveia, P. A. Parrilo and R. R. Thomas.
+\href{https://arxiv.org/abs/0809.3480v3}{Theta bodies for polynomial ideals}.
+\emph{SIAM J. Optim.} \textbf{20} (2010), 2097--2118.
+
+\bibitem{kw}
+P. Kuang and Y. Wang.
+Covering the ternary cube by binary subcubes.
+\href{https://arxiv.org/abs/2608.13252v1}{arXiv:2608.13252v1} (2026).
+
+\bibitem{pw}
+H. Permuter and T. Weissman.
+Source coding with a side information \textquotedblleft vending machine\textquotedblright.
+\href{https://arxiv.org/abs/0904.2311v2}{arXiv:0904.2311v2} (2009).
+
+\bibitem{ps}
+A. Poteaux and \'E. Schost.
+\href{https://cs.uwaterloo.ca/~eschost/publications/equiproj.pdf}{On the complexity of computing with zero-dimensional triangular sets}.
+\emph{J. Symbolic Comput.} \textbf{50} (2013), 110--138. Pages and numbering refer to the linked author manuscript.
+
+\bibitem{su}
+E. R. Scheinerman and D. H. Ullman.
+\href{https://www.ams.jhu.edu/ers/wp-content/uploads/2015/12/fgt.pdf}{Fractional Graph Theory: A Rational Approach to the Theory of Graphs}.
+Wiley (1997). The linked PDF is dated 2008.
+
+\bibitem{sel}
+A. L. Selman.
+\href{https://doi.org/10.1016/0890-5401(88)90030-2}{Promise problems complete for complexity classes}.
+\emph{Inform. and Comput.} \textbf{78} (1988), 87--98.
+
+\bibitem{cube}
+J. Zhang.
+Triangular equations for affine cubes. Degree thresholds, rational descent and the cost of finding an order.
+Companion manuscript, version 5 (2026).
+
+\bibitem{arity}
+J. Zhang.
+Choosing a triangular order with at most three variables per equation.
+Companion manuscript, version 4 (2026).
+
+\bibitem{kos}
+K. Kittichokechai, T. J. Oechtering and M. Skoglund.
+\href{https://doi.org/10.1109/TIT.2015.2476800}{Coding with action-dependent side information and additional reconstruction requirements}.
+\emph{IEEE Trans. Inform. Theory} \textbf{61} (2015), 6355--6367.
+Numbering from \href{https://arxiv.org/pdf/1202.1484v1\#page=8}{arXiv:1202.1484v1}.
+
+\bibitem{cohen}
+G. Cohen, I. Honkala, S. N. Litsyn and H. F. Mattson, Jr.
+\href{https://doi.org/10.1109/18.476311}{Weighted coverings and packings}.
+\emph{IEEE Trans. Inform. Theory} \textbf{41} (1995), 1856--1867.
+
+\bibitem{hhh}
+D. S. Herscovici, B. D. Hester and G. H. Hurlbert.
+\href{https://glennhurlbert.github.io/Papers/OPPGpub.pdf}{Optimal pebbling in products of graphs}.
+\emph{Australas. J. Combin.} \textbf{50} (2011), 3--24.
+
+\bibitem{wh}
+S. Watanabe and M. Hayashi.
+\href{https://doi.org/10.1109/ISIT.2014.6875160}{Strong converse and second-order asymptotics of channel resolvability}.
+\emph{IEEE ISIT} (2014), 1882--1886.
+Numbering from \href{https://arxiv.org/pdf/1404.5507v1\#page=2}{arXiv:1404.5507v1}.
+
+\bibitem{yc}
+S. Yagli and P. Cuff.
+\href{https://doi.org/10.1109/TIT.2019.2917182}{Exact exponent for soft covering}.
+\emph{IEEE Trans. Inform. Theory} \textbf{65} (2019), 6234--6262.
+Numbering from \href{https://arxiv.org/pdf/1801.00714v8\#page=6}{arXiv:1801.00714v8}.
+\bibitem{yu} L. Yu.
+\href{https://doi.org/10.1109/TIT.2025.3578324}{R\'enyi resolvability, noise stability, and anti-contractivity}.
+\emph{IEEE Trans. Inform. Theory} 71 (2025), 5836--5867.
+Claims discussed here refer to \href{https://arxiv.org/pdf/2402.07660v5\#page=15}{arXiv:2402.07660v5}.
+\end{thebibliography}
+\end{document}
