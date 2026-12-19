@@ -4,6 +4,7 @@ Can a hard instance be made easier by changing the order of its original variabl
 
 ## Manuscripts
 
+- **How much fill preserves the size of a reduced lexicographic basis on two joined paths?** · [English PDF](papers/joined-paths/en/main.pdf) · [LaTeX](papers/joined-paths/en/main.tex) · [Proof scope](papers/joined-paths/) · [Lean ZIP](papers/joined-paths/lean-source.zip)
 - **Where to spend a fill budget on a path for a reduced lexicographic basis** · [English PDF](papers/path-fill/en/main.pdf) · [LaTeX](papers/path-fill/en/main.tex) · [Proof scope](papers/path-fill/) · [Lean ZIP](papers/path-fill/lean-source.zip)
 - **How many triangular chains are needed in the original coordinates?** · [English PDF](papers/chain-count/en/v04/main.pdf) · [LaTeX](papers/chain-count/en/v04/main.tex) · [Reading note](papers/chain-count/en/READING_NOTE_v04.md) · [Proof scope](papers/chain-count/) · [Lean ZIP](papers/chain-count/lean-source.zip)
 - **Optimal variable orders for triangular representations of finite point sets** · [English PDF](papers/reachability/en/main.pdf) · [LaTeX](papers/reachability/en/main.tex) · [中文译稿](papers/reachability/zh/main.pdf) · [中文源码](papers/reachability/zh/main.tex)
@@ -21,6 +22,10 @@ How much does it cost to require branches to share an order? In the four-point b
 ## Spending fill on one path
 
 With one extra edge, where should an order depart from sequential reading? On the [binary path](papers/path-fill/), the best leading saving in reduced lexicographic basis size requires skipping one position after about √(2n) unit steps. This counts expanded terms, not solver time.
+
+## Fill on two joined paths
+
+The [two joined paths paper](papers/joined-paths/) classifies the size of the reduced lexicographic basis for every order within a fill budget. Even the same added edge and width can give exponentially different term counts.
 
 ## Sparse arity
 

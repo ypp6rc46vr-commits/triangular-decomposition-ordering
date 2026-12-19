@@ -1,0 +1,358 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,needspace}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{155260}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdfauthor={Jiming Zhang}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\allowdisplaybreaks
+\raggedbottom
+\author{Jiming Zhang}
+\date{}
+\newcommand{\NF}{\operatorname{NF}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\GB}{Gr\"obner basis}
+\newcommand{\lex}{\mathrm{lex}}
+\title{How much fill preserves the size of a reduced\\lexicographic basis on two joined paths?}
+\hypersetup{pdftitle={How much fill preserves the size of a reduced lexicographic basis on two joined paths?}}
+\begin{document}
+\maketitle
+\begin{abstract}
+On two binary recurrence paths with $L$ variables each joined by one quadratic equation, we count all terms of the reduced lexicographic Gr\"obner basis in the original coordinates. The same fill edges and the same elimination width can accompany exponentially different counts. Let $h$ count the paths represented before the join variable in increasing variable order. With $N=2^L$, the scales for $h=0,1,2$ are $N^3,LN^2,LN$, respectively. We show that these estimates hold up to uniform constant factors over all orders within a fill budget exactly when the budget stays bounded. The three exponential rates persist exactly for sublinear budgets. The main lower bound isolates a coefficient in a projected interpolation problem and controls cancellation after returning to the original variables.
+\end{abstract}
+
+\section{A distinction between two orders with one fill edge}
+A fill budget restricts which orders a sparse elimination method can consider. Even if one knows the smallest output allowed by the budget, that information says little about the other orders in the same class. We ask how long a simple rule for the size of the output remains valid for \emph{every} admissible order.
+
+For $L\ge2$ put $N=2^L$. Work over $\Q$, set $x_{1,0}=x_{2,0}=0$ and write $z=x_{1,L}$ and $T_0=x_{2,L}$. Our system consists of the equations
+\begin{equation}\label{eq:input}
+ (v-1)(v-2)=0,\qquad
+ v\in\{x_{a,i}-2x_{a,i-1}:a=1,2,\ 1\le i\le L\}\cup\{y-z-T_0\}.
+\end{equation}
+The increments form invertible linear coordinates, so the ideal is the vanishing ideal of $2N^2$ rational points. Each endpoint ranges over $N-1,\ldots,2N-2$ and determines its entire path by binary expansion. We always count in the displayed $x,y$ coordinates.
+
+A reading order $\pi$ lists variables from least to greatest in pure lex order. Delete in reverse on the graph joining variables in a common equation, making the remaining neighbors a clique at each deletion. Write $f(\pi)$ for the number of new edges, and call the maximum remaining degree at deletion the width. The graph consists of two paths and the triangle $z,T_0,y$. Let $C(\pi)$ count the monomials with nonzero coefficients in the reduced \GB{}, including leading terms and counting separately in each polynomial. Define
+\[
+ h(\pi)=\#\{a:\text{some }x_{a,i}\text{ precedes }y\text{ in }\pi\}.
+\]
+
+For example let $a=x_{1,L-1}$. Consider the two starts
+\[
+ (y,a,z,T_0),\qquad(a,y,z,T_0),
+\]
+each followed by the remaining variables of the first and then the second path in decreasing index order. Reversing either list first strips the tails. Deleting $T_0$ is free and deleting $z$ adds just $ay$. Both widths are two and both triangle orders are identical. Yet the ratio of the first count to the second is $\Theta(N/L)$.
+
+\begin{theorem}\label{th:main}
+Let $b=b(L)$ be any sequence of nonnegative integers. Put
+$S_0=N^3$, $S_1=LN^2$, $S_2=LN$.
+\begin{enumerate}
+\item There are positive constants $c,C_0$ such that
+$cS_{h(\pi)}\le C(\pi)\le C_0 S_{h(\pi)}$
+for every sufficiently large $L$ and every $\pi$ with $f(\pi)\le b$ if and only if $b=O(1)$.
+\item We have
+\[
+ \sup_{f(\pi)\le b}\left|\frac{\log_2 C(\pi)}{L}-(3-h(\pi))\right|\to0
+\]
+if and only if $b=o(L)$. In this case the error is $O((b+\log L)/L)$.
+\end{enumerate}
+\end{theorem}
+
+In fact, for $b=o(L)$ put $B=2^b=N^{o(1)}$. For every reading order $\pi$ with $f(\pi)\le b$ we prove the following bounds, with absolute implicit constants once $L$ is sufficiently large along the sequence.
+\begin{equation}\label{eq:table}
+\begin{array}{c|c|c}
+ h&\text{lower bound up to a constant}&\text{upper bound up to a constant}\\ \hline
+ 0 & N^3/B^2 & (L+NB^6)N^2\\
+ 1 & LN^2/B^2 & (L+B^6)N^2\\
+ 2 & LN/B & LN+(2b+1)NB^7
+\end{array}
+\end{equation}
+The middle row is the difficult one. Many early coordinates on the second path must be recovered from one long prefix. The join creates a dependence on the other path. A triangular translation separates the two point sets but can change term counts. We identify the largest monomial in a group of translated variables whose coefficient survives substitution. Its data are repeated finite differences on either a full or a periodically interrupted grid. Our estimates control their cancellations even as the grid parameters grow.
+
+\paragraph{Relation to earlier results.}
+The system is the untranslated family in \cite{previous}. That manuscript gives budget optima and a classification for zero fill. The latter does not classify individual orders of positive fill. We use its witness order, its projection when $y$ is first and its record description, with proofs below. In a zero-fill order the first appearance of a second path must be adjacent to the prefix, so the triangle determines which paths occur before $y$. The example above shows the loss of this property at one fill edge. Here the main issue is uniform control over all interleavings, including orders that reveal part of one path, then the join, then more of that path.
+
+The fill argument uses the path criterion of Rose, Tarjan and Lueker \cite[Lemma 4]{rtl}. Cifuentes and Parrilo \cite[Example 1.1]{cp} study a path of partial sums with a terminal constraint. Dropping that constraint and using rational increments zero or $2^{-j}$ gives one path here after the affine changes $x_j=2^j s_j+2^j-1$ from partial sums $s_j$. This change of coordinates can alter the number of expanded terms. We count the unique reduced basis in a specified order, without inferring solver time from a chordal graph or from the output size. The standard monomial recursion used below is the finite-point method of Lederer \cite[Theorem 9 and Corollary 10]{led}. The binomial weights for equispaced interpolation are classical \cite[(5.1)]{bt}. We require estimates after extracting one particular coefficient across many different fibers.
+
+\section{Reading prefixes and records}
+We use standard monomials, those outside the initial ideal. Their residue classes form a basis, so their number on a finite rational point set equals its cardinality. Each minimal generator of the initial ideal contributes one reduced equation, with standard tail. The equations on a reading prefix are exactly the reduced basis for the projected points. Indeed the elimination ideal consists of the polynomials vanishing on the projection, and a leading monomial on the prefix forces the entire polynomial to use only the prefix.
+
+If a variable has at most $d$ distinct values at each realized preceding prefix, its $d$th power belongs to the initial ideal. At each prefix form the monic polynomial on those roots padded with a power of the variable to degree $d$, and interpolate its coefficients on the finite set of prefixes. In particular a variable determined by earlier ones has itself as minimal generator. We can omit it when computing other equations. It occurs in no other minimal generator and in no standard term. The remaining basis is reduced on the projection since every leading monomial of a relation there must still be divisible by a retained generator.
+
+\begin{lemma}\label{le:distance}
+With $f(\pi)\le b$, each vertex after the first has graph distance at most $b+1$ to the full preceding set. Consequently, if $h=0$, the first index read on each path is at least $L-b$. If $h=1$, the largest index read before $y$ and the first index on the other path are both at least $L-b$. If $h=2$, both paths reach indices at least $L-b$ before $y$, and the later path starts at such an index.
+\end{lemma}
+\begin{proof}
+A shortest path to the preceding set has no chord. Its internal vertices are deleted before its ends. At each internal deletion the nearest surviving path vertices on the two sides become or already are adjacent. This edge skips at least one original path vertex, hence is fill. The deleted vertex is the last internal deletion in the skipped interval, so different deletions identify different edges. This costs at least distance minus one. Apply the bound when reading $y$ after one path, or when first entering a path. If the second path starts at $j$ before $y$ and the first has reached maximum $m$, the distance is $(L-j)+1+(L-m)$.
+\end{proof}
+
+For a path projection call an index a record when it exceeds all previously read indices on that path, starting from zero. If successive records have gap $d$ and variables $u,v$, the new values at fixed $u$ are
+\begin{equation}\label{eq:roots}
+ r_j=D u+D-1+j,\qquad 0\le j<D,\qquad D=2^d,
+\end{equation}
+with $u=0$ at the start. Other variables are determined by a previous record. Thus for an isolated path projection the record powers $v^D$ and the nonrecord variables generate the initial ideal. They belong to it and leave exactly the product of the record degrees in standard monomials, the number of points. Record reduction by $\prod_j(v-r_j)$ never raises total degree. These facts also apply to products on disjoint coordinates, in any interleaving, since products of standard bases span and have the correct dimension.
+
+\begin{lemma}\label{le:dense}
+Write $\NF$ for the standard remainder modulo the vanishing ideal of the path projection in its induced order, and $\supp$ for the set of monomials with nonzero coefficients. In this projection let the final record be $X$ with $K$ possible values. If $P$ has degree $a\ge1$ and all coefficients of powers $1,\ldots,a$ are nonzero of one sign, then
+\[
+ |\supp\NF(P(X))|\ \ge\ c\min(a,K)
+\]
+for an absolute $c>0$. The constant coefficient is arbitrary.
+\end{lemma}
+\begin{proof}
+At a record with $D$ roots \eqref{eq:roots}, let $e_j,h_j$ denote elementary and complete homogeneous symmetric polynomials in the roots. The generating series for the remainders of $v^t$ is
+\[
+ \frac{1-w^D\prod_j(v-r_j)/\prod_j(1-wr_j)}{1-wv}.
+\]
+The numerator vanishes at $v=1/w$, and substitution at each root gives the geometric series. For $t\ge D$ the coefficient of $v^l$ in the remainder, $0\le l<D$, is
+$\sum_{j=0}^{D-1-l}(-1)^j e_j h_{t-l-j}$.
+Put $q=D-1-l$. After multiplying by $(-1)^q$ the coefficient of any monomial of degree $t-l$ supported on $s$ roots is
+$\sum_{j=0}^q(-1)^{q-j}\binom sj=\binom{s-1}q$.
+This is nonnegative, and positive for $s=q+1$, which is possible since $t-l\ge q+1$. The positive slopes and intercepts in \eqref{eq:roots} therefore give strictly positive coefficients in $u$ at every degree through $t-l$ after the sign adjustment.
+
+Thus at a noninitial record, reducing a polynomial of the indicated kind and degree $t\ge D$ gives, at each retained exponent $l$, a polynomial of the same kind of degree $t-l$ in the previous record. Lower powers below $D$ affect only constants. If this is the first record, there is no earlier variable. Instead the remainder has at least $(D-1)/2$ terms by Descartes' rule of signs. Indeed the difference has $D$ positive roots, the input has at most one variation, and each term subtracted adds at most two variations. For degree $t<D$ the polynomial already supplies at least $t$ terms.
+
+Take the longest suffix of records with $\sum(D_i-1)\le a/2$, and let $P'$ be the product of its degrees. Work backwards through the suffix, stopping before the first record of the path. At each noninitial record of degree $D_i$ in this suffix, the available degree is at least $a/2+D_i-1$, hence at least $D_i$ by integrality. Each exponent from zero through $D_i-1$ therefore gives a coefficient polynomial as above. If the suffix contains the first record, of degree $D_1$, each of the $P'/D_1$ branches reaches it with degree at least $D_1$. Here we use only the Descartes bound $(D_1-1)/2\ge D_1/4$, giving at least $P'/4=K/4$ terms. Individual coefficients can vanish at this last reduction. For instance $X^2+X+2$ reduces to $4X$ at the nodes $1,2$.
+
+Otherwise let $D$ be the degree immediately to the left of the suffix. Maximality gives $DP'>a/4$, since either $D>a/4$ or the suffix sum exceeds $a/4$ and $P'$ exceeds that sum. Each of the $P'$ branches reaches this record with degree at least $a/2$. If the degree is below $D$, at least $a/2$ terms remain. Otherwise the first-record bound gives at least $D/4$ terms if this is the first record. At a noninitial record all $D$ coefficient polynomials are strictly monotone on the positive axis. None can vanish on all the values of the previous record, which include at least two positive numbers. Distinct branch exponents stay distinct under earlier reductions. This gives at least $P'\min(a,D)/4$ terms, as required.
+\end{proof}
+
+\section{Counting outside the middle lower bound}\label{sec:count}
+\paragraph{The join is first.}
+Write the next variable as $T=x_{\sigma,j}$, $H=2^j$, $S=N/H$. For $T=H-1+r$, $0\le r<H$, the join values are
+$2N-1+Sr+[0,N+S-1]$, with integer intervals. At $y=2N-1+Sa+t$, $0\le a<2H$, $0\le t<S$, the allowable $r$ range from $\max(0,a-H)$ to $\min(a,H-1)$. Each fiber size from one to $H$ occurs $2S$ times. Thus $d_e=2S(H-e)$ join values have more than $e$ successors for $0\le e\le H$.
+
+The minimal generators on this projection are $T^e y^{d_e}$. Indeed each leading coefficient at $T$-degree $e$ must vanish on the $d_e$ larger fibers. Conversely take the monic product on those join values and on each smaller or equal fiber multiply its value by the padded root polynomial of degree $e$ in $T$. Interpolate lower coefficients, using zero data on the larger fibers. The degrees $d_e$ decrease strictly. In the reduced equation the top coefficient is exactly that product. Every coefficient of $T^l$, $0\le l\le e$, vanishes on the larger fibers and is nonzero as a polynomial. For $e>0$ evaluate on a fiber of size $e$, whose positive roots make all coefficients nonzero. For $e=0$ use the product itself. Descartes' rule gives at least
+\[
+ \sum_{e=0}^H(e+1)(d_e+1)\ge SH(H+1)(H+2)/3\ge N^3/(3B^2)
+\]
+terms by Lemma~\ref{le:distance}.
+
+For the upper bound omit determined nonrecords at the cost of one equation each. Beyond $T$, the products of the successive record bounds on each path after its first record are at most $B$ each. The first record on the other path has at most $2B$ values given $T,y$, by completing the first path and choosing the join increment. Fix all exponents except that of $T$. At most one choice of that exponent is minimal under divisibility. The $y$ exponent has at most $2N+1$ choices. Each degree bound $d$ for the remaining records is at least two and allows at most $d+1\le d^2$ choices. Thus there are $O(L+NB^6)$ equations, each with at most $2N^2$ standard tail terms.
+
+\paragraph{Exactly one path before the join.}
+Let the largest index on this path before $y$ be $m$, with $X=x_{1,m}$ after renaming paths. Put $R=2^{L-m}\le B$. Omit nonrecords. Subtract $RX$ from $y$ and $2^{k-m}X$ from later first-path records $x_{1,k}$. This separates the old records through $X$ from a point set on the translated remaining variables, called the tail block. The transformation and its inverse add only lower variables, so they preserve leading monomials. The projected product therefore counts the original minimal generators exactly. The product of the record bounds after $X$ is at most $B$. The first record on the second path has at most $2B$ choices given the translated join and the remaining records have product of bounds at most $B$. Fixing all tail exponents except the join exponent gives $O(B^6)$ minimal generators there. Including the old and omitted variables gives the upper bound in \eqref{eq:table}.
+
+\paragraph{Both paths before the join.}
+The second path to appear starts at $j\ge L-b$. Its first record takes $2^j$ consecutive positive values. Each smaller path index $i<j$ on this side has a linear leading monomial and a tail obtained by interpolating its value at that record. The univariate interpolant of degree below $2^j$ is already standard, by the independent prefix before $y$. The node values occur in $2^i$ runs of length $2^{j-i}$ by binary expansion. Thus the interpolant is nonconstant but takes equal values at both ends of exactly $2^j-2^i$ consecutive-node pairs. Rolle's theorem gives that many distinct positive roots of its derivative, hence at least $2^{j-1}$ terms by Descartes' rule. Summing yields $\Omega(LN/B)$.
+
+On each side take all variables up to its maximum index reached before $y$. Call these the old variables. The record equations there reduce using only earlier same-side records. Each omitted ancestor can likewise be represented by interpolation in its first determining record and reduction on that side, even if the ancestor is read after $y$. These tails are standard in the full ideal by the prefix property. This costs $O(LN)$ terms in all.
+
+Subtract the known parts from the higher variables on both sides as above and from $y$ on both sides simultaneously. The independent tail has at most $2B^2$ points and $2b+1$ variables. It has at most $(2b+1)2B^2$ minimal generators since dividing one by any variable factor produces a standard monomial. Standard monomials have degree below the number of points by downward closure. Thus its reduced equations have total degree at most $2B^2$.
+
+On undoing the translation each standard tail monomial retains only divisors in the tail variables. Each new term from a leading monomial has a proper divisor there, also standard. It remains to reduce old record powers, which preserves the bound on total degree. On the later side the first record therefore uses at most $2B^2+1$ exponents and the remaining old records contribute at most $B$ combinations. The other old side contributes at most $N$. Including the $2B^2$ standard tail choices and counting the equations proves the last upper bound of \eqref{eq:table}.
+
+\section{One path before the join: extracting a coefficient}
+Assume $h=1$ and retain $m,X,R$ from Section~\ref{sec:count}. Let $T=x_{2,j}$ be the first variable on the other path, $S=2^{L-j}\le B$ and $K=2^m=N/R$. We show that each $x_{2,i}$ with $1\le i\le\floor{L/4}$ costs $\Omega(N^2/B^2)$ terms. Its value is determined by $T$. Its representative on the prefix ending at $T$ remains standard in every continuation.
+
+\subsection{Coordinates and fibers}
+Write the endpoints as $RX+R-1+p$ and $N-1+t$, with $0\le p<R$, $0\le t<N$ independently, and the join increment as $1+\epsilon$, $\epsilon\in\{0,1\}$. Translate the prefix by
+\begin{align*}
+ u&=y-RX=N+R-1+d,\qquad d=p+t+\epsilon,\\
+ V_k&=x_{1,k}-2^{k-m}X-(2^{k-m}-1)=\floor{p/2^{L-k}},\\
+ Z&=T-(2^j-1)=\floor{t/S}.
+\end{align*}
+Here $V$ lists the new records on the first path between $y$ and $T$, in reading order. We call the original variables corresponding to $(V,Z)$ the high variables. The block $(u,V,Z)$ is independent of the old path projection. For $w=2^{L-i}\ge N^{3/4}$ the ancestor up to its additive constant $2^i-1$ is $F(Z)=\floor{Z/(w/S)}$, since $S$ divides $w$ for large $L$.
+
+For a monomial $M$ in $(V,Z)$ let $J_M$ consist of the $d$ for which it is standard in that fiber. The standard monomials of the block are
+\[
+ u^a M,\qquad 0\le a<|J_M|.
+\]
+Indeed multiplying $M$ by the monic product on the $u$ values indexed by $J_M$ gives zero there. On each remaining fiber express the product in smaller monomials and interpolate their coefficients in $u$. This gives the required leading monomial. The candidates left over count the points fiber by fiber, proving equality.
+
+Let $M$ be the largest monomial in any local normal form of $F$. It is also the largest in the global normal form. A larger highest monomial $H$ would have a coefficient of degree below $|J_H|$ vanishing on $J_H$, since smaller terms cannot reduce to it. Thus the coefficient of $M$ is the interpolant $P(u)$ of its local coefficients on $J_M$. In original coordinates the coefficient for the corresponding exponents on the high variables is
+\begin{equation}\label{eq:restore}
+ \NF_{\rm old}\big(P(y-RX)\big).
+\end{equation}
+Indeed on substituting back, block exponents can only decrease, leaving divisors of standard monomials. Smaller high monomials cannot contribute to $M$, whose coefficient is unchanged by the translations of $V,Z$. Only old powers need further reduction, separately at each power of $y$.
+
+\subsection{The highest local monomial}
+The longest binary prefix of $p$ observed in $V$ has $A=2^{L-k}$ completions, with $k$ the largest observed index there. Take $A=R$ for empty $V$. Put $v=\floor{p/A}$ and $q=\floor{d/S}$. At fixed $d,v$ the possible $Z$ are exactly
+\begin{equation}\label{eq:z}
+ 0\le d-Av-SZ\le A+S-1,\qquad 0\le Z<N/S.
+\end{equation}
+The two unobserved remainders and one bit fill the interval. Set $D=\max(1,A/S)$. At most $D+1$ values occur. The coefficient of $Z^D$ is determined on the $v$ with $D+1$ values by interpolation there. On smaller fibers any proposed coefficient can be corrected by lower powers. Thus $Z^D M'$ is standard precisely when $M'$ is standard on the $V$ values with full fibers. Indeed a relation on those $V$ values extends after multiplying by $Z^D$ and interpolating lower-degree corrections. Conversely a leading relation at degree $D$ restricts to a relation of its top coefficient on the full fibers.
+
+For the window calculation $k$ now indexes a full window. Before clipping to $[0,N/S-1]$, the full windows run from $q-Dk-D$ through $q-Dk$ with $0\le k<P_0$ as follows.
+\begin{itemize}
+\item For $A\ge S$, take $P_0=R/A$ and $k=v$. Integer division in \eqref{eq:z} gives both endpoints.
+\item For $A<S\le R$, take $P_0=R/S$ and $l=\floor{(d\bmod S)/A}$. Two consecutive values are possible precisely when $(d-Av)\bmod S<A$, that is, $v=l+(S/A)k$.
+\item For $R<S$, take $P_0=1$. A double window requires $d\bmod S<R$ and $v=\floor{(d\bmod S)/A}$, with $k=0$.
+\end{itemize}
+All windows are uncut exactly when $DP_0\le q<N/S$, subject to the stated remainder condition.
+
+When all windows survive, the coordinates of $V$ are binary prefixes of $k$ up to nonzero fixed scales and translations, or constants. In the second case the extra low bits $l$ are fixed. Keeping new longest prefixes partitions the bits of $k$ into digits
+\[
+ k=\sum_{\nu=1}^r a_\nu e_\nu,\qquad
+ 0\le a_\nu<E_\nu,\quad e_\nu=\prod_{\mu>\nu}E_\mu,\quad
+ \prod_\nu E_\nu=P_0.
+\]
+The radices are powers of two at least two, with empty product one. The transformation from digits to the retained coordinates is lower triangular affine with diagonal independent of $d$. Hence the top standard monomial $M'$ has exponents $E_\nu-1$ there and zero elsewhere. Its coefficient is obtained by taking the top forward difference in each digit and dividing by the corresponding factorials and a fixed nonzero scale. Lower triangular substitution preserves the leading monomial up to scale and reducing lower terms cannot restore a lost higher term.
+
+If clipping removes any $k$, its indicator on the full digit grid vanishes on the remaining points and has nonzero top coefficient, a product of nonzero binomial factors up to scale. So $M'$ ceases to be standard. No larger monomial can become standard on restriction. Thus the highest possible $M=Z^D M'$ has
+\begin{equation}\label{eq:grid}
+ J_M=\begin{cases}
+ \{R,\ldots,N-1\} & R\ge S,\\
+ \{qS+l:1\le q<N/S,\ 0\le l<R\}& R<S .
+ \end{cases}
+\end{equation}
+In the last case at invalid remainders no full fiber exists at all. Write $m_0=|J_M|$, so $N/(2B)\le m_0\le N$ for large $L$.
+
+\subsection{Data for interpolation}
+The top coefficient in $Z$ is $\Delta^D F(q-Dk-D)/D!$ on a full window, with $\Delta$ the forward difference. A step at $Z=lw/S$ gives a single pulse after one difference. The remaining $D-1$ differences give alternating binomial coefficients beginning at $q=lw/S+Dk$. The digit differences shift this pulse by multiples of $De_\nu$. Thus up to one common nonzero factor the generating polynomial in the displacement of $q$ from $lw/S$ is
+\[
+ (1-v)^{D-1}\prod_\nu(1-v^{De_\nu})^{E_\nu-1}.
+\]
+It has degree $DP_0-1$ since $\sum_\nu(E_\nu-1)e_\nu=P_0-1$. Returning to $d$, the data are copies starting at $d=lw$, $1\le l<2^i$, of the coefficient list of
+\begin{equation}\label{eq:template}
+ \mathcal A(v)=
+ \begin{cases}
+ (\sum_{j=0}^{S-1}v^j)(1-v^S)^{D-1}
+ \prod_\nu(1-v^{SDe_\nu})^{E_\nu-1}&R\ge S,\\
+ \sum_{j=0}^{R-1}v^j&R<S.
+ \end{cases}
+\end{equation}
+In the second case $D=P_0=1$. The degree is $R-1$ with nonzero endpoint coefficients. All copies are disjoint and inside \eqref{eq:grid} since $w\gg R+S$. Other nodes have value zero. Thus $M$ does occur and is nonconstant. The absolute coefficient sum in one copy is at most $2^{O(R)}$.
+
+\section{Cancellation at the central copy}
+Write $x=d-(N+R-1)/2$ and $a=3(N+R-1)/2$, so the positive nodes are $u=a+x\in[N,3N]$ for large $L$. The offset set $E$ is symmetric. Set
+\[
+ b_x=c_0\Big/\prod_{z\in E\setminus\{x\}}(x-z)
+\]
+with common $c_0$ chosen so $|b_x|=1$ at a node $x$ minimizing $|x|$ in $E$. By symmetry either node works in case of a tie. Ignoring the fixed scale, write $f_x$ for the data in \eqref{eq:template}, $\mu_l=\sum_{x\in E} b_x f_x x^l$ and $M_l$ for the same sum restricted to the central copy beginning at $N/2$. Its offsets are $x_j=j-(R-1)/2$, $0\le j<R$. Under reflection the weights change by a common sign, and the reversed template is the original up to sign. Other copies pair under reflection. Thus only one parity $\delta\in\{0,1\}$ of moments can contribute.
+
+\begin{lemma}\label{le:mom}
+Uniformly for the ancestors under consideration,
+\[
+ |M_\delta|\ge\exp(-O((B+1)\log N)),\qquad
+ |M_{\delta+2j}/M_\delta|\le (N^{1+o(1)})^j\quad(j\ge1),
+\]
+with the base independent of $j$. Away from the central copy,
+\[
+ \sum_{\text{other copies}}|b_x f_x|
+ \le \exp\big(O(B\log N)-c\,N^{1/2}/B^2\big)
+\]
+for an absolute $c>0$.
+\end{lemma}
+\begin{proof}
+In the following estimates $h$ denotes an index distance or a local summation index, independently of the path count $h(\pi)$. For the last claim put $\rho=1$ or $R/S$ in the two cases of \eqref{eq:grid}. Nodes $h$ positions apart have distance $\rho^{-1}(h+O(B))$ by counting whole periods. Comparing a weight denominator with that for equally spaced nodes of spacing $1/\rho$ costs $O(B\log N)$ in logarithm. Use the minimum spacing of one and diameter $O(N)$ on the first $O(B)$ factors on each side, then sum $O(B/h)$. Equispaced weights are proportional in modulus to binomial coefficients \cite{bt}. At index distance $l$ from a central index their ratio to the central weight is at most $C\exp(-cl^2/m_0)$ by multiplying consecutive ratios and using $1-u\le e^{-u}$. Other copies are at physical distance at least $N^{3/4}/2$ from zero, hence index distance at least $cN^{3/4}/B$. This proves the bound after summation.
+
+\paragraph{Consecutive nodes, $R\ge S$.}
+Here $m_0=N-R$. Extend the grid symmetrically to infinity with spacing one. On the central copy
+\[
+ b_{x_j}=C_0(-1)^j\prod_{z>(m_0-1)/2}(1-x_j^2/z^2)
+ =C_0(-1)^j\sum_{h\ge0}(-1)^h e_h x_j^{2h},
+\]
+where $z$ runs over positive added nodes and $e_h$ is the elementary symmetric sum on their inverse squares. Each added pair divides relative weights by the corresponding factors, while in symmetric extensions the ratios of moduli at fixed positions tend to one by the binomial formula. The products converge absolutely and $1\le |C_0|\le2$ for large $N$ by normalization at $|x|\le1/2$. Counting possible additions to a product gives
+\begin{equation}\label{eq:e}
+ \frac{e_{h+1}}{e_h}\le\frac{C}{m_0(h+1)}\quad(h\ge0),\qquad
+ \frac{e_{h+1}}{e_h}\ge\frac{c}{m_0(h+1)}\quad(0\le h\le B).
+\end{equation}
+The upper bound uses the sum of inverse squares. For the lower bound, after excluding $h$ used nodes, $\Omega(m_0)$ nodes remain between $m_0$ and $2m_0$.
+
+For $a_j=[v^j]\mathcal A(v)$ set $m_l'=\sum_j(-1)^j a_j x_j^l$. These are the derivatives at zero of
+$\Psi(t)=e^{-(R-1)t/2}\mathcal A(-e^t)$.
+Its vanishing order $q$ is at most $R-1$ by the Vandermonde determinant. Reflection gives $\delta=q\bmod 2$. For some $K_0=(C(R+1))^C$ we claim
+\begin{equation}\label{eq:moment}
+ |m_q'|\ge2^{-q},\qquad |m_{q+2l}'/m_q'|\le K_0^l\quad(l\ge1).
+\end{equation}
+The first follows from half-integral offsets and integral data. For the second write $\Psi(t)=c_1t^q G(t)$ with $G(0)=1$. After centering, each $1-v^p$ at $v=-e^t$ supplies a hyperbolic sine or cosine up to scale. Write the geometric sum as $(1-v^S)/(1-v)$. Removing zeros gives $O(R+1)$ normalized factors $\cosh z$, $\sinh(z)/z$ or $1/\cosh z$ with $z=pt/2$, $p\le R+1$. On $|t|\le c/(R+1)^2$ each has modulus at most $1+C/(R+1)^2$, so $G$ is uniformly bounded. Cauchy's estimate gives $|[t^{2l}]G|\le(C(R+1)^4)^l$. For $l\le R$ the factorial ratio costs at most $(3R)^{2l}$. For $l>R$ use $\sum_j|a_j|\le2^{O(R)}$, $|x_j|\le R$ and the first bound in \eqref{eq:moment}. This includes the constant template.
+
+Put $k=(q-\delta)/2$. In
+\[
+ M_{\delta+2j}=C_0\sum_{h\ge0}(-1)^h e_h m_{\delta+2j+2h}'
+\]
+the first nonzero term for $j=0$ occurs at $h=k$. The relative tail is bounded by $\sum_{l\ge1}(CK_0/m_0)^l=o(1)$ by \eqref{eq:e}--\eqref{eq:moment}. Thus $|M_\delta|\gtrsim e_k|m_q'|$, giving the lower bound by \eqref{eq:e}. For $1\le j\le k$ the same estimate gives a ratio at most $C e_{k-j}/e_k\le C(Cm_0(k+1))^j$. For $j>k$ the ratio is at most $C K_0^{j-k}/e_k\le C K_0^{j-k}(Cm_0(k+1))^k$. Since $K_0,k+1=N^{o(1)}$, both suffice.
+
+\paragraph{Interrupted grid, $R<S$.}
+The central data are all one. Put $Q(t)=\prod_{x\ \mathrm{central}}(t-x)$. Pairing the other nodes gives
+\[
+ b_x=\frac{C_1}{Q'(x)}
+ \prod_{\substack{z>0\\z\ \mathrm{outside\ center}}}(1-x^2/z^2)^{-1}
+ =\frac{C_1}{Q'(x)}\sum_{l\ge0}h_l x^{2l}
+\]
+on the central copy. All $h_l\ge0$. The series converges since every external modulus exceeds every central modulus. Normalization gives $|C_1|\gtrsim1$, since $|Q'(x)|\ge1$ and the external product is bounded at the nearest node. By partial fractions of $1/Q(t)$ at infinity, $\sum_x x^p/Q'(x)$ over central nodes vanishes for $p<R-1$ and otherwise equals the complete homogeneous symmetric polynomial of degree $p-R+1$ on those nodes. Paired factors of its generating function give zero in odd degree and nonnegative values in even degree, with constant one. Thus $\delta=(R-1)\bmod2$ and $M_\delta/C_1\ge h_k$ for $k=(R-1-\delta)/2$. A nearest positive external node is at most $S$, so $h_{l+1}\ge S^{-2}h_l$ by extending each product by that inverse square. Hence $h_k\ge S^{-2k}$, and shifting the summation index by $j$ gives $|M_{\delta+2j}/M_\delta|\le S^{2j}$. This includes $R=1$, when all positive central moments vanish.
+\end{proof}
+
+\begin{lemma}\label{le:alternate}
+For an absolute $\gamma>0$ the degree of $P$ is $m_0-1-\delta$ and its coefficients from that degree down through the next $\floor{\gamma m_0}$ powers are nonzero and alternate in sign.
+\end{lemma}
+\begin{proof}
+Up to a nonzero scalar, Lagrange interpolation expanded at infinity with $v=1/u$ gives
+\[
+ P(u)=u^{m_0-1}\prod_{x\in E}(1-(a+x)v)
+ \sum_{l\ge0}\frac{\mu_l v^l}{(1-av)^{l+1}}.
+\]
+Lemma~\ref{le:mom} gives $\mu_\delta/M_\delta\to1$ and hence the degree. For elementary sums $E_i$ of the positive nodes and $1\le i\le\gamma m_0$ we have
+$E_{i-1}/E_i\le i/((m_0-i+1)N)\le H=C\gamma/N$ by counting extensions. Compare the coefficient of $v^{\delta+i}$ after removing $u^{m_0-1}$ with $(-1)^i E_i\mu_\delta$. The relative error from the first denominator is bounded by $(1-aH)^{-\delta-1}-1$. The remaining relative error is at most
+\[
+ (1-aH)^{-\delta-1}\sum_{j\ge1}
+ \left|\frac{\mu_{\delta+2j}}{\mu_\delta}\right|
+ \left(\frac{H}{1-aH}\right)^{2j}.
+\]
+Indeed a loss of $l$ in elementary degree costs at most $H^l$. Choose $\gamma$ small enough that the first error is below $1/4$ and $|x|H/(1-aH)<1/2$ everywhere. For central terms the sum is bounded by a constant times a geometric tail with ratio $N^{1+o(1)}(H/(1-aH))^2=o(1)$. For all other terms substitute the moments, sum absolutely first at each node and use the last bound of Lemma~\ref{le:mom}. The factor $O(N)$ from $|x|^\delta$ and the inverse of $|M_\delta|$ are absorbed by the exponential decay. This proves uniform alternation.
+\end{proof}
+
+\section{The two thresholds}
+Let $d_0=\deg P$. For every integer $\gamma m_0/4\le l\le\gamma m_0/2$, the coefficient of $y^{d_0-l}$ in $P(y-RX)$ is
+\[
+ \sum_{r=0}^l [u^{d_0-l+r}]P(u)\binom{d_0-l+r}{r}(-RX)^r .
+\]
+By Lemma~\ref{le:alternate} all coefficients have the same strict sign. Lemma~\ref{le:dense} leaves at least $c\min(l,K)\ge c'N/B$ terms after reduction. There are $\Omega(N/B)$ distinct $y$ powers here. By \eqref{eq:restore} they all belong to one coefficient block of the original ancestor equation. Each of $\floor{L/4}$ ancestors pays this cost separately, proving the middle lower bound of \eqref{eq:table}.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+For bounded $b$, \eqref{eq:table} gives all three scales. For $b=o(L)$ taking logarithms proves the uniform error bound.
+
+For necessity use the order from \cite{previous} that reads the first path in increasing order, then the second in index order
+\[
+ k,k-1,\ldots,1,k+1,\ldots,L,
+\]
+then $y$, where $1\le k\le L$. This has $h=2$. Deleting $y$ is free. Deleting indices $L$ down to $k+1$ on the second path successively joins the first endpoint to the preceding second-path vertex. Remaining deletions remove path ends. Thus $f=L-k$. The record at $k$ has a univariate polynomial of degree $2^k$ and each earlier index on that side uses an interpolant of degree below $2^k$. All other equations are quadratic before reduction. The rule
+\[
+ x_i^2=(4x_{i-1}+3)x_i-4x_{i-1}^2-6x_{i-1}-2
+\]
+leaves at most one earlier square to reduce on the same path. At the join there are at most two squares to consider, one per path. On the first path the recursion ends with $x_{1,1}^2=3x_{1,1}-2$ since $x_{1,0}=0$. The same holds on the second path when $k=1$. For $k>1$ the recursion on the second path stops at $x_{2,k}^2$, already standard since $2^k>2$. This includes $k=L$ when that square needs no reduction at all. All mixed terms involve distinct records or the join and a record, so are standard. Each replacement adds only a bounded number of terms, with at most $L$ replacements per path per equation. The $k$ equations for the initial descending segment cost $O(k2^k)$ terms altogether. Consequently $C=O(L^2+L2^k)$.
+
+If $b$ is unbounded take a subsequence with $b\to\infty$ and $k=L-\min(b,\floor{L/2})$. Then $C/(LN)\to0$. If $b$ is not $o(L)$ take a subsequence admitting $\floor{\lambda L}$ fill for some fixed $0<\lambda<1$, and set $k=L-\floor{\lambda L}$. The normalized logarithm then has upper limit at most $1-\lambda$ on this subsequence. These orders disprove the respective uniform estimates.
+\end{proof}
+
+\clearpage\section*{Verification and disclosure}
+Local Lean checks include a coefficient identity, index inequalities, two window tests, a node-count bound and iterations of given one-step moment inequalities. The identification of standard monomials, the interpolation and analytic estimates and the uniform classification rely on the proofs above.
+
+Generative AI tools were used in developing theorem proofs, writing Lean code, and drafting the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{bt}
+J.-P. Berrut and L. N. Trefethen.
+\href{https://doi.org/10.1137/S0036144502417715}{Barycentric Lagrange interpolation}.
+\emph{SIAM Rev.} \textbf{46} (2004), 501--517.
+\bibitem{cp}
+D. Cifuentes and P. A. Parrilo.
+\href{https://doi.org/10.1137/151002666}{Exploiting chordal structure in polynomial ideals: A Gr\"obner bases approach}.
+\emph{SIAM J. Discrete Math.} \textbf{30} (2016), 1534--1570.
+Numbering from \href{https://arxiv.org/abs/1411.1745v2}{arXiv:1411.1745v2}.
+\bibitem{rtl}
+D. J. Rose, R. E. Tarjan and G. S. Lueker.
+\href{https://doi.org/10.1137/0205021}{Algorithmic aspects of vertex elimination on graphs}.
+\emph{SIAM J. Comput.} \textbf{5} (1976), 266--283.
+
+\bibitem{led}
+M. Lederer.
+\href{https://doi.org/10.1016/j.jpaa.2007.08.002}{The vanishing ideal of a finite set of closed points in affine space}.
+\emph{J. Pure Appl. Algebra} \textbf{212} (2008), 1116--1133.
+
+
+\bibitem{previous}
+J. Zhang. Fill budgets and the size of triangular and lexicographic representations.
+\href{https://github.com/ypp6rc46vr-commits/triangular-decomposition-ordering/tree/4de0a3f9c7e3f4a0b5d1ea302db5dd7be1abf2dc/papers/fill-budgets/v06/en}{Preprint, version 6} (2026).
+\end{thebibliography}
+\end{document}

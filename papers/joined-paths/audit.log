@@ -1,0 +1,49 @@
+OneFill126.coefficient (r q : ℕ) : ∑ j ∈ Finset.range (q + 1), (-1) ^ (q - j) * ↑((r + 1).choose j) = ↑(r.choose q)
+'OneFill126.coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+OneFill126.twoSteps (a b : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) : 2 * (a - 1 + (b - 1)) ≤ a * b
+'OneFill126.twoSteps' depends on axioms: [propext, Classical.choice, Quot.sound]
+OneFill126.recordRange (K A d : ℕ) (hk : 2 * A ≤ K) (hd : K ≤ 2 * d) : A ≤ d
+'OneFill126.recordRange' depends on axioms: [propext, Quot.sound]
+OneFill126.block (N d S R Z p t e : ℕ) (h : 0 < S) (z : Z = t / S) (hs : S ∣ N) (ht : t < N) (hd : d = p + t + e)
+  (hp : p < R) (he : e ≤ 1) : (N - 1 - t) / S = N / S - 1 - Z ∧ R - 1 - p + (N - 1 - t) + (1 - e) + d = N + R - 1
+'OneFill126.block' depends on axioms: [propext, Quot.sound]
+OneFill126.jumpWindow (h w l p e t R : ℕ) (ph : 0 < h) (bound : R < w) (lR : l < R) (pR : p < R) (he : e ≤ 1)
+  (d : h * w + l = p + t + e) : t / w = h - 1 + if p + e ≤ l then 1 else 0
+'OneFill126.jumpWindow' depends on axioms: [propext, Classical.choice, Quot.sound]
+OneFill126.retained (a D B s : ℕ) (large : a < 2 * (s + (D - 1))) (bounded : s + 1 ≤ B) (pd : 2 ≤ D) : a < 4 * (D * B)
+'OneFill126.retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+OneFill126.signMargin (main error : ℝ) (pos : 0 < main) (loss : 2 * |error| ≤ main) : 0 < main + error
+'OneFill126.signMargin' depends on axioms: [propext, Classical.choice, Quot.sound]
+OneFill126.twoWindows (N u : ℕ) (n : 4 ≤ N) :
+  (N + 1 ≤ u - 1 ∧ u - 1 ≤ 2 * N - 1 ∨ N + 1 ≤ u - 2 ∧ u - 2 ≤ 2 * N - 1 ↔ N + 2 ≤ u ∧ u ≤ 2 * N + 1) ∧
+    ((N + 1 ≤ u - 1 ∧ u - 1 ≤ 2 * N - 1) ∧ N + 1 ≤ u - 2 ∧ u - 2 ≤ 2 * N - 1 ↔ N + 3 ≤ u ∧ u ≤ 2 * N) ∧
+      N + 2 + N + N + (N - 2) = 4 * N
+'OneFill126.twoWindows' depends on axioms: [propext, Classical.choice, Quot.sound]
+OneFill126.bothSlopes (r s a b x : ℝ) (e1 : a + (2 * x + 1) * b = r) (e2 : a + (2 * x + 2) * b = s) : b = s - r
+'OneFill126.bothSlopes' depends on axioms: [propext, Classical.choice, Quot.sound]
+OneFill126.dense (K d D B W : ℕ) (big : K ≤ W * d) (pb : 1 ≤ B) (p : d < 4 * (D * B)) : K ≤ 4 * W * (min d D * B)
+'OneFill126.dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+OneFill126.ratio (i m c N γ C e f : ℝ) (pc : 0 < c) (pn : 0 < N) (pf : 0 < f) (pm : i < m + 1)
+  (h : (m - i + 1) * c * N * e ≤ i * f) (s : i ≤ C * γ * ((m - i + 1) * c)) : e / f ≤ C * γ / N
+'OneFill126.ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+Growing126.wide (S D q r k z : ℤ) (ps : 0 < S) (hr : 0 ≤ r) (rs : r < S) :
+  0 ≤ q * S + r - D * S * k - S * z ∧ q * S + r - D * S * k - S * z ≤ D * S + S - 1 ↔ q - D * k - D ≤ z ∧ z ≤ q - D * k
+'Growing126.wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+Growing126.narrow (S A q l r v z : ℤ) (pa : 0 < A) (hr : 0 ≤ r) (ra : r < A) (mul : A ∣ S) :
+  have d := q * S + l * A + r;
+  0 ≤ d - A * v - S * (z + 1) ∧ d - A * v - S * z ≤ A + S - 1 ↔ A * (v - l) = S * (q - z - 1)
+'Growing126.narrow' depends on axioms: [propext, Classical.choice, Quot.sound]
+Growing126.full (q D P H : ℤ) (p : 0 < P) (d : 0 < D) :
+  (∀ (k : ℤ), 0 ≤ k → k < P → 0 ≤ q - D * k - D ∧ q - D * k < H) ↔ D * P ≤ q ∧ q < H
+'Growing126.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+Growing126.nodeCount (R S H N B : ℕ) (pr : 1 ≤ R) (s : S ≤ B) (h : 2 ≤ H) (n : N = S * H) : N ≤ 2 * B * ((H - 1) * R)
+'Growing126.nodeCount' depends on axioms: [propext, Quot.sound]
+Growing126.tail (f : ℕ → ℝ) (c : ℝ) (hc : 0 ≤ c) (step : ∀ (l : ℕ), f l ≤ c * f (l + 1)) (l j : ℕ) :
+  f l ≤ c ^ j * f (l + j)
+'Growing126.tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+Growing126.head (f : ℕ → ℝ) (u : ℝ) (hu : 0 ≤ u) (step : ∀ (l : ℕ), f (l + 1) ≤ u * f l) (k j : ℕ) :
+  f (k + j) ≤ u ^ j * f k
+'Growing126.head' depends on axioms: [propext, Classical.choice, Quot.sound]
+Growing126.budget (N B b : ℕ) (pb : 1 ≤ B) :
+  (2 * b + 1) * (2 * B ^ 2) * ((2 * B ^ 2 + 1) * B) * N * (2 * B ^ 2) ≤ 12 * (2 * b + 1) * N * B ^ 7
+'Growing126.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
