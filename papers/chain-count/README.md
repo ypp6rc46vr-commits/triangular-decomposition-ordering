@@ -1,6 +1,6 @@
 # How many triangular chains are needed in the original coordinates?
 
-Jiming Zhang · English preprint, version 4 · [PDF](en/v04/main.pdf) · [LaTeX](en/v04/main.tex) · [Reading note](en/READING_NOTE_v04.md) · [Checksums](SHA256SUMS)
+Jiming Zhang · English preprint, version 4 · [PDF](en/v04/main.pdf) · [LaTeX](en/v04/main.tex) · [Reading note](en/READING_NOTE_v04.md) · [Proof clarifications, pp. 9 and 11](en/CLARIFICATIONS_v04.md) · [Checksums](SHA256SUMS)
 
 For a finite rational point set, the branches must be monic triangular chains in the original coordinates. Their ideals must intersect to give the vanishing ideal. A branch fixes its own order before reading any values. Different branches may overlap.
 
