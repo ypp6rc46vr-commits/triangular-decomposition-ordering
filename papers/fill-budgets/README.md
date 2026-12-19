@@ -1,6 +1,10 @@
 # Fill budgets and the size of triangular and lexicographic representations
 
-Jiming Zhang · Research preprint · [English PDF](en/main.pdf) · [LaTeX](en/main.tex)
+Jiming Zhang · **[Current paper and proof package](v06/)** · [English PDF](v06/en/main.pdf) · [LaTeX](v06/en/main.tex) · [中文译稿](v06/zh/main.pdf) · [中文源码](v06/zh/main.tex)
+
+## Archived verification package
+
+The notes below describe the earlier proof snapshot in this directory. See the [version archive](../../ARCHIVE.md) for its text and corrections.
 
 For the systems in Theorem 1, let $n=2L+1$ and allow at most $b$ fill edges. Put $k=\max(1,L-b)$. The minimum peak sum of main degrees in a common order is $2^k$. The minimum expanded term count is $\Theta(n+2^k)$ for triangular representations and for pure lexicographic bases without a reduction requirement. For the specified translated family, the minimum for reduced bases is $\Theta(n^2+k2^k)$.
 

@@ -2,7 +2,7 @@
 
 Jiming Zhang · Research preprint · [English PDF v04](en/v04/main.pdf) · [LaTeX](en/v04/main.tex) · [中文译稿 v03](zh/main.pdf) · [中文源码](zh/main.tex)
 
-[Scope and proof conventions / 范围说明](SCOPE_v04_zh_v03.md) · [Revision notes](NOTES_v04.md) · Earlier English version: [PDF v02](en/main.pdf) · [Source](en/main.tex) · [Examples](SCOPE.md)
+[Scope and proof conventions / 范围说明](SCOPE_v04_zh_v03.md) · [Revision notes](NOTES_v04.md) · [Version archive](../../ARCHIVE.md#sparse-arity-english-v02)
 
 How much does restricting the number of variables in each equation simplify variable ordering? For the affine sign cubes studied here, at most two variables per equation suffice for a polynomial-time algorithm to find an optimal common order. With three variables allowed, testing an order and deciding whether a suitable one exists are both coNP-complete for every fixed degree budget of at least four. The cost measures explicit triangular representations, not running time. See also the [companion paper](../affine-cubes/).
 
