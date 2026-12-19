@@ -4,6 +4,7 @@ Can a hard instance be made easier by changing the order of its original variabl
 
 ## Manuscripts
 
+- **How many triangular chains are needed in the original coordinates?** · [English PDF](papers/chain-count/en/v04/main.pdf) · [LaTeX](papers/chain-count/en/v04/main.tex) · [Reading note](papers/chain-count/en/READING_NOTE_v04.md) · [Proof scope](papers/chain-count/) · [Lean ZIP](papers/chain-count/lean-source.zip)
 - **Optimal variable orders for triangular representations of finite point sets** · [English PDF](papers/reachability/en/main.pdf) · [LaTeX](papers/reachability/en/main.tex) · [中文译稿](papers/reachability/zh/main.pdf) · [中文源码](papers/reachability/zh/main.tex)
 - **Fill budgets and the size of triangular and lexicographic representations** · [English PDF](papers/fill-budgets/v06/en/main.pdf) · [LaTeX](papers/fill-budgets/v06/en/main.tex) · [中文译稿](papers/fill-budgets/v06/zh/main.pdf) · [中文源码](papers/fill-budgets/v06/zh/main.tex) · [Lemma 3 / 引理 3](papers/fill-budgets/v06/SCOPE_v06_zh_v05.md) · [Proofs](papers/fill-budgets/v06/) · [Lean ZIP](papers/fill-budgets/v06/lean-source.zip)
 - **Triangular equations for affine cubes: degree thresholds, rational descent and the cost of finding an order** · [English PDF](papers/affine-cubes/en/main.pdf) · [LaTeX](papers/affine-cubes/en/main.tex) · [中文译稿](papers/affine-cubes/zh/main.pdf) · [中文源码](papers/affine-cubes/zh/main.tex) · [Scope and quantifiers](papers/affine-cubes/SCOPE.md) · [Clarifications](papers/affine-cubes/SCOPE_ADDENDUM_v05.md) · [Proofs](papers/affine-cubes/) · [Lean ZIP](papers/affine-cubes/lean-source.zip)
@@ -11,6 +12,10 @@ Can a hard instance be made easier by changing the order of its original variabl
 - **What coefficient signs reveal about variable order in triangular representations** · [English PDF](papers/coefficient-signs/en/main.pdf) · [LaTeX](papers/coefficient-signs/en/main.tex) · [中文译稿](papers/coefficient-signs/zh/main.pdf) · [中文源码](papers/coefficient-signs/zh/main.tex) · [Lemma 8 clarification](papers/coefficient-signs/CLARIFICATION_v06.md) · [Scope and examples](papers/coefficient-signs/SCOPE.md) · [Proofs](papers/coefficient-signs/) · [Lean ZIP](papers/coefficient-signs/lean-source.zip)
 
 These are research preprints, not peer-reviewed publications. See the [proof index and limitations](LEAN.md). Compile each standalone source three times in its own directory with pdfLaTeX (English) or XeLaTeX (Chinese).
+
+## Counting chains
+
+How much does it cost to require branches to share an order? In the four-point block family, allowing two carefully chosen orders instead of one changes the exponential growth rate of the minimum number of chains. The [paper](papers/chain-count/) counts explicit chains whose ideals intersect to give the input ideal. It allows overlap and does not count expanded coefficient size.
 
 ## Sparse arity
 

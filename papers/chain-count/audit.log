@@ -1,0 +1,146 @@
+Fixed121.root (y : ℂ) (h : y * (y - 1) = 0) : y = 0 ∨ y = 1
+'Fixed121.root' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fixed121.rare (y : ℂ) (h : y * (y - 1) = 2) : y = -1 ∨ y = 2
+'Fixed121.rare' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fixed121.normal (p x y : ℂ) : Fixed121.eqs p 0 x y ↔ Fixed121.fork p 0 x y 0 ∨ Fixed121.fork p 0 x y 1
+'Fixed121.normal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fixed121.two (p n x y : ℂ) (leg : Switch121.outputs p n) :
+  Fixed121.eqs p n x y ↔ Fixed121.fork p n x y 0 ∨ Fixed121.fork p n x y 1
+'Fixed121.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fixed121.disjoint (p n x y : ℂ) (leg : Switch121.outputs p n) (a : Fixed121.fork p n x y 0)
+  (b : Fixed121.fork p n x y 1) : False
+'Fixed121.disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fixed121.four (x : ℂ) : (∃ y, Fixed121.eqs 1 0 x y) ↔ x = 0 ∨ x = 1 ∨ x = -1 ∨ x = 2
+'Fixed121.four' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fixed121.late (y : ℂ) : (∃ n, (n = 0 ∨ n = 1) ∧ Fixed121.eqs 0 n 1 y) ↔ y = 0 ∨ y = 1 ∨ y = -1 ∨ y = 2
+'Fixed121.late' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fixed121.bias (m r : ℕ) (pos : 0 < m) (cnt : 8 * r ≤ m) (same : m = 4 * r) : False
+'Fixed121.bias' depends on axioms: [propext, Quot.sound]
+Eight121.mono {α : Type} {d : List ℕ} {S T : Eight121.Lang α} (p : ∀ (w : List α), S w → T w) (h : Eight121.Fits d S) :
+  Eight121.Fits d T
+'Eight121.mono' depends on axioms: [propext, Quot.sound]
+Eight121.prune {α : Type} {m : List Bool} {d : List ℕ} {C S : Eight121.Lang α} (b : Bool) (len : m.length = d.length)
+  (p : ∀ (w : List α), C w → S (Eight121.takeSide b m w)) (h : Eight121.Fits d C) :
+  Eight121.Fits (Eight121.takeSide b m d) S
+'Eight121.prune' depends on axioms: [propext, Classical.choice, Quot.sound]
+Eight121.interleave {α : Type} {m : List Bool} {d : List ℕ} {S T : Eight121.Lang α} (len : m.length = d.length) :
+  Eight121.Fits d (Eight121.weave m S T) ↔
+    Eight121.Fits (Eight121.takeSide true m d) S ∧ Eight121.Fits (Eight121.takeSide false m d) T
+'Eight121.interleave' depends on axioms: [propext, Classical.choice, Quot.sound]
+Eight121.splitCount {m : List Bool} {d : List ℕ} (len : m.length = d.length) :
+  d.prod = (Eight121.takeSide true m d).prod * (Eight121.takeSide false m d).prod
+'Eight121.splitCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+Eight121.capacity {α : Type} {m : List Bool} {d : List ℕ} {C S T : Eight121.Lang α} {a b : ℕ}
+  (len : m.length = d.length) (p : ∀ (w : List α), C w → Eight121.weave m S T w) (h : Eight121.Fits d C)
+  (left : ∀ (e : List ℕ), e.length = (Eight121.takeSide true m d).length → Eight121.Fits e S → e.prod ≤ a)
+  (right : ∀ (e : List ℕ), e.length = (Eight121.takeSide false m d).length → Eight121.Fits e T → e.prod ≤ b) :
+  d.prod ≤ a * b
+'Eight121.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Eight121.cover (p : Eight121.D → Bool) (A : Finset Eight121.D) (h : ∀ x ∈ A, p x = true) : A.card ≤ Eight121.count p
+'Eight121.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+Eight121.bounds (f : Eight121.Table) (a b c : ℕ) (h : Eight121.Fits [a, b, c] (Eight121.triples f)) :
+  0 < b ∧ b < 5 ∧ 0 < c ∧ c < 5 ∧ a ≤ Eight121.height f b c
+'Eight121.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Eight121.finiteCap (i : Fin 3) (b c : Fin 4) :
+  Eight121.height (Eight121.variants i) (↑b + 1) (↑c + 1) * ((↑b + 1) * (↑c + 1)) ≤ 4
+'Eight121.finiteCap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Eight121.upper (i : Fin 3) (a b c : ℕ) (h : Eight121.Fits [a, b, c] (Eight121.triples (Eight121.variants i))) :
+  a * (b * c) ≤ 4
+'Eight121.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Eight121.witness (f : Eight121.Table) {a b c : ℕ} (h : Eight121.reg f a b c) (ha : 0 < a) :
+  Eight121.Fits [a, b, c] (Eight121.triples f)
+'Eight121.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+Eight121.partition (i : Fin 3) :
+  (∀ (x y z : Eight121.D),
+      Eight121.variants i x y z = (Eight121.reorder Eight121.A i x y z || Eight121.reorder Eight121.B i x y z) ∧
+        (Eight121.reorder Eight121.A i x y z && Eight121.reorder Eight121.B i x y z) = false) ∧
+    Eight121.reg (Eight121.reorder Eight121.A i) (if i = 0 then 2 else 4) (if i = 0 then 2 else 1) 1 ∧
+      Eight121.reg (Eight121.reorder Eight121.B i) 2 2 1
+'Eight121.partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+Eight121.symmetry (b x y : Eight121.D) : b ≤ 1 → Eight121.eight b x y = Eight121.eight (1 - b) y x
+'Eight121.symmetry' depends on axioms: [propext]
+Eight121.rareCap (r N c : ℕ) (rare : 8 * r ≤ N) (branch : c ≤ 3 * r) : 2 * c ≤ N
+'Eight121.rareCap' depends on axioms: [propext, Quot.sound]
+Eight121.powerCap {a k : ℕ} (h : 2 ^ a < 2 ^ k) : 2 * 2 ^ a ≤ 2 ^ k
+'Eight121.powerCap' depends on axioms: [propext]
+Eight121.chainCount (n m : ℕ) (total : 8 ^ n ≤ m * 4 ^ n) : 2 ^ n ≤ m
+'Eight121.chainCount' depends on axioms: [propext]
+Edge121.upper {α : Type} {m : List Bool} {d : List ℕ} {S T : Eight121.Lang α} {f g : Edge121.W α} {u : NNReal}
+  (len : m.length = d.length) (h : Edge121.Ach d (Eight121.weave m S T) (Edge121.weight m f g) u) :
+  ∃ a b, Edge121.Ach (Eight121.takeSide true m d) S f a ∧ Edge121.Ach (Eight121.takeSide false m d) T g b ∧ u ≤ a * b
+'Edge121.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Edge121.lower {α : Type} {m : List Bool} {d : List ℕ} {S T : Eight121.Lang α} {f g : Edge121.W α} {a b : NNReal}
+  (len : m.length = d.length) (h : Edge121.Ach (Eight121.takeSide true m d) S f a)
+  (k : Edge121.Ach (Eight121.takeSide false m d) T g b) :
+  Edge121.Ach d (Eight121.weave m S T) (Edge121.weight m f g) (a * b)
+'Edge121.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Edge121.product {α : Type} {m : List Bool} {d : List ℕ} {S T : Eight121.Lang α} {f g : Edge121.W α} {a b : NNReal}
+  (len : m.length = d.length) (h : Edge121.Best (Eight121.takeSide true m d) S f a)
+  (k : Edge121.Best (Eight121.takeSide false m d) T g b) :
+  Edge121.Best d (Eight121.weave m S T) (Edge121.weight m f g) (a * b)
+'Edge121.product' depends on axioms: [propext, Classical.choice, Quot.sound]
+Edge121.feasible {α : Type} {m : List Bool} {d : List ℕ} {S T : Eight121.Lang α} {f g : Edge121.W α}
+  (len : m.length = d.length) :
+  (∃ v, Edge121.Ach d (Eight121.weave m S T) (Edge121.weight m f g) v) ↔
+    (∃ a, Edge121.Ach (Eight121.takeSide true m d) S f a) ∧ ∃ b, Edge121.Ach (Eight121.takeSide false m d) T g b
+'Edge121.feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+Library121.step (n : ℕ) : 2 * ((n + 1) * Library121.mid n) ≤ (n + 2) * Library121.mid (n + 1)
+'Library121.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+Library121.scale (n k : ℕ) : 2 ^ k * ((n + 1) * Library121.mid n) ≤ (n + k + 1) * Library121.mid (n + k)
+'Library121.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+Library121.shift (n k : ℕ) (hk : k ≤ n) : 2 ^ k * Library121.mid (n - k) ≤ 2 * 2 ^ (k - n / 2) * Library121.mid n
+'Library121.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+Library121.geom (q k t : ℕ) :
+  ∑ j ∈ Finset.range (t + 1), q.choose j * 2 ^ (j + k) ≤ 2 ^ k * Library121.mid q * 2 ^ (t + 1)
+'Library121.geom' depends on axioms: [propext, Classical.choice, Quot.sound]
+Library121.perBranch (n k : ℕ) (hk : k ≤ n) :
+  ∑ j ∈ Finset.range (n - max (n / 2) k + 1), (n - k).choose j * 2 ^ (j + k) ≤ 4 * Library121.mid n * 2 ^ (n - n / 2)
+'Library121.perBranch' depends on axioms: [propext, Classical.choice, Quot.sound]
+Library121.lower (n L : ℕ) (sz : Library121.mid n * 2 ^ n ≤ L * (4 * Library121.mid n * 2 ^ (n - n / 2))) :
+  2 ^ (n / 2) ≤ 4 * L
+'Library121.lower' depends on axioms: [propext]
+Library121.tilt (δ : ℝ) (h : 1 / 3 ≤ δ) (g : δ ≤ 1 / 2) :
+  have p := 2 * δ / (1 + δ);
+  1 / 2 ≤ p ∧ p ≤ 1 - p / 2 ∧ 2 * p / (1 - p / 2) = 4 * δ ∧ 2 * (1 - p) / (1 - p / 2) = 2 * (1 - δ)
+'Library121.tilt' depends on axioms: [propext, Classical.choice, Quot.sound]
+Library121.perPoint (a b : ℝ) (pa : 0 ≤ a) (ab : a ≤ b) (n d m : ℕ) (dm : d ≤ m) (mn : m ≤ n) :
+  b ^ d * a ^ (n - d) ≤ b ^ m * a ^ (n - m)
+'Library121.perPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+Prior121.weights (t j : ℕ) : 2 ^ (j + 1) * t.choose (j + 1) * (j + 1) = 2 ^ j * t.choose j * (2 * (t - j))
+'Prior121.weights' depends on axioms: [propext]
+Prior121.even (s j : ℕ) : 2 ^ j * s.choose j ≤ (2 * s).choose j
+'Prior121.even' depends on axioms: [propext, Quot.sound]
+Prior121.odd (s j : ℕ) : 2 ^ j * (2 * s.choose j + (s + 1).choose j) ≤ 3 * (2 * s + 1).choose j
+'Prior121.odd' depends on axioms: [propext, Quot.sound]
+Prior121.advance (n : ℕ) : Prior121.req (n + 1) ≤ 3 / 2 * Prior121.req n
+'Prior121.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Prior121.arbitrary (m k : ℕ) : Prior121.req (m + k) ≤ (3 / 2) ^ k * Prior121.req m
+'Prior121.arbitrary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Prior121.axes (u v : ℚ) : (u + v) ^ 2 = 4 ∧ (u - v) ^ 2 = 4 ↔ (u = 2 ∨ u = -2) ∧ v = 0 ∨ u = 0 ∧ (v = 2 ∨ v = -2)
+'Prior121.axes' depends on axioms: [propext, Classical.choice, Quot.sound]
+Prior121.pull (u v z : ℚ) : u * (u ^ 2 - 4) = 0 ∧ v = z * (1 - u ^ 2 / 4) ↔ (u = 2 ∨ u = -2) ∧ v = 0 ∨ u = 0 ∧ v = z
+'Prior121.pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+Prior121.relative (x t : ℝ) (hx : 0 ≤ x) (ht : 0 < t) : x * (Real.log t - Real.log x) ≤ t - x
+'Prior121.relative' depends on axioms: [propext, Classical.choice, Quot.sound]
+Prior121.ordinary (x t : ℝ) (hx : 0 ≤ x) (hy : x ≤ 1) (ht : 0 < t) (hs : t < 1) :
+  Real.binEntropy x + (1 - x) * Real.log 2 ≤ Prior121.tangent t x
+'Prior121.ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Prior121.forced (t : ℝ) (ht : 0 < t) (hu : t ≤ 1 / 2) : Real.log 2 ≤ Prior121.tangent t 1
+'Prior121.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+Prior121.average (q t : ℝ) (ht : 1 / 3 ≤ t) (hu : t ≤ 1 / 2) (avg : t ≤ q ∨ t = 1 / 3) :
+  Prior121.tangent t q ≤ Real.binEntropy t + (1 - t) * Real.log 2
+'Prior121.average' depends on axioms: [propext, Classical.choice, Quot.sound]
+ExactPair121.hall {X J Z : Type} [Fintype X] [Fintype J] [DecidableEq Z] (slot : J → X → Z) (w : J → ℝ)
+  (pos : ∀ (j : J), 0 ≤ w j) (h : 1 ≤ ∑ j, w j) (cap : ∀ (j : J) (z : Z), ↑{x | slot j x = z}.card * w j ≤ 1) :
+  ∃ f, Function.Injective f ∧ ∀ (x : X), (f x).2 = slot (f x).1 x
+'ExactPair121.hall' depends on axioms: [propext, Classical.choice, Quot.sound]
+ExactPair121.odd {r : ℕ} (a b N : ℕ) (sum : a + b = N) (order : a ≤ b) (near : b ≤ a + 1)
+  (count : 2 ^ (r + 2) ≤ 3 * N) : 2 ^ (r + 1) ≤ 2 * a + b ∧ 2 ^ (r + 1) ≤ a + 2 * b
+'ExactPair121.odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+ExactPair121.envelope {a b x : ℝ} (ha : 0 ≤ a) (hb : a ≤ b) (h : b ≤ 2 * a) (hx : 0 < x) (sep : x ≤ 1 ∨ 2 ≤ x) :
+  2 * a + b ≤ 2 * a / x + b * x
+'ExactPair121.envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+ExactPair121.even {a x : ℝ} (ha : 0 ≤ a) (hx : 0 < x) : 2 * a ≤ a / x + a * x
+'ExactPair121.even' depends on axioms: [propext, Classical.choice, Quot.sound]
+ExactPair121.tilt (n d : ℕ) (h : d ≤ n) : (1 / 2) ^ n * (1 / 2) ^ d = (3 / 4) ^ n * (1 / 3) ^ d * (2 / 3) ^ (n - d)
+'ExactPair121.tilt' depends on axioms: [propext, Classical.choice, Quot.sound]

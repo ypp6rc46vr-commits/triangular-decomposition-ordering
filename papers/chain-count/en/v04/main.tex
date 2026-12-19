@@ -1,0 +1,644 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,needspace}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{134F60}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={How many triangular chains are needed in the original coordinates?},pdfauthor={Jiming Zhang}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\E}{\mathcal E}
+\newcommand{\F}{\mathcal F}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\RP}{\mathsf{RP}}
+\newcommand{\PP}{\mathsf{P}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\opt}{\operatorname{OPT}}
+\setlength{\emergencystretch}{2em}
+\title{How many triangular chains are needed\\in the original coordinates?}
+\author{Jiming Zhang}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We minimize the number of monic triangular chains whose ideals intersect in a given vanishing ideal of finitely many rational points. Branches may overlap, degrees are unrestricted and only the original coordinates may be permuted. For $n$ independent pairs satisfying $(X+Y)^2=(X-Y)^2=4$, every prescribed common order costs $\Theta((3/2)^n)$ chains. When we may choose up to two full reading orders, the minimum is $2^s$ for $n=2s$ and $\lceil4\cdot2^s/3\rceil$ for $n=2s+1$. Free orders cost $(1+o(1))(4/3)^n$. We determine the limiting ratio to this scale throughout the transition window of width $\sqrt n$ in the logarithm of the order budget. An entropy lower bound and covering constructions together give the exact limiting exponent whenever at least two orders are available and their budget has a limiting exponential rate. The lower bounds allow interleaved coordinates and choices depending on the full prefix. On a second family of sparse quadratic systems we determine the exact minimum from Boolean satisfiability. In particular, deciding whether two chains with disjoint point sets, a common order and identical main degrees can be replaced by one in some order is $\coNP$-hard. For each fixed $0<\varepsilon<1$, estimating the minimum within a two-sided factor $2^{m^{1-\varepsilon}}$ in polynomial time on $m$-variable systems would imply $\PP=\NP$.
+\end{abstract}
+
+\section{Counting explicit branches}
+
+A triangular representation lets one extend a partial solution by solving one univariate equation at a time. If several representations are stored together, a common variable order gives the same meaning to the first $i$ coordinates throughout the list. How many extra branches can this requirement force? Even when each connected component of the input involves just two variables, the answer can be exponential.
+
+Work in $\Q[x_1,\ldots,x_m]$ with $m\ge1$. Let $S\subset\Q^m$ be finite and nonempty, with vanishing ideal $I(S)$. A chain in \emph{reading order} $v_1,\ldots,v_m$, a permutation of the variables, has one polynomial in $\Q[v_1,\ldots,v_i]$ monic of positive degree in $v_i$ at each step $i$. We seek a short list of chains $T_j$ satisfying
+\begin{equation}\label{eq:ideal}
+ I(S)=\bigcap_{j=1}^L (T_j).
+\end{equation}
+We minimize $L$. There is no charge for degree or coefficient size in this objective. We allow intersections between the point sets of different branches. Each branch uses one complete order, fixed before any coordinate values are read. We do not allow new coordinates, filters or a change of order within a branch.
+
+\paragraph{Why the minimum can differ from a canonical count.}
+Suppose the three fibers over the first coordinate of a planar set have sizes $1,2,3$. Grouping fibers of equal size gives three parts. Instead, take one point from each of the first and third fibers, then take both points of the second fiber and the remaining two of the third. These two parts admit triangular chains in the given order. A single chain would require constant fiber size. The distinction persists even with disjoint branches.
+
+Poteaux and Schost \cite[P1, Theorem~1 and \S4]{ps} compute a canonical equiprojectable partition for a target order, including for a union specified by triangular sets. Their input convention requires strict degree reduction in every earlier variable. Our monic chains allow unreduced coefficients. We explain the conversion in Section~\ref{sec:hard}. Their algebraic operation bound depends on the sum of the input degrees, which can be exponential in a sparse description. We ask both how small a list can be and how hard it is to recognize a short one from compact input. An explicit list can itself be much larger than a shared representation. For example, Cifuentes and Parrilo \cite[Example~1.1]{net} give a small chordal network encoding a Fibonacci number of triangular sets. Our bounds concern the minimum over explicit lists, and imply no corresponding lower bound on network size or solver time.
+
+\paragraph{The cost of sharing an order.}
+Write $P$ for the four points cut out by
+\begin{equation}\label{eq:pair}
+ (X+Y)^2=4,\qquad (X-Y)^2=4 .
+\end{equation}
+The linear forms are independent, so the quotient is a product of four copies of $\Q$. For positive integers $n,K$, on $P^n$ let $C(n,K)$ be the minimum in \eqref{eq:ideal} over lists using at most $K$ distinct orders. We may choose the orders. Write $C_\pi=C_\pi(P^n)$ when a common order $\pi$ is prescribed. All logarithms denoted by $\log$ are to base two. Put
+\[
+ H(t)=-t\log t-(1-t)\log(1-t),\qquad R_* = 1-H(1/3),
+\]
+with $0\log 0=0$. For $0\le R\le1$ let $\delta_R\in[0,1/2]$ satisfy $H(\delta_R)=1-R$. Define
+\[
+ F(R)=\begin{cases}
+ R+\delta_R & 0\le R\le R_*,\\
+ \log(4/3) & R_*\le R\le1.
+ \end{cases}
+\]
+
+\begin{theorem}\label{th:orders}
+Every prescribed common order $\pi$ on $P^n$ has minimum $C_\pi$ satisfying
+\begin{equation}\label{eq:one}
+ (3/2)^n \le C_\pi \le \floor{2(3/2)^n-1}.
+\end{equation}
+With at most two orders,
+\begin{equation}\label{eq:two}
+ \begin{aligned}
+  C(2s,2)&=2^s &&(s\ge1),\\
+  C(2s+1,2)&=\ceil{4\cdot2^s/3} &&(s\ge0).
+ \end{aligned}
+\end{equation}
+The right sides of \eqref{eq:two} are lower bounds for any prescribed pair of orders. Equality uses a choice of the pair. For every $K\ge1$,
+\[
+ \log C(n,K)\ge n F\bigl(\min\{1,(\log K)/n\}\bigr).
+\]
+If $K_n\ge2$ eventually and $\min\{1,(\log K_n)/n\}\to R$, then
+\begin{equation}\label{eq:rate}
+ \lim_{n\to\infty}\frac{\log C(n,K_n)}{n}=F(R).
+\end{equation}
+Let $\Phi$ be the standard normal distribution function. If
+$(\log K_n-nR_*)/\sqrt n\to s\in[-\infty,\infty]$, then
+\begin{equation}\label{eq:window}
+ \frac{C(n,K_n)}{(4/3)^n}\longrightarrow\frac{1}{\Phi(3s/\sqrt2)}
+\end{equation}
+with $1/0=+\infty$. If $\liminf_n(\log K_n)/n>R_*$, the ratio is $1+O(2^{-cn})$ for some $c>0$.
+\end{theorem}
+
+\needspace{6\baselineskip}Two orders, one reading all $X$ coordinates before all $Y$ coordinates and the other doing the reverse, suffice for the upper bound in \eqref{eq:two}. Every subexponential budget that eventually permits two orders gives exponent $1/2$. A budget of one gives exponent $\log(3/2)$. A rate of $R_*\simeq 0.0817$ bits of order choice per pair suffices to attain the unrestricted exponent. At $K_n=\ceil{2^{nR_*}}$ the limiting ratio in \eqref{eq:window} is two. The ratio of the one-order minimum to the unrestricted minimum is $(9/8)^{n+o(n)}$. For one pair both integer minima are two.
+
+The variable interaction graph joins two distinct variables if they occur together in an input equation. Here it is a matching. Every permutation, including the reverse of each reading order, is a perfect elimination order since the remaining neighbors of each deleted vertex form a clique. The separation thus occurs among orders indistinguishable by fill.
+
+\paragraph{Outline.}
+Section~\ref{sec:product} develops the covering formulation and the product rule we need. Sections~\ref{sec:pair} and~\ref{sec:trade} prove Theorem~\ref{th:orders}. Section~\ref{sec:eight} gives examples where even changing the order separately on every branch saves nothing. In Section~\ref{sec:hard} the same size bound turns a local obstruction to merging two chains into an exact formula for the minimum and a gap for numerical estimation.
+
+\section{From ideals to covers of products}\label{sec:product}
+
+For an order $\pi$ let $\E_\pi(S)$ consist of the nonempty subsets $E$ of $S$ that are \emph{equiprojectable} in that order. This means that at step $i$ every realized prefix of length $i-1$ in $E$ has the same number $e_i$ of distinct next values. The values themselves may depend on the prefix. We call $(e_1,\ldots,e_m)$ the profile. Each realized prefix in $E$ of length $i$ has exactly $\prod_{j>i}e_j$ extensions in $E$. Write $\E_*(S)=\bigcup_\pi\E_\pi(S)$.
+
+\begin{lemma}[Equiprojectability criterion]\label{le:criterion}
+For each allowed order, the point sets of individual branches in \eqref{eq:ideal} are precisely the members of $\E_\pi(S)$, with profile given by the successive main degrees. Equation~\eqref{eq:ideal} is equivalent to covering $S$ by these sets when each branch generates the vanishing ideal of its set.
+\end{lemma}
+\begin{proof}
+The single-chain characterization is due to Aubry and Valibouze \cite[Proposition~4.3 and Theorem~4.5]{av}. We give the argument to explain why no separability hypothesis on the branches has to be imposed here.
+
+Every branch ideal contains $I(S)$. By the Chinese remainder theorem the input quotient is $\Q^S$, and every quotient of this product is a product over a subset $E$ of the points. Thus the branch ideal equals $I(E)$. Successive division by monic polynomials of main degrees $e_i$ yields a basis of the quotient consisting of the monomials with exponents below the respective degrees. In particular $\abs E=\prod_i e_i>0$. There are at most $e_i$ successors at each realized prefix. A strict deficit anywhere would give fewer than $\prod_i e_i$ leaves. Thus all successor counts are exact, and all realized univariate specializations have distinct roots.
+
+Conversely, at each prefix of an equiprojectable set form the monic product of the linear factors for its distinct next values. Interpolate each coefficient on the finite set of rational prefixes. For instance, a polynomial selecting one prefix can be formed by multiplying, over all other prefixes, a normalized linear factor in a coordinate where the two differ. The resulting chain vanishes on $E$ and the dimension just computed equals $\abs E$, proving equality of ideals. Finally intersections of such ideals correspond to unions of their sets, which proves the assertion. Singletons can complete any one admissible branch to a cover.
+\end{proof}
+
+\paragraph{Boundaries of the model.}
+The same minima hold for saturated ideals of zero-dimensional regular chains with one equation per coordinate and each initial a nonzerodivisor modulo the preceding saturated ideal. Indeed the preceding quotient is finite dimensional by induction, so multiplication by the initial is bijective. Multiply the equation by a representative of the inverse and reduce its leading coefficient to one modulo the earlier equations. The resulting ideal is unchanged, and all earlier initials remain units in later quotients, so saturation makes no further change. This is the usual monic normalization \cite[author manuscript, \S2.1, Lemma~1]{dahan}. It gives no sparsity guarantee.
+
+If one asks only for the union of zero sets and allows repeated roots, one chain in any order suffices. Use the largest successor count at each level and repeat a root at shorter fibers before interpolation. Also, if linear changes of coordinates are allowed, a nonzero rational linear form outside the finitely many collision hyperplanes separates the points. Complete it to coordinates, use its squarefree root polynomial and interpolate all other coordinates as functions of it. Both relaxations remove the obstruction studied here. For example, on the four points of \eqref{eq:pair} the polynomials $X(X^2-4)$ and $Y^2-(4-X^2)$ give the correct zero set. At $X=\pm2$ they repeat the root $Y=0$. The quotient has dimension six, whereas the input quotient has dimension four. The companion papers \cite{cube,arity} allow repeated roots in studying the peak main degree or the peak sum of main degrees at a level. The minimum in \eqref{eq:ideal} measures a different property of the same coordinates.
+
+\subsection{A weighted product rule}
+
+A branch on a product need not be a product. On $\{0,1\}^2$, for instance, the diagonal has profile $(2,1)$ and the second choice depends on the first. To bound a branch even with this freedom, assign a nonnegative weight $w$ to each point and put
+\[
+ M_\pi(S,w)=\max_{E\in\E_\pi(S)}\sum_{x\in E}w(x).
+\]
+Write $M_\pi(S)$ for unit weights and $M(S)=\max_\pi M_\pi(S)$.
+
+\needspace{9\baselineskip}\begin{lemma}\label{le:product}
+Let $S=\prod_{j=1}^n S_j$ on disjoint coordinate blocks, let $\pi_j$ be the restriction of an arbitrary order $\pi$ to block $j$, and set $w(x)=\prod_j w_j(x_j)$ for nonnegative point weights, where $x_j$ denotes the entire restriction to block $j$. Then
+\begin{equation}\label{eq:product}
+ M_\pi(S,w)=\prod_j M_{\pi_j}(S_j,w_j).
+\end{equation}
+In particular $M(S)=\prod_j M(S_j)$.
+\end{lemma}
+\begin{proof}
+Fix a proposed positive profile and its subsequences in the blocks. At each prefix ask whether a subtree with the prescribed remaining profile exists. If so, record its largest possible sum of leaf weights. Leaves are feasible with their assigned weights. A node needing $d$ children is feasible precisely when at least $d$ children are feasible. Its value is then the sum of the largest $d$ feasible values. We keep infeasibility separate from a feasible value of zero.
+
+A global prefix specifies one prefix in each block. By backward induction it is feasible exactly when all these local prefixes are feasible, and in that case its value is the product of theirs. This holds at a leaf. At a step in block $j$, all other block prefixes and their remaining profiles stay unchanged. An infeasible one of those blocks rules out every child. Otherwise the feasible children are exactly the feasible choices in block $j$. Their values are the local values multiplied by the same nonnegative factor from the other blocks. Taking the largest $d$ and summing commutes with this multiplication, even for factor zero.
+
+At the root each combination of feasible local profiles can be interleaved according to $\pi$. Maximizing over profiles proves \eqref{eq:product}. Optimal local orders can also be concatenated, proving the last assertion.
+\end{proof}
+
+\paragraph{Two routes from known product arguments.}
+For unit weights the conclusion follows directly from the lex game of Felszeghy, R\'ath and R\'onyai \cite[Corollary~8(i)]{lex}. In lex order $v_m>\cdots>v_1$ the monomial $\prod_i v_i^{e_i-1}$ is standard for $I(S)$ precisely when the profile $(e_i)$ is feasible. Indeed, their recursion requires at least $e_1$ first values for which the tail monomial is standard in the fiber. Iteration gives the stated test. The union of Gr\"obner bases for the separate blocks is a basis for the sum of the extended ideals, since cross-block leading monomials are coprime. This sum is $I(S)$ by the product description of the coordinate ring. Thus standard monomials multiply across the blocks.
+
+The weighted recursion is also an instance of the single-prover product argument of Goldreich \cite[Claim~3.2 and Lemma~4]{gold}. For the finite comparison encode the different local trees and depths as inputs to one verifier, with legal subtrees specified by finite feasibility tables. For fixed feasible profiles the prover chooses $d$ feasible children and a verifier selects one uniformly. Invalid choices can be replaced by a fixed legal choice. At a leaf the acceptance probability is its weight divided by a positive upper bound. A~deterministic strategy thus attains its leaf sum divided by this bound and the product of the branching numbers. Synchronize the blocks with idle moves, so the joint strategy may use the full history. The verifiers use independent randomness across blocks. Joint acceptance requires every block to accept. The product rule for the optimal probability gives the same factorization. For finite fair coins one can sample from the next power of two and reject unused outcomes, changing only the common denominators, then approximate normalized leaf weights by dyadic ones. The finite maxima are continuous. Lemma~\ref{le:product} gives the direct tree calculation without any computational assumptions on strategies.
+
+\subsection{Fractional and integral covers}
+
+For $a=\pi$ or $*$ let $C_a(S)$ be the minimum cover size using $\E_a(S)$. Let $f_a(S)$ be the fractional cover number
+\[
+ \min\left\{\sum_{E\in\E_a(S)} z_E:
+ z_E\ge0,\quad \sum_{E\ni x} z_E\ge1\quad(x\in S)\right\}.
+\]
+Its finite linear programming dual maximizes the sum of nonnegative point weights subject to total weight at most one on every admissible set. Singletons ensure feasibility of the cover and boundedness of the dual. Use the subscript $\mathrm{same}$ for the minimum over a single common order, separately for each objective.
+
+\begin{proposition}\label{pr:cover}
+For the blocks of Lemma~\ref{le:product},
+\[
+ f_\pi(S)=\prod_j f_{\pi_j}(S_j),\qquad
+ f_*(S)=\prod_j f_*(S_j),\qquad
+ f_{\mathrm{same}}(S)=\prod_j f_{\mathrm{same}}(S_j).
+\]
+For each of these choices of $a$,
+\begin{equation}\label{eq:round}
+ f_a(S)\le C_a(S)\le\ceil{(1+\ln\abs S)f_a(S)}.
+\end{equation}
+Consequently, for a fixed block $B$ and $a\in\{*,\mathrm{same}\}$,
+$\lim_{n\to\infty} C_a(B^n)^{1/n}=f_a(B)$.
+\end{proposition}
+\begin{proof}
+For ordinary hypergraph products the fractional product and asymptotic covering rules are classical \cite[2008 PDF, Theorems~1.6.1--1.6.2]{su}. Here products of local covers still give feasible fractional covers by multiplying their coefficients. With a fixed order, interleave the local chains. With free orders, concatenate the chosen local orders separately for each product set. For the reverse bound take the product of optimal local dual weights. Lemma~\ref{le:product} gives feasibility even on nonproduct branches. In the free case each local dual is feasible for all local orders at once, so this argument applies to each actual global order. For a common order minimize the fixed-order identity over the independent restrictions.
+
+For rounding, draw sets independently with probabilities $z_E/f_a$ from an optimal cover, first fixing a fractional minimizing order in the common-order case. With the number of draws in \eqref{eq:round} each point is missed with probability at most $e^{-1}/\abs S$. The expected number missed is less than one. The lower bound follows by relaxation, and taking roots gives the limit.
+\end{proof}
+
+This reasoning establishes multiplicativity for the fractional problem only. It also explains why a lower bound for covers restricted to product sets would by itself be insufficient.
+
+\section{One order and unrestricted orders on a matching}\label{sec:pair}
+
+\Needspace{7\baselineskip}The points of $P$ are $(\pm2,0),(0,\pm2)$. In a particular block call the earlier coordinate $U$ and the later one $V$. Group the four points into three letters
+\[
+ D=\{(-2,0),(2,0)\},\qquad A=\{(0,-2)\},\qquad B=\{(0,2)\}
+\]
+in $(U,V)$ coordinates. A local branch with two successors at the second step can use only $A\cup B$. With one successor it can use at most the two points of $D$ and one of $A,B$. Thus weights $1/4$ on each point of $D$ and $1/2$ on each remaining point are dual feasible. Conversely, each of the three unions of two letters is available. Giving each union coefficient $1/2$ gives total coverage one at every point. The resulting fractional minimum is $3/2$.
+
+When either order is allowed, every three-point subset is available and the full set is unavailable. Assign weight $1/3$ to every point and coefficient $1/3$ to each triple. This gives $f_*(P)=4/3$. Proposition~\ref{pr:cover} now proves the lower bound in \eqref{eq:one} and both estimates
+\begin{equation}\label{eq:free}
+ (4/3)^n\le C_*(P^n)\le \ceil{(1+n\ln4)(4/3)^n}.
+\end{equation}
+For one pair two sets suffice in either case, as claimed. The unrestricted upper exponent also follows by identifying the four points with $\mathbb Z/4\mathbb Z$. Each triple is a translate of $\{0,1,2\}$ in this labeling. The covering bound of Bollob\'as, Janson and Riordan \cite[Corollary~3.2]{bjr} applied to the $n$-fold box gives at most $(4/3)^n(1+n\ln3)$ translates. Each translate can choose its own order by orienting each triple appropriately.
+
+\paragraph{A sharper upper bound for every fixed order.}
+In a preprint, Kuang and Wang \cite[Theorem~1.2]{kw} give a cover of the ternary cube by at most $2(3/2)^n-1$ boxes with two letters allowed in each coordinate. A preprint by Barnes and Jaffe \cite[Theorem~1.1]{bj} gives a constant-factor bound by taking $q=3$, since every pair in $\mathbb Z/3\mathbb Z$ is a translate of $\{0,1\}$. We recall the argument of Kuang and Wang \cite[Lemmas~2.1--2.2 and \S3]{kw} for the explicit bound.
+
+Label the letters $0,1,2$ and take a simple graph on the $n$ positions. For every subset $F$ inducing only even degrees, form a box by forbidding letter zero on $F$. Outside $F$ forbid one where the number of neighbors in $F$ is odd, and two where it is even. To cover a word, restrict the adjacency matrix to the positions carrying nonzero letters in that word and call this matrix $A_0$. On this restricted set let $b$ indicate the positions carrying the letter two. Over $\mathbb F_2$ solve
+\[
+ (A_0+\operatorname{diag} b)z=b .
+\]
+Indeed every kernel vector $y$ of this symmetric matrix satisfies $b^\top y=0$ by evaluating its quadratic form at $y$, since $A_0$ is alternating. Thus $b$ lies in the image. The support $F$ of $z$ induces even degrees. Outside $F$ a one in the word sees even parity and a two sees odd parity, so the box contains the word. If the graph has independent fair edges, a fixed $s$-set with $s>0$ induces even degrees with probability $2^{1-s}$. Expose all edges inside it except those of a star spanning the set. The leaf parities prescribe those remaining edges uniquely and the center then has even degree. The expected box count is $1+\sum_{s=1}^n\binom ns2^{1-s}=2(3/2)^n-1$.
+
+Pull back each box under the map from $P^n$ to letter strings defined by the given order. In each block use the following polynomials, set equal to zero.
+\[
+\begin{array}{c|cc}
+ \text{letters}&\text{first equation}&\text{second equation}\\ \hline
+ A,B & U & V^2-4\\
+ D,A & U(U^2-4)& V+2(1-U^2/4)\\
+ D,B & U(U^2-4)& V-2(1-U^2/4)
+\end{array}
+\]
+In each row the first polynomial has simple roots and so does the second at every first root. Substitution gives exactly the indicated union. Interleaving the chains yields the whole inverse image, so the box cover proves the upper bound in \eqref{eq:one}. Each such branch has linear size in number of terms. No converse identification of arbitrary branches with boxes is needed. In particular, finer lower bounds for box covers need not transfer. The elementary rounding estimate \eqref{eq:round} alone would suffice for the common-order exponent.
+
+Translating each coordinate by a rational constant preserves all the chain counts and profiles by substitution in both directions. The displayed construction still has a bounded number of terms per equation. Its coefficients have uniformly bounded absolute values for uniformly bounded shifts, but the coefficient of $U^2$ in $(U-a)((U-a)^2-4)$ is $-3a$. Even bounded rational shifts can require arbitrarily many bits in the denominator.
+
+\section{How many orders suffice?}\label{sec:trade}
+
+Encode a point of $P^n$ by a direction $u\in\{0,1\}^n$ and $n$ signs. Direction zero in a pair means that $X$ is nonzero, and direction one means that $Y$ is nonzero. Each complete reading order has a center $v$ whose bit is zero if $X$ precedes $Y$ and one otherwise. When $u_i=v_i$, the first coordinate read in pair $i$ carries the sign and the second is zero. On a mismatch, the first is zero and the second carries the sign. Every order has one center, although different interleavings can have the same center.
+
+\begin{lemma}\label{le:ball}
+For each center $v$ and integer $0\le d\le n$, one order and at most $2^d$ chains cover all points with $\dist(u,v)\le d$ in Hamming distance. The chains may also contain points outside the ball.
+\end{lemma}
+\begin{proof}
+Read consecutive pairs, orienting each by $v$. Index the branches by strings of $d$ signs. In every pair the first coordinate has the three successors $-2,0,2$. After a nonzero value prescribe zero. After a zero prescribe twice the sign in position $j$ of the branch string, where this is the $j$th mismatch so far. Use $+2$ when $j>d$. The prefix determines $j$, so the profile is $(3,1)$ in each pair. All leaves belong to $P^n$. Every point in the ball occurs by recording its mismatch signs in order and filling unused positions arbitrarily. Apply Lemma~\ref{le:criterion}.
+\end{proof}
+
+The count in Lemma~\ref{le:ball} allows large expanded coefficients as polynomials in earlier variables. To obtain chains with only $O(n)$ terms each, independently prescribe a fair mismatch sign in each pair, ignoring all other pairs. This uses the local triples of Section~\ref{sec:pair}. Each point in the ball is covered with probability at least $2^{-d}$. Taking $\ceil{(1+n\ln4)2^d}$ independent branches suffices by the union bound. This alternative preserves the exponents below, though it does not give the exact counts in \eqref{eq:two}.
+
+\subsection{The rate for a growing number of orders}
+
+The covering calculation has a direct precedent in local search for satisfiability. Dantsin et al.\ \cite[after Lemma~3, Corollary~1 and \S4]{dan} use complementary centers and optimize the product of the number of balls and the cost per ball. With cost $2^{\delta n}$ this gives exponent $1-H(\delta)+\delta$, minimized at $\delta=1/3$. Here Lemma~\ref{le:ball} supplies that cost in chains. For the converse we must also handle chains whose covered directions extend far beyond a ball. For example, a single branch prescribing the same positive sign on every mismatch meets every direction.
+
+Balls of complementary centers and nonnegative integer radii summing to $n-1$ cover the cube. Radii $\floor{n/2}$ and $\floor{(n-1)/2}$ thus give upper rate $1/2$ at $R=0$ by Lemma~\ref{le:ball}. We will improve their finite cost by assigning signs jointly. For larger $R$ put
+\[
+ V(n,d)=\sum_{j=0}^d\binom nj .
+\]
+Following the random covering method of \cite[Lemma~4]{dan}, we choose our sample size as follows. Take
+$\ceil{(1+n\ln2)2^n/V(n,d)}$ independent uniform centers. Any direction is missed with probability at most $e^{-1}2^{-n}$, so some such collection covers. For $d=\floor{\delta n}$ and fixed $0<\delta<1/2$, the largest term and Stirling's formula give
+$V(n,d)=2^{nH(\delta)+o(n)}$.
+
+For $0<R\le R_*$ take $\delta_R<\delta<1/2$. The strict inequality $1-H(\delta)<R$ ensures the number of centers fits the budget for all sufficiently large $n$. Using Lemma~\ref{le:ball} at each center gives upper rate $1-H(\delta)+\delta$. Let $\delta$ decrease to $\delta_R$. For $R>R_*$ use $\delta=1/3$. Since $H(1/3)=\log 3-2/3$, the two formulas agree at $R_*$. These are existence arguments and require no efficient algorithm for finding an optimal code.
+
+\subsection{An entropy bound for every order budget}
+
+Take an optimal cover and fix the order of each branch. In a branch let $J$ consist of the pairs in which the second coordinate read has two successors. This is a property of the branch profile. A nonzero first coordinate would force a unique second value, so every pair in $J$ must mismatch throughout the branch. Outside $J$ the second value is uniquely determined by the prefix at the step when it is read.
+
+Choose a uniform point $Z$ of $P^n$ and assign it to a containing branch $M$ by any fixed rule. Write $U$ for the random direction word, $V$ for the center of that branch and $D=U\oplus V$ for the mismatch word (local notation). We use $\mathsf H$ for Shannon entropy, reserving $H$ for binary entropy. Put
+\[
+ r=\min\{1,(\log K)/n\},\qquad q=\frac1n\sum_{i=1}^n\Pr(D_i=1).
+\]
+Even if the assigned center depends on all the signs, $\mathsf H(V)\le nr$ since at most $K$ centers occur and each is a binary word of length $n$. Subadditivity and concavity give
+\[
+ n(1-r)\le\mathsf H(U\mid V)=\mathsf H(D\mid V)
+ \le\mathsf H(D)\le nH(q).
+\]
+Thus $q\ge\delta_r$. This step charges only the center to the order budget. Many branches with the same center can have different sets $J$.
+
+Here $Z$ includes both the direction and the independent sign in each pair. Given $M$, record in $W_i$ the sign of the second coordinate for $i\in J$ and the first coordinate value for $i\notin J$. From $M,W$ we recover $Z$ in the actual interleaved order. For a pair in $J$ the first value is zero, and for a pair outside $J$ the second value is recovered using the full branch at the prefix reached so far. We never need the subset assigned to a branch to be equiprojectable.
+
+Condition on $M=a$ of positive probability and put $x=\Pr(D_i=1\mid M=a)$. Outside $J$ the first value is zero with probability $x$ and otherwise carries at most one bit of sign, giving entropy at most $H(x)+1-x$. Inside $J$ we have $x=1$ and entropy at most one. Both bounds are majorized by the concave function
+\[
+ g(x)=\begin{cases}
+ H(x)+1-x & 0\le x\le1/2,\\
+ 2-x & 1/2\le x\le1 .
+ \end{cases}
+\]
+Indeed $H(x)\le1$, and the two pieces meet with derivative $-1$. Averaging over branches and positions gives
+\[
+ 2n=\mathsf H(Z)\le\mathsf H(M)+\mathsf H(W\mid M)
+ \le \log C(n,K)+ng(q).
+\]
+The maximum of $g$ is $\log 3$ at $1/3$, and $g$ decreases thereafter. Hence $2-g(q)\ge 2-g(\max\{1/3,\delta_r\})=F(r)$. This proves the finite bound and, by continuity, the lower rate in \eqref{eq:rate}. At $K=1$ the entropy bound gives only $n/2$ bits, weaker than \eqref{eq:one}.
+
+\paragraph{A single-letter comparison.}
+Permuter and Weissman \cite[eqs.~(28)--(29)]{pw} minimize a near-lossless coding rate with an action. The separate action link appears explicitly in Kittichokechai, Oechtering and Skoglund \cite[Corollary~3]{kos}. Take the source to be a uniform point $Z$ of one pair, the encoder side information constant, the action $A$ the first axis, and the decoder side information $W$ its observed value. Require zero Hamming distortion and impose no action cost. Their region gives
+\[
+ R_1\ge\mathsf I(Z;A),\qquad
+ R_1+R_2\ge\mathsf I(Z;A)+\mathsf H(Z\mid W,A).
+\]
+With $R_1\le r$ for $0\le r\le1$ we can take $R_1=\mathsf I(Z;A)$ whenever this is feasible. The minimum total rate is $F(r)$. Indeed $W$ is deterministic given $Z,A$, so
+\[
+ \mathsf I(Z;A)+\mathsf H(Z\mid W,A)=2-\mathsf H(W\mid A).
+\]
+At mismatch probability $x$ between the action and the direction, the direction bit is recovered from the action and the mismatch indicator. Thus $1-H(x)\le\mathsf I(Z;A)$ and $\mathsf H(W\mid A)\le H(x)+1-x$. The latter upper bound is maximized over the feasible interval at $x=\max\{1/3,\delta_r\}$. Flip the uniform direction bit independently with this probability to obtain $A$. The flip is independent of $A$ and the sign remains fair, giving equality in both bounds. This calculation concerns one pair. The exact cover requires reconstruction for every point with a bound on the number of full orders, which is why the preceding proof accounts separately for $J$.
+
+\subsection{A finite lower bound for two orders}
+
+Fix the two allowed orders, duplicating one if necessary. Suppose their centers differ in $\ell$ pairs. We construct one probability distribution on points for the entire cover. On the $n-\ell$ common pairs, choose mismatches independently with probability $2/3$. On the $\ell$ differing pairs choose a uniform subset of size $t$ to mismatch the first center, independently of the common pairs. For even $\ell$ take $t=\ell/2$. For odd $\ell$ choose the two nearest integers with equal probability. Complementation preserves this law, so the second center sees the same distribution of mismatches. All signs are independent fair bits, independent of directions.
+
+Fix a branch and use its own center. For \emph{every} direction $u$ let $D$ be its set of mismatches and let $b(u)$ count the sign strings placing the point in this branch. It is zero unless $J\subseteq D$. In that case the signs on the matches and on $J$ reconstruct the point by the prefix rule, so $b(u)\le 2^{n-\abs D+\abs J}$. Thus the fraction under uniform signs satisfies
+\begin{equation}\label{eq:sum}
+ 2^{-n}b(u)
+ \le 2^{\abs J-\abs D}\,\mathbf 1_{\{J\subseteq D\}} .
+\end{equation}
+This pointwise inequality is independent of the direction law. For each common pair the expected factor is $2/3$, whether membership in $J$ forces a mismatch or we average a factor of one on a match and $1/2$ on a mismatch.
+
+Let $j$ count the elements of $J$ among the differing pairs. Conditional on $t$ mismatches there relative to the branch center, the average factor for that group is
+\[
+ 2^{-t}a_j(t),\qquad a_j(t)=2^j\binom tj\big/\binom{\ell}{j}.
+\]
+The factor vanishes for $j>t$. When $0\le j\le t$ and $j<\ell$, the ratio $a_{j+1}(t)/a_j(t)$ is $2(t-j)/(\ell-j)$. For $\ell=2b$ and $t=b$ the sequence is nonincreasing, giving a bound $2^{-b}$, also valid for $\ell=0$. For $\ell=2b+1$, both sequences are nonincreasing from $j=1$ onward. For $j\ge1$ their weighted average is at most its value at one,
+\[
+ \tfrac12 2^{-b}\frac{2b}{2b+1}
+ +\tfrac12 2^{-b-1}\frac{2(b+1)}{2b+1}
+ =2^{-b}\frac{3b+1}{4b+2}\le\tfrac34\,2^{-b}.
+\]
+For $j=0$ the average equals $\tfrac34\,2^{-b}$. This includes $\ell=1$, where $a_1(0)=0$.
+
+Branch probabilities sum to at least one. Taking the reciprocal of the uniform upper bound shows that the number of branches is at least
+\[
+ (3/2)^{n-\ell}2^{\floor{\ell/2}}
+ \begin{cases}1 & \ell\text{ even},\\ 4/3 & \ell\text{ odd}.\end{cases}
+\]
+Increasing $\ell$ by one multiplies this expression by $8/9$ from even $\ell$ and by one from odd $\ell$. Its minimum at $\ell=n$ gives the lower bounds in \eqref{eq:two} after rounding up.
+
+\subsection{Assigning all signs without a rounding loss}
+A center $v$ has a canonical order for the matching. Read the first axes of all pairs in index order, followed by all remaining axes in index order. Keep all three values at every first-axis step. The first $n$ entries then reveal the direction $u$ and exactly the signs on matches with $v$. For each such prefix choose one completion of the missing signs independently of all other prefixes. Every later step has one successor, so this defines a branch by Lemma~\ref{le:criterion}.
+
+\paragraph{An integer covering condition.}
+For nonnegative integer multiplicities $a_v$ suppose
+\begin{equation}\label{eq:weighted}
+ \sum_v a_v 2^{-\dist(u,v)}\ge1\qquad(u\in\{0,1\}^n).
+\end{equation}
+This is a multiset version of weighted Hamming covering \cite{cohen}. It suffices to use $a_v$ canonical branches at each $v$. To see this, fix $u$. On the left of a bipartite graph put all $2^n$ sign strings. On the right put one slot per reserved branch and pattern of signs on its matches. Each left vertex joins its compatible slot in each branch with edge weight $2^{-\dist(u,v)}$. Each slot receives total weight one since it admits $2^{\dist(u,v)}$ completions. Each left vertex sends at least one by \eqref{eq:weighted}. Thus every left subset has at least as many neighbors as elements. Hall's theorem gives an injection into compatible slots. Fill the unused slots arbitrarily. Directions have disjoint prefixes, so these assignments work simultaneously. This uses permission to overlap and can require a large interpolation table.
+
+With no restriction on orders the minimum total multiplicity in \eqref{eq:weighted} equals the unrestricted branch minimum. In each original branch flip the bits of its center on $J$, obtaining $v'$. For every direction met by the branch, $J\subseteq D$, so the new matched signs include exactly the original matches and the signs on $J$. These suffice for reconstruction in the old interleaving. Thus there is at most one original point per new prefix. Extend to a canonical branch by filling unused prefixes. Its fraction of the sign strings at $u$ is $2^{-\dist(u,v')}$. Summing proves necessity. This change may increase the number of centers, so we use only sufficiency under a budget.
+
+\paragraph{Two orders.}
+Use centers $0^n,1^n$ with multiplicities $a,b$. A direction of weight $d$ requires
+$a2^{-d}+b2^{d-n}\ge1$. For $n=2s$ choose $a=b=2^{s-1}$ and use the arithmetic-geometric mean inequality. For $n=2s+1$ the two middle constraints become
+\[
+ a+\floor{b/2}\ge2^s,\qquad b+\floor{a/2}\ge2^s.
+\]
+These are the two-vertex pebbling constraints for delivering $2^s$ pebbles to either designated vertex, with optimum $\ceil{4\cdot 2^s/3}$ \cite[Theorem~3.3 and Proposition~6.3]{hhh}. We need all layers. Set $M=\ceil{4\cdot2^s/3}$, $a=\floor{M/2}$ and $b=M-a$. Then $a\le b\le2a$. For $x=2^{d-s}$ either $x\le1$ or $x\ge2$, so $(x-1)(bx-2a)\ge0$. Consequently
+\[
+ 2a/x+bx\ge 2a+b=\floor{3M/2}\ge 2^{s+1}.
+\]
+Dividing by $2^{s+1}$ verifies every constraint, including when $n=1$. The matching construction now proves \eqref{eq:two}.
+
+\subsection{The transition at the saturation rate}
+There is a channel interpretation of the constants. For a distribution $\pi$ on centers, the output density relative to uniform after a binary symmetric channel of crossover $1/3$ is
+$(4/3)^n\sum_v\pi(v)2^{-\dist(u,v)}$.
+With uniform input the information density has two values one bit apart with probabilities $2/3,1/3$. Its mean is $R_*$ and variance $2/9$. These give the normal scale of the fixed-input total variation theorem of Watanabe and Hayashi \cite[Theorem~2]{wh}. Indeed the channel is invertible, so only uniform input produces the uniform one-letter output, and each row has the same divergence from it. Above this rate Yagli and Cuff \cite[Theorem~1]{yc} give exponential decay of the expected output error in one-norm for independent random codewords.
+
+\paragraph{The reverse divergence comparison.}
+For a direct precedent for the pointwise requirement, write $Q_\pi$ for the channel output above and $U_n$ for the uniform law. Set $A_n=(4/3)^n$. Then
+\[
+ D_\infty(U_n\Vert Q_\pi)
+ =-\log\min_u\left(A_n\sum_v\pi(v)2^{-\dist(u,v)}\right).
+\]
+Thus with real masses on the canonical centers in proportions $\pi$, the least total mass in \eqref{eq:weighted} is exactly $A_n2^{D_\infty(U_n\Vert Q_\pi)}$. Rounding up costs at most one extra branch per occupied center. In particular a list of $M$ codewords with repetitions uses at most $M$ orders.
+
+Yu \cite[Corollary~2(3) and Corollary~3, (29)]{yu} gives the normalized reverse divergence and the threshold for vanishing unnormalized reverse divergence for a binary symmetric channel with uniform target. At crossover $1/3$ and order infinity, the latter threshold is $R_*$. For fixed positive code rate $r<R_*$, the limiting minimum divergence per coordinate is $r+\delta_r-\log(4/3)$ bits. Indeed, at the optimizing tilt the crossover becomes $\delta_r$ with $H(\delta_r)=1-r$, and the value is the binary divergence $\delta_r\log(3\delta_r)+(1-\delta_r)\log(3(1-\delta_r)/2)$. For $r\ge R_*$ the normalized value is zero. Hence the canonical upper exponent in \eqref{eq:rate} at any positive budget rate follows also by taking fixed $0<r<\min(R,R_*)$ and rounding. The added $2^{nr+o(n)}$ has smaller exponent than $r+\delta_r$. Let $r$ increase to $\min(R,R_*)$. Above saturation one can choose a rate strictly below both the order budget rate and $\log(4/3)$ to make rounding negligible. This comparison concerns canonical orders. It supplies neither the lower bound for arbitrary interleavings nor the finite or second-order conclusions. Our proof uses the following direct truncation argument and does not invoke any auxiliary type-counting assertion of \cite{yu}.
+
+\paragraph{The window.} Put $w_n=(\log K_n-nR_*)/\sqrt n$. Suppose first $w_n\to s$ finite. Write $p_s=\Phi(3s/\sqrt2)$ and
+\[
+ d_-=\floor{n/3-w_n\sqrt n-n^{1/4}},\qquad
+ d_+=\ceil{n/3-w_n\sqrt n+n^{1/4}} .
+\]
+Work throughout with sufficiently large $n$, so $0\le d_-\le d_+\le n$ and the binomial tail used below is positive. Discard all directions at distance less than $d_-$ from any center of an actual cover. Their fraction is at most
+\[
+ K_n 2^{nH(d_-/n)-n}=2^{-n^{1/4}+O(1)},
+\]
+using the binomial sum bound and $H'(1/3)=1$. This expansion uses $w_n$ itself, which stays bounded.
+
+A branch with $j=\abs J$ can cover at most the count below among the remaining points by \eqref{eq:sum} applied with its original center. Indeed, the mismatch set must contain $J$.
+\[
+ \sum_{d\ge\max(j,d_-)}^n\binom{n-j}{d-j}2^{n-d+j}
+ =3^n(2/3)^j\Pr\{j+\operatorname{Bin}(n-j,1/3)\ge d_-\}.
+\]
+For fixed $j$ the probability tends to $p_s$ by the central limit theorem, since the mean is $n/3+2j/3$ and variance $2(n-j)/9$. Choose a fixed $j_0$ with $(2/3)^{j_0}<p_s$. Bounding the probability by one from $j_0$ onwards and taking the finitely many other limits gives a uniform bound $(p_s+o(1))3^n$. The surviving points number $(1-o(1))4^n$. This proves the lower limit in \eqref{eq:window}.
+
+For the reverse bound let $p_n=\Pr\{\operatorname{Bin}(n,1/3)\ge d_+\}\to p_s$. Draw $K_n$ independent uniform centers, allowing repetitions, and reserve
+\[
+ a=\ceil{\frac{(1+1/n)A_n}{K_n p_n}}
+\]
+branches per draw. For fixed $u$ let $d_i$ be its distance to draw $i$. Consider only the distant contributions
+\[
+ Z_u=\sum_i a2^{-d_i}\mathbf1_{\{d_i\ge d_+\}},\qquad
+ \mathbb E Z_u=K_n a(3/4)^n p_n\ge1+1/n .
+\]
+The identity follows by weighting the binomial mass $2^{-n}\binom nd$ by $2^{-d}$. Each term is at most $a2^{-d_+}=O_s(2^{-n^{1/4}})$ since $\log(A_n/K_n)=n/3-w_n\sqrt n$. Scaling by that bound and applying the multiplicative Chernoff inequality for independent variables in $[0,1]$ yields
+\[
+ \Pr(Z_u<1)\le\exp(-c_s 2^{n^{1/4}}/n^2)
+\]
+for some $c_s>0$. A union bound over $2^n$ directions proves existence. Merge repetitions by adding multiplicities and apply \eqref{eq:weighted}. The cost is at most $(1+1/n)A_n/p_n+K_n$, with $K_n=o(A_n)$.
+
+Monotonicity in $K_n$ extends the formula to infinite limits by comparison with any fixed finite $s$. For the positive endpoint also use $C(n,K_n)\ge A_n$ from the entropy bound. Finally, when $\liminf_n(\log K_n)/n>R_*$ choose
+\[
+ R_*<r<\min\{\log(4/3),\liminf_n(\log K_n)/n\},\qquad
+ \log(4/3)-r<\rho<1/3.
+\]
+Use $\floor{2^{nr}}$ draws and threshold $\ceil{\rho n}$. The omitted binomial tail, the maximum summand and the relative cost of rounding are all exponentially small, respectively by the binomial tail bound and the two strict rate gaps. Replace $1/n$ in the reserve by $2^{-cn}$ with $2c<\rho-\log(4/3)+r$ and $c>0$ sufficiently small compared with the other decay rates. The failure probability remains doubly exponentially small, proving the last assertion of Theorem~\ref{th:orders}.
+
+\section{When changing orders saves no branches}\label{sec:eight}
+
+Exponential growth alone is easy to obtain. Consider the stable-set ideal of a triangle \cite[\S3.1]{gpt}, with Boolean coordinates and all pair products zero. Its four points are the origin and the three unit vectors. No order works for the full set, since the two first-coordinate fibers have sizes one and three. Every profile has entries one or two, so a proper equiprojectable subset has size at most two. Any two points work in any order, branching only where they first differ. Lemma~\ref{le:product} and a partition into pairs give an exact minimum of $2^n$ on $n$ copies. The following systems attain the same count with three quadratics per block and eight simple points.
+
+\begin{proposition}\label{pr:eight}
+Take $n$ disjoint blocks, choosing either system below independently for each block.
+\begin{align}
+ &(X-Y)^2=(X-Z)^2=(Y+Z)^2=4,\label{eq:tri}\\
+ &b(b-1)=0,\quad X(X-1)=2(1-b)Y,\quad Y(Y-1)=2bX.\label{eq:switch}
+\end{align}
+The minimum is $2^n$ for every prescribed common order, even requiring disjoint point sets. Allowing overlapping branches and separate orders cannot reduce it. Each branch of the stated partition needs only $O(n)$ terms.
+\end{proposition}
+\begin{proof}
+For \eqref{eq:tri} the three forms are linearly independent. Negate $X$ and write the coordinates as $U,V,W$, so the squares of the three pairwise sums are four. The points are $\pm(1,1,1)$ and the permutations of $\pm(3,-1,-1)$. These exhaust the eight simple points, and permutation symmetry lets us use the order $U,V,W$. If either extreme first value $\pm3$ is used, its unique extension forces the last two profile entries to equal one. At most four points are retained. Otherwise there are at most two first values. At each of them the two possible second values have extension counts forming the multiset $\{1,2\}$. Keeping both forces a single last value per prefix. Keeping one permits at most two last values. Again the bound is four. A partition attaining it is
+\begin{align*}
+ A&=\{(-3,1,1),(-1,3,-1),(1,-3,1),(3,-1,-1)\},\\
+ B&=\{(-1,-1,-1),(-1,-1,3),(1,1,1),(1,1,-3)\}.
+\end{align*}
+The profiles are $(4,1,1)$ and $(2,1,2)$.
+
+\needspace{6\baselineskip}For \eqref{eq:switch} first specialize $b$ to zero or one. One of $X,Y$ is then Boolean, and the other has roots $0,1$ or $-1,2$ depending on that Boolean value. Successive splitting gives eight simple rational points. In coordinates $(b,X,Y)$ take the partition
+\begin{align*}
+ A&=\{(0,-1,1),(0,2,1),(1,0,0),(1,1,-1)\},\\
+ B&=\{(0,0,0),(0,1,0),(1,0,1),(1,1,2)\}.
+\end{align*}
+When $X$ precedes $Y$, the profiles of $A,B$ in order $b,X,Y$ are both $(2,2,1)$. In either order starting with $X$ they are $(4,1,1)$ and $(2,2,1)$. For the other three orders apply the symmetry $(b,X,Y)\mapsto(1-b,Y,X)$ to the partition.
+
+To verify the upper bound of four for a single branch, consider the three orders with $X$ before $Y$.
+\begin{itemize}
+\item In order $b,X,Y$, one value of $b$ allows at most four points. If both occur, $b=1$ limits the second step to two choices and $b=0$ limits the third to one.
+\item In order $X,b,Y$, two last choices force all prefixes to have $b=1$. Then $X$ is Boolean, giving at most $2\cdot1\cdot2=4$ points. With one last choice, two middle choices require $X\in\{0,1\}$, and a single middle choice allows at most four first values.
+\item In order $X,Y,b$, two last choices are possible only above $(0,0)$. With one last choice, the numbers of possible $Y$ values for $X=-1,0,1,2$ are $1,2,3,1$. With one, two or three required middle choices, the respective bounds are $4,2\cdot2,1\cdot3$.
+\end{itemize}
+Thus for either block, in every order the maximum is four. Lemma~\ref{le:product} bounds a branch by $4^n$ out of $8^n$ points. Conversely, restrict the given order to each block, choose its partition, and interleave the local chains for each of the $2^n$ products. Interpolation in constant-size blocks has constant cost per block.
+\end{proof}
+
+The interaction graphs here are disjoint triangles, again admitting every elimination order. For both examples the partition can also be described by storing two choices per block. This short description illustrates the dependence of the count on explicitly listing the chains.
+
+\section{Merging and counting from compact input}\label{sec:hard}
+
+In \eqref{eq:switch} the value of one bit controls which of the two coordinates is easy to read first. We now allow two Boolean formulas to decide when each direction is forced. This will let us supply two small chains as input even when determining whether they merge is hard.
+
+\subsection{Two chains with a common degree profile}
+
+Let $\Phi_+,\Phi_-$ be Boolean formulas on ordinary input bits, which may be shared between the formulas. Add an independent selector bit $b$. We use both the basic version and a version with an extra independent bit $u$. In the basic version put $a=1$ as a constant, and in the other put $a=u$. Use Boolean circuits computing
+\[
+ g_+=(1-b)a\Phi_+,\qquad g_-=ba\Phi_-.
+\]
+Use disjoint internal gate coordinates for the two formulas. Let $k$ count all free bits, including $b$ and, when present, $u$. Use a coordinate for each free bit and every gate output, including $g_+,g_-$. The last two variables are $X,Y$. The input ideal is generated by the circuit equations together with
+\begin{equation}\label{eq:gates}
+ X(X-1)=2g_+Y,\qquad Y(Y-1)=2g_-X.
+\end{equation}
+
+For clarity, impose $z(z-1)=0$ on each free bit. Use equations $z=vw$, $z=1-v$ and $z=v$ for AND, NOT and copy gates, and either $z=0$ or $z=1$ for a constant gate. Binary trees of copies limit each wire to two uses after its definition. The outputs used in \eqref{eq:gates} have dedicated wires. This takes linear size in the formula description measured in gates and wire occurrences. Every equation has total degree at most two, at most three variables and bounded integer coefficients. Each variable occurs in at most three equations, including its own defining equation for a circuit variable. All variables in this encoding are original coordinates of the instance. Each output chain must retain every coordinate. A search for an order need not output the equations.
+
+The circuit quotient splits into one copy of $\Q$ per input assignment by first eliminating gate outputs and then splitting the Boolean factors. The pair $(g_+,g_-)$ is always $(0,0),(1,0)$ or $(0,1)$. The first gives two independent Boolean coordinates. In the second case $Y$ is Boolean, and $X$ has two simple roots at each $Y$, namely $0,1$ at zero and $-1,2$ at one. The third case interchanges $X,Y$. Thus \eqref{eq:gates} gives a split radical system with $N=2^{k+2}$ points and as many equations as variables. It is a zero-dimensional complete intersection, since the ideal has height equal to the number of generators in a polynomial ring. For an optional positive-coordinate version add one to each Boolean coordinate, including gate outputs, and two to each of $X,Y$. This puts every coordinate in $\{1,2,3,4\}$, preserving the order and degree arguments by the inverse substitutions in the equations. All formulas and counts below use the original, untranslated coordinates.
+
+\begin{lemma}\label{le:merge}
+For either version of the circuit block the following hold.
+\begin{enumerate}
+\item Two branches with disjoint point sets suffice in one order. They have the same main degrees, $N/2$ points each, and linear size in number of terms.
+\item A single chain in some order exists exactly when at least one formula is unsatisfiable. Whenever one exists, a chain with a linear number of terms and total degree at most two per equation suffices. If $\Phi_+$ is satisfiable, every valid single-chain order has $Y$ before $X$. If $\Phi_-$ is satisfiable, every valid single-chain order has $X$ before $Y$.
+\item With the extra bit $u$, when both formulas are satisfiable the maximum number of points in any one branch is exactly $N/2$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Read the bits, then gates in topological order, then $X,Y$. In branch $j\in\{0,1\}$ retain all circuit equations and replace \eqref{eq:gates} by
+\begin{equation}\label{eq:twochains}
+ X(X-1)=2j g_+,\qquad Y=j+(2j-1)g_- X .
+\end{equation}
+For each fixed assignment, if $g_-=0$, these are the points with $Y=j$ and the corresponding two values of $X$. If $g_-=1$, then $g_+=0$ and $X$ is Boolean. At $X=0$ branch $j$ gives $Y=j$, and at $X=1$ it gives $Y=3j-1$. In each case the branches are disjoint and exhaust the four points. Main degrees are two at the free bits, one at the gates, then two and one. All successive roots are simple, so splitting or Lemma~\ref{le:criterion} gives the required ideal intersection.
+
+If $\Phi_+$ is unsatisfiable, $g_+$ is zero in the circuit quotient. Removing $2g_+Y$ from the first equation of \eqref{eq:gates} preserves the ideal. The same order now gives a single monic chain. If $\Phi_-$ is unsatisfiable, exchange the last two variables and remove $2g_-X$ instead.
+
+Suppose $\Phi_+$ is satisfiable but $X$ precedes $Y$. Choose an assignment activating $g_+$, fixing every bit and gate. Its four points have the same prefix before $X$, regardless of the interleaving, and give four distinct $X$ values. By Lemma~\ref{le:criterion}, a chain for the entire ideal would have to give all four possible values at every realized prefix before $X$, each with the same number of extensions. In particular exactly $1/4$ of the points would have $X=-1$. Only assignments activating $g_+$ contribute one such point each, and at most half the assignments can activate it because of $b$. The fraction is at most $1/8$. This contradiction rules out that order even with unlimited degree. Interchanging the roles proves the other necessary direction. These are necessary relative orders, with sufficiency asserted for the indicated bit and gate orders only.
+
+\needspace{6\baselineskip}Now include $u$ and suppose both formulas are satisfiable. The full set fails in every order. For each of $X,Y$ call $-1,2$ the rare values. The corresponding activation uses a specified pair $(b,u)$, so at most $1/4$ of assignments activate it, and then two of the four points use rare values. Thus at most $N/8$ points are rare in that coordinate. If an equiprojectable subset has three or more successors at either coordinate, at least a third of those successors at every prefix are rare. Equal extension counts force the subset to contain at most $3N/8$ points. Otherwise all profile entries are one or two and the size is a power of two strictly below $N$. This gives at most $N/2$, attained in \eqref{eq:twochains}.
+\end{proof}
+
+
+\subsection{Decision and order search}
+
+By a \emph{marked} input we mean the above construction with the formulas, gate roles and block boundaries supplied. One can fix deterministic conventions for the gate expansion, naming and ordering, and check the syntax by regeneration. Reject malformed encodings in the marked decision problems. The encoding lists all equations explicitly with binary indices. For a pair of chains it lists \eqref{eq:twochains} and the common circuit part. In particular it need not list the $N$ points.
+
+\needspace{14\baselineskip}\begin{theorem}\label{th:merge}
+On marked blocks, deciding whether the intersection of the two given chain ideals can be generated by one chain in some original order is $\coNP$-complete. The same holds if the given common order must be retained. Testing that order is $\coNP$-hard even under the promise that some order works. The hardness statements hold even without marks, for inputs of two monic chains with disjoint point sets, a common order, the same main degrees, simple successive roots and total degree at most two per polynomial.
+
+For the order search, the output is a permutation of all original coordinates. Under the promise that a merge is possible, a polynomial-time algorithm returning just one valid order would imply $\PP=\NP$. A randomized polynomial-time algorithm with probability at least $2/3$ of success on each promised input would imply $\NP=\RP$. For marked inputs it suffices that the algorithm return the relative direction of $X,Y$ from a valid order.
+\end{theorem}
+\begin{proof}
+For the question of existence of an order, the negative certificate consists of a satisfying assignment for each formula. For the supplied order ending in $X,Y$, one assignment for $\Phi_+$ suffices. These tests are exact by Lemma~\ref{le:merge}. Taking both formulas equal reduces UNSAT to either question. Taking $\Phi_-$ identically false in the fixed-order test ensures the promise. Producing the pair of chains requires no information on satisfiability. The reductions therefore also give hardness without the marks. Here and below SAT and UNSAT refer to the standard complete Boolean formula problems.
+
+For search use the standard promise-selection argument \cite[Theorem~2]{sel}. At a step in finding a satisfying assignment, substitute all previous choices into the formula. Let the two formulas be its restrictions at the next bit, with zero labeled $+$ and one labeled $-$. If exactly one is satisfiable, a merge exists. If only $\Phi_+$ is satisfiable, $Y$ precedes $X$, and we retain zero. If only $\Phi_-$ is satisfiable, $X$ precedes $Y$, and we retain one. Thus a vote for $Y$ first among the pair selects zero, and $X$ first selects one. If both are satisfiable either choice works. For every invocation, including on a promised input, truncate at the polynomial time bound and substitute a fixed vote for any timeout or malformed answer. For definiteness choose the zero restriction in those cases. There is no need to recognize the promise. Finally check the completed assignment in the original formula. This decides SAT in the deterministic case.
+
+With randomization and $s\ge1$ bits to choose, take a majority of $36\ceil{\log(3s)}+1$ independent votes per step, using fresh coins. Conditional on the earlier choices, if exactly one side works, the error for $t$ votes is at most $\exp(-2t(1/6)^2)\le1/(3s)$ by Hoeffding's inequality. On satisfiable inputs the union bound gives a satisfying assignment with probability at least $2/3$. Unsatisfiable inputs are always rejected by the final check. Thus SAT belongs to $\RP$, which gives the claim by NP-completeness and $\RP\subseteq\NP$.
+\end{proof}
+
+The two designated circuit orders ending in $X,Y$ and $Y,X$ always form a list containing a valid order on promised marked instances. Returning this list does not choose between them. Nor is the theorem a claim of $\coNP$ membership for arbitrary unmarked pairs. For explicitly listed points the fixed-order test simply groups by successive prefixes and compares counts.
+
+\paragraph{Conversion for the degree comparison.}
+Problem P1 in \cite[pp.~2 and 6]{ps} requires $\deg_{v_j}T_i<\deg_{v_j}T_j$ whenever $j<i$. The sparse input here can fail that condition. For example, in successive copies $z_1=x$ and $z_2=z_1$ the second equation still has degree one in $z_1$. To compare degrees, process each chain in its given order. Keep the leading monomial in the current variable and divide its lower coefficients by the already reduced prefix, eliminating earlier powers from the latest variable backwards by monic division. Later divisions in this procedure involve only earlier variables, so all the strict bounds hold simultaneously. Each replacement changes a polynomial by an element of the preceding ideal. It preserves the prefix ideal, monicity and all main degrees. The resulting two triangular sets have degrees $2^{k+1}$ each and degree sum $2^{k+2}$ for P1 with no sets subtracted. Expansion can increase the number of terms. Our reductions use the original sparse chains and do not require this conversion.
+
+\subsection{Exact minimum and numerical estimation}
+
+\begin{theorem}\label{th:count}
+Take $n$ disjoint marked circuit blocks with the extra bit in each, and let $d$ count the blocks in which both formulas are satisfiable. The minimum in \eqref{eq:ideal} is $2^d$, whether orders are free or a single common order can be chosen. A disjoint partition attains it using a common order and chains of linear size in number of terms, with each polynomial of total degree at most two.
+
+On these marked systems, deciding whether the minimum is at most a positive binary integer $T$ is $\coNP$-complete. For either minimum $\opt$ and any fixed $0<\varepsilon<1$, a polynomial-time estimate satisfying
+\begin{equation}\label{eq:est}
+ 2^{-m^{1-\varepsilon}}\opt\ \le\ \widehat T\ \le\
+ 2^{m^{1-\varepsilon}}\opt
+\end{equation}
+in $m$ original variables would imply $\PP=\NP$. With success probability at least $2/3$ on each input it would imply $\NP=\RP$. The estimate may be any numerical output of a fixed format supporting polynomial-time comparison with binary integer thresholds. The conclusions on estimation also hold with the explicit sparse input bit length in place of $m$.
+\end{theorem}
+\begin{proof}
+In a double-satisfiable block the maximum fraction of points in any branch is $1/2$ by Lemma~\ref{le:merge}. In every other block the whole set is available. By Lemma~\ref{le:product} any global branch covers at most a $2^{-d}$ fraction, even if the order is chosen separately. Conversely take the two chains with disjoint point sets in each double-satisfiable block and a valid single chain in each remaining one. Concatenating the block orders and forming all products gives the claimed partition. Its common order may depend on the formulas. When the two formulas within each block are identical, the fixed bit and gate order ending in $X,Y$ always suffices locally.
+
+If the minimum exceeds $T$, exhibit $\floor{\log T}+1$ distinct double-satisfiable blocks and their pairs of witnesses. If that many blocks do not exist, a negative answer is impossible. This gives membership in $\coNP$. The one-block case with identical formulas and $T=1$ gives hardness.
+
+Take a SAT formula of encoding length $s$ and use $n=s^p$ copies with fresh coordinates, both sides of each copy carrying that formula. Choose an integer $p>(1-\varepsilon)/\varepsilon$. We have $m=O(ns)$ and the total sparse description, including gate indices and marks, needs $O(ns\log(2ns))$ bits using consecutively numbered wires. Since $(p+1)(1-\varepsilon)<p$, either size raised to $1-\varepsilon$ is $o(n)$. The minimum is one for an unsatisfiable formula and $2^n$ for a satisfiable one. For sufficiently large $s$ the two allowed intervals in \eqref{eq:est} lie strictly on opposite sides of $2^{\floor{n/2}}$. The finitely many smaller lengths can be handled by exhaustive search.
+
+A randomized estimate first gives a two-sided bounded-error SAT test by this comparison. To get one-sided error, repeatedly test the zero restriction of the current formula with the previous bits substituted, choosing zero on acceptance and one otherwise. Amplify each test with fresh independent trials to error at most $1/(3s)$ and verify the final assignment, as above. The reduction uses only the estimated number and never asks for the list of chains.
+\end{proof}
+
+\section{Scope}
+
+The matching example isolates a cost of order sharing within one split radical ideal. The circuit example isolates a cost of identifying whether branches can be combined, even when their main degrees agree. In both cases equality of ideals forces every branch to split without repeated roots. Changing to a set-theoretic representation can therefore change the objective completely. The rate formula for the matching uses overlapping covers. It does not give the corresponding rates for partitions. We measure the number of chains independently of the size of their expanded coefficients.
+
+\needspace{8\baselineskip}\paragraph{Verification and disclosure.}
+Lean checks cover local statements about arbitrary feasible branching profiles of two blocks and product weights, the finite table for \eqref{eq:switch}, parts of the terminal two-chain calculation, pointwise identities in the ternary-box construction and central-layer inequalities for the two-order lower bound. Additional checks supply a weighted finite matching implication, scalar allocations for the two centers and a binomial reweighting identity. The exact two-order formula has not been formalized end to end. The connection to ideals, the full covering and entropy arguments, the asymptotics and the complexity reductions rely on the mathematical proofs here. Generative AI tools were used in developing theorem proofs, writing Lean code, and drafting the manuscript.
+
+\small\begin{thebibliography}{99}\setlength{\itemsep}{4pt}
+\bibitem{av}
+P. Aubry and A. Valibouze.
+\href{https://doi.org/10.1006/jsco.2000.0376}{Using Galois ideals for computing relative resolvents}.
+\emph{J. Symbolic Comput.} \textbf{30} (2000), 635--651.
+
+\bibitem{bj}
+D. Barnes and S. Jaffe.
+Cubes in the torus.
+\href{https://arxiv.org/abs/2608.16883v1}{arXiv:2608.16883v1} (2026).
+
+\bibitem{bjr}
+B. Bollob\'as, S. Janson and O. Riordan.
+\href{https://doi.org/10.1002/rsa.20346}{On covering by translates of a set}.
+\emph{Random Structures Algorithms} \textbf{38} (2011), 33--67.
+Numbering from \href{https://arxiv.org/abs/0910.3815v2}{arXiv:0910.3815v2}.
+
+\bibitem{net}
+D. Cifuentes and P. A. Parrilo.
+\href{https://doi.org/10.1137/16M106995X}{Chordal networks of polynomial ideals}.
+\emph{SIAM J. Appl. Algebra Geom.} \textbf{1} (2017), 73--110.
+Numbering from \href{https://arxiv.org/abs/1604.02618v2}{arXiv:1604.02618v2}.
+
+\bibitem{dahan}
+X. Dahan, X. Jin, M. Moreno Maza and \'E. Schost.
+\href{https://cs.uwaterloo.ca/~eschost/publications/DaJiMoSc.pdf}{Change of order for regular chains in positive dimension}.
+\emph{Theoret. Comput. Sci.} \textbf{392} (2008), 37--65. The link is to the author manuscript.
+
+\bibitem{dan}
+E. Dantsin, A. Goerdt, E. A. Hirsch, R. Kannan, J. Kleinberg, C. Papadimitriou, P. Raghavan and U. Sch\"oning.
+\href{https://people.inf.ethz.ch/emo/SatSem05/Papers/DantsinEtal02TCS.pdf}{A deterministic $(2-2/(k+1))^n$ algorithm for $k$-SAT based on local search}.
+\emph{Theoret. Comput. Sci.} \textbf{289} (2002), 69--83.
+
+\bibitem{lex}
+B. Felszeghy, B. R\'ath and L. R\'onyai.
+\href{https://doi.org/10.1016/j.jsc.2005.11.003}{The lex game and some applications}.
+\emph{J. Symbolic Comput.} \textbf{41} (2006), 663--681.
+Numbering from the \href{https://math.bme.hu/~fbalint/publ/lexgame.pdf}{author version}.
+
+\bibitem{gold}
+O. Goldreich.
+\href{https://doi.org/10.1007/978-3-031-88946-2_8}{On parallel repetition of interactive proof systems}.
+In \emph{Computational Complexity and Local Algorithms}, LNCS 15700, Springer (2025).
+Numbering from the \href{https://www.wisdom.weizmann.ac.il/~oded/COL3/paral-ips.pdf}{author version}.
+
+\bibitem{gpt}
+J. Gouveia, P. A. Parrilo and R. R. Thomas.
+\href{https://arxiv.org/abs/0809.3480v3}{Theta bodies for polynomial ideals}.
+\emph{SIAM J. Optim.} \textbf{20} (2010), 2097--2118.
+
+\bibitem{kw}
+P. Kuang and Y. Wang.
+Covering the ternary cube by binary subcubes.
+\href{https://arxiv.org/abs/2608.13252v1}{arXiv:2608.13252v1} (2026).
+
+\bibitem{pw}
+H. Permuter and T. Weissman.
+Source coding with a side information \textquotedblleft vending machine\textquotedblright.
+\href{https://arxiv.org/abs/0904.2311v2}{arXiv:0904.2311v2} (2009).
+
+\bibitem{ps}
+A. Poteaux and \'E. Schost.
+\href{https://cs.uwaterloo.ca/~eschost/publications/equiproj.pdf}{On the complexity of computing with zero-dimensional triangular sets}.
+\emph{J. Symbolic Comput.} \textbf{50} (2013), 110--138. Pages and numbering refer to the linked author manuscript.
+
+\bibitem{su}
+E. R. Scheinerman and D. H. Ullman.
+\href{https://www.ams.jhu.edu/ers/wp-content/uploads/2015/12/fgt.pdf}{Fractional Graph Theory: A Rational Approach to the Theory of Graphs}.
+Wiley (1997). The linked PDF is dated 2008.
+
+\bibitem{sel}
+A. L. Selman.
+\href{https://doi.org/10.1016/0890-5401(88)90030-2}{Promise problems complete for complexity classes}.
+\emph{Inform. and Comput.} \textbf{78} (1988), 87--98.
+
+\bibitem{cube}
+J. Zhang.
+Triangular equations for affine cubes. Degree thresholds, rational descent and the cost of finding an order.
+Companion manuscript, version 5 (2026).
+
+\bibitem{arity}
+J. Zhang.
+Choosing a triangular order with at most three variables per equation.
+Companion manuscript, version 4 (2026).
+
+\bibitem{kos}
+K. Kittichokechai, T. J. Oechtering and M. Skoglund.
+\href{https://doi.org/10.1109/TIT.2015.2476800}{Coding with action-dependent side information and additional reconstruction requirements}.
+\emph{IEEE Trans. Inform. Theory} \textbf{61} (2015), 6355--6367.
+Numbering from \href{https://arxiv.org/pdf/1202.1484v1\#page=8}{arXiv:1202.1484v1}.
+
+\bibitem{cohen}
+G. Cohen, I. Honkala, S. N. Litsyn and H. F. Mattson, Jr.
+\href{https://doi.org/10.1109/18.476311}{Weighted coverings and packings}.
+\emph{IEEE Trans. Inform. Theory} \textbf{41} (1995), 1856--1867.
+
+\bibitem{hhh}
+D. S. Herscovici, B. D. Hester and G. H. Hurlbert.
+\href{https://glennhurlbert.github.io/Papers/OPPGpub.pdf}{Optimal pebbling in products of graphs}.
+\emph{Australas. J. Combin.} \textbf{50} (2011), 3--24.
+
+\bibitem{wh}
+S. Watanabe and M. Hayashi.
+\href{https://doi.org/10.1109/ISIT.2014.6875160}{Strong converse and second-order asymptotics of channel resolvability}.
+\emph{IEEE ISIT} (2014), 1882--1886.
+Numbering from \href{https://arxiv.org/pdf/1404.5507v1\#page=2}{arXiv:1404.5507v1}.
+
+\bibitem{yc}
+S. Yagli and P. Cuff.
+\href{https://doi.org/10.1109/TIT.2019.2917182}{Exact exponent for soft covering}.
+\emph{IEEE Trans. Inform. Theory} \textbf{65} (2019), 6234--6262.
+Numbering from \href{https://arxiv.org/pdf/1801.00714v8\#page=6}{arXiv:1801.00714v8}.
+\bibitem{yu} L. Yu.
+\href{https://doi.org/10.1109/TIT.2025.3578324}{R\'enyi resolvability, noise stability, and anti-contractivity}.
+\emph{IEEE Trans. Inform. Theory} 71 (2025), 5836--5867.
+Claims discussed here refer to \href{https://arxiv.org/pdf/2402.07660v5\#page=15}{arXiv:2402.07660v5}.
+\end{thebibliography}
+\end{document}
