@@ -1,6 +1,8 @@
 # How much fill preserves the size of a reduced lexicographic basis on two joined paths?
 
-Jiming Zhang · English preprint, version 2 · [PDF](en/main.pdf) · [LaTeX](en/main.tex) · [Checksums](SHA256SUMS)
+Jiming Zhang · English and Chinese preprints, version 2 · [PDF](en/main.pdf) · [LaTeX](en/main.tex) · [English clarifications](en/CLARIFICATIONS_v02_CONSOLIDATED.md) · [中文译稿](zh/main.pdf) · [中文源码](zh/main.tex) · [中文阅读补注](zh/READING_NOTE_v02.md) · [Checksums](SHA256SUMS)
+
+**Read the English text with the clarifications.** In the one-path case, the product bound after X concerns the first path; the first record on the second path has its own factor. On page 6 compare monomials in the high variables only. The Chinese note identifies the two local window tests.
 
 For two binary paths of length L with a quadratic join, count how many paths appear before the join variable in increasing variable order. For counts 0, 1 and 2, the sizes in expanded terms are on the scales N³, LN² and LN respectively, where N = 2^L. These scales hold uniformly up to constant factors exactly for bounded fill budgets. Their exponential rates persist exactly for sublinear budgets. The results concern reduced lexicographic bases in the original variables, not runtime.
 
@@ -12,7 +14,7 @@ Two modules supply 18 local checks, including a coefficient identity, index ineq
 
 The [source tree](lean/) and [ZIP](lean-source.zip) use Lean 4.24.0 and a pinned mathlib revision. See the [clean build](clean-build.log) and [declaration types and axioms](audit.log). Generative AI tools were used in developing theorem proofs, writing Lean code, and drafting the manuscript. AI-assisted internal checks are not external peer review.
 
-Compile the standalone source three times with pdfLaTeX in `en/`. From this directory, with elan installed:
+Compile each standalone source three times: pdfLaTeX in `en/`, XeLaTeX in `zh/`. From this directory, with elan installed:
 
 ```sh
 shasum -a 256 -c SHA256SUMS
