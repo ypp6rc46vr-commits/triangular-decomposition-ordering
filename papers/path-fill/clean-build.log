@@ -1,0 +1,6 @@
+Lean (version 4.24.0, arm64-apple-darwin23.6.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+✔ [970/974] Built Check119.OneFill126 (2.1s)
+✔ [971/974] Built Check119.PathCost126 (1.3s)
+✔ [972/974] Built Check119.Saving126 (1.3s)
+✔ [973/974] Built Check119 (1.0s)
+Build completed successfully (974 jobs).

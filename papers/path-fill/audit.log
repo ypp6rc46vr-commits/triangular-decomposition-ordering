@@ -1,0 +1,43 @@
+PathCost126.order (d : ℕ) (hd : 0 < d) (f : ℕ → ℝ) (hf : ∀ (t : ℕ), 1 ≤ f t) (hm : Monotone f) :
+  (∀ (t : ℕ), 1 ≤ PathCost126.next d f t) ∧ Monotone (PathCost126.next d f)
+'PathCost126.order' depends on axioms: [propext, Classical.choice, Quot.sound]
+PathCost126.monotone (ds : List ℕ) (h : ∀ d ∈ ds, 0 < d) :
+  (∀ (t : ℕ), 1 ≤ PathCost126.F ds t) ∧ Monotone (PathCost126.F ds)
+'PathCost126.monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+PathCost126.once {ds : List ℕ} {t : ℕ} {c : ℝ} (h : PathCost126.Cost ds t c) :
+  PathCost126.F ds t ≤ 2 * c ∧ c ≤ PathCost126.F ds t
+'PathCost126.once' depends on axioms: [propext, Classical.choice, Quot.sound]
+PathCost126.leaf {d c : ℕ} (h : 1 + 2 * c ≥ d) (hd : Even d) : d ≤ 2 * c
+'PathCost126.leaf' depends on axioms: [propext, Quot.sound]
+PathCost126.approx {a : ℝ} (ha : 1 ≤ a) (f g : ℕ → ℝ) (hl : ∀ (t : ℕ), g t ≤ f t) (hu : ∀ (t : ℕ), f t ≤ a * g t)
+  (d t : ℕ) : PathCost126.next d g t ≤ PathCost126.next d f t ∧ PathCost126.next d f t ≤ a * PathCost126.next d g t
+'PathCost126.approx' depends on axioms: [propext, Classical.choice, Quot.sound]
+PathCost126.compress {q : ℝ} (hq : 1 ≤ q) (round : ℝ → ℝ) (hr : ∀ (x : ℝ), 0 ≤ x → round x ≤ x ∧ x ≤ q * round x)
+  (ds : List ℕ) (t : ℕ) :
+  0 ≤ PathCost126.G round ds t ∧
+    PathCost126.G round ds t ≤ PathCost126.F ds t ∧ PathCost126.F ds t ≤ q ^ ds.length * PathCost126.G round ds t
+'PathCost126.compress' depends on axioms: [propext, Classical.choice, Quot.sound]
+PathCost126.select {x y a b e : ℝ} (he : 0 ≤ e) (h : a ≤ b) (hx : x ≤ (1 + e) * a) (hy : b / 2 ≤ y) :
+  x ≤ 2 * (1 + e) * y
+'PathCost126.select' depends on axioms: [propext, Classical.choice, Quot.sound]
+Saving126.last (A B C u : ℝ) :
+  A * (2 * u + 2) ^ 2 + B * (2 * u + 2) + C - (A * (2 * u + 1) ^ 2 + B * (2 * u + 1) + C) = 4 * A * u + (3 * A + B)
+'Saving126.last' depends on axioms: [propext, Classical.choice, Quot.sound]
+Saving126.two {A B : ℝ} (h : 0 < A * B) : 4 * A ≠ 0 ∧ 3 * A + B ≠ 0
+'Saving126.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+Saving126.remedy {w n y : ℝ} (hy : w * y ^ 2 = 2 * n) (r : ℝ) :
+  w * r ^ 3 / 3 - 2 * n * r + 4 * n * y / 3 = w * (r - y) ^ 2 * (r + 2 * y) / 3
+'Saving126.remedy' depends on axioms: [propext, Classical.choice, Quot.sound]
+Saving126.unique {w n y r : ℝ} (hw : 0 < w) (hy : 0 < y) (hr : 0 ≤ r) (eq : w * y ^ 2 = 2 * n) (ne : r ≠ y) :
+  -(4 * n * y / 3) < w * r ^ 3 / 3 - 2 * n * r
+'Saving126.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+Saving126.cubic (f : ℕ → ℝ) (h : f 1 = 2) (r : ℕ) :
+  Saving126.run f r 1 = 2 ∧
+    Saving126.run f r 2 = f 2 + 2 * ↑r ∧
+      Saving126.run f r 3 = f 3 + ↑r * f 2 + ↑r * (↑r - 1) ∧
+        Saving126.run f r 4 = f 4 + ↑r * f 3 + ↑r * (↑r - 1) / 2 * f 2 + ↑r * (↑r - 1) * (↑r - 2) / 3
+'Saving126.cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+Saving126.horizon {r p : ℝ} (hr : 0 < r) (h : r ^ 3 ≤ p * r) : r ^ 2 ≤ p
+'Saving126.horizon' depends on axioms: [propext, Classical.choice, Quot.sound]
+Saving126.linear {c : ℝ} (hc : 0 < c) (hu : c < 8 / 17) : (1 - 2 * c) ^ 2 + 9 * c ^ 2 / 2 < 1
+'Saving126.linear' depends on axioms: [propext, Classical.choice, Quot.sound]

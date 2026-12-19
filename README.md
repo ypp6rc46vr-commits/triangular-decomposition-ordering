@@ -4,6 +4,7 @@ Can a hard instance be made easier by changing the order of its original variabl
 
 ## Manuscripts
 
+- **Where to spend a fill budget on a path for a reduced lexicographic basis** · [English PDF](papers/path-fill/en/main.pdf) · [LaTeX](papers/path-fill/en/main.tex) · [Proof scope](papers/path-fill/) · [Lean ZIP](papers/path-fill/lean-source.zip)
 - **How many triangular chains are needed in the original coordinates?** · [English PDF](papers/chain-count/en/v04/main.pdf) · [LaTeX](papers/chain-count/en/v04/main.tex) · [Reading note](papers/chain-count/en/READING_NOTE_v04.md) · [Proof scope](papers/chain-count/) · [Lean ZIP](papers/chain-count/lean-source.zip)
 - **Optimal variable orders for triangular representations of finite point sets** · [English PDF](papers/reachability/en/main.pdf) · [LaTeX](papers/reachability/en/main.tex) · [中文译稿](papers/reachability/zh/main.pdf) · [中文源码](papers/reachability/zh/main.tex)
 - **Fill budgets and the size of triangular and lexicographic representations** · [English PDF](papers/fill-budgets/v06/en/main.pdf) · [LaTeX](papers/fill-budgets/v06/en/main.tex) · [中文译稿](papers/fill-budgets/v06/zh/main.pdf) · [中文源码](papers/fill-budgets/v06/zh/main.tex) · [Lemma 3 / 引理 3](papers/fill-budgets/v06/SCOPE_v06_zh_v05.md) · [Proofs](papers/fill-budgets/v06/) · [Lean ZIP](papers/fill-budgets/v06/lean-source.zip)
@@ -16,6 +17,10 @@ These are research preprints, not peer-reviewed publications. See the [proof ind
 ## Counting chains
 
 How much does it cost to require branches to share an order? In the four-point block family, allowing two carefully chosen orders instead of one changes the exponential growth rate of the minimum number of chains. The [paper](papers/chain-count/) counts explicit chains whose ideals intersect to give the input ideal. It allows overlap and does not count expanded coefficient size.
+
+## Spending fill on one path
+
+With one extra edge, where should an order depart from sequential reading? On the [binary path](papers/path-fill/), the best leading saving in reduced lexicographic basis size requires skipping one position after about √(2n) unit steps. This counts expanded terms, not solver time.
 
 ## Sparse arity
 

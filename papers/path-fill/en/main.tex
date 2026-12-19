@@ -1,0 +1,351 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,needspace}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{155260}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdfauthor={Jiming Zhang}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\allowdisplaybreaks
+\raggedbottom
+\author{Jiming Zhang}
+\date{}
+\newcommand{\NF}{\operatorname{NF}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\GB}{Gr\"obner basis}
+\title{Where to spend a fill budget on a path\\for a reduced lexicographic basis}
+\hypersetup{pdftitle={Where to spend a fill budget on a path for a reduced lexicographic basis}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a path of quadratic equations whose successive binary choices encode longer and longer prefixes of a word. We minimize the total number of terms in the reduced pure lexicographic Gr\"obner basis over all variable orders with at most $b$ fill edges. For $1\le b=o(n)$ the saving from $n^2$ terms is asymptotic to
+$(4\sqrt{2}/3)n^{3/2}\sum_{w=1}^b w^{-1/2}$. With one fill edge the best leading saving requires a jump over one position after about $\sqrt{2n}$ unit steps. To analyze arbitrary orders we bound the term count within a factor of two by a recurrence on successive record indices. A compressed evaluation gives certified bounds in polynomial time for a wider class of ordered rational recurrences. Orders with the same fill count, width and multiset of leading degrees can have polynomial and exponential output sizes.
+\end{abstract}
+
+\section{Choosing an order on a path}
+Our input consists of $n\ge1$ equations. With $x_0=0$ they are
+\begin{equation}\label{eq:binary}
+ (x_i-2x_{i-1}-1)(x_i-2x_{i-1}-2)=0,\qquad 1\le i\le n.
+\end{equation}
+In the increasing order these equations are already a triangular \GB{}. But full reduction of one equation replaces the square of its predecessor, which introduces another square. The total number of terms grows quadratically. A different order may stop the expansion earlier by raising a leading degree. The difficulty is to keep the higher-degree equations themselves short.
+
+All logarithms are binary. Work over $\Q$ in the original coordinates. A reading order $\pi$ lists variables from least to greatest in pure lex order. Its cost $C(\pi)$ is the sum of support sizes of all polynomials in the unique reduced basis, counting leading terms and counting each polynomial separately. Eliminate in reverse order on the input graph, the path $1,\ldots,n$, adding missing edges between surviving neighbors before each deletion. Let $f(\pi)$ count those added edges. The width is the maximum number of surviving neighbors at a deletion. Define
+\[
+ C_{\min}(n,b)=\min_{f(\pi)\le b} C(\pi).
+\]
+A record is a path index larger than all previously read indices. If the records are $r_1,\ldots,r_s$ put $r_0=0$ and $d_i=r_i-r_{i-1}$. We call $d_i$ a step, a unit step if it equals one. The first step is free in the minimum fill realization of these records. Each subsequent step contributes $d_i-1$ edges to this minimum. Call an order feasible if $f(\pi)\le b$, and a step paid if $i>1$ and $d_i\ge2$.
+\Needspace{12\baselineskip}
+\begin{theorem}\label{th:saving}
+For \eqref{eq:binary} and any integer sequence $1\le b=o(n)$,
+\begin{equation}\label{eq:saving}
+ n^2-C_{\min}(n,b)\sim
+ \frac{4\sqrt2}{3}\,n^{3/2}\sum_{w=1}^{b}w^{-1/2}.
+\end{equation}
+An attaining sequence for this asymptotic uses $b$ steps of length two. Read back skipped indices immediately. Before the $j$th such step insert $\floor{\sqrt{2n/(b-j+1)}}$ unit steps and finish with unit steps. The elimination width is at most two. For fixed positive $b$, every sequence of feasible orders attaining this leading saving eventually uses exactly $b$ noninitial steps of length two and no longer noninitial step. The runs of unit steps immediately preceding these paid steps have lengths asymptotic to $\sqrt{2n/(b-j+1)}$.
+\end{theorem}
+
+\begin{theorem}\label{th:zero}
+With binary logarithms, the zero-fill minimum is
+\[
+ C_{\min}(n,0)=n^2-2n\log n+2n\log\log n+O(n).
+\]
+Every zero-fill optimizer starts at $\log n-\log\log n+O(1)$. For an arbitrary nonnegative integer budget sequence, $C_{\min}(n,b)/n^2\to1$ if and only if $b=o(n)$.
+\end{theorem}
+
+For example, one fill edge saves asymptotically $(4\sqrt2/3)n^{3/2}$ terms even relative to the best zero-fill order. For $b\to\infty$ with $b=o(n)$ the saving is asymptotic to $(8\sqrt2/3)n^{3/2}\sqrt b$. Neither statement gives an analogous time saving for a solver. We optimize an expanded representation, allowing no linear change of coordinates.
+
+\paragraph{Context.}
+Cifuentes and Parrilo \cite[Example 1.1]{cp} use a path to encode integer subset sum with a terminal constraint. Dropping the constraint, allowing increments zero or $2^{-i}$ in the partial sums $y_i$, and setting $x_i=2^i y_i+2^i-1$ gives \eqref{eq:binary}. Condrat and Kalla \cite[Section 4.3]{ck} study variable priorities in a different setting, using degree lexicographic order for a transformation of Boolean constraints. For finite point sets the lex game \cite[Theorems 2--3]{lexgame} characterizes leading and standard monomials. To count terms one also needs to know which standard monomials have nonzero coefficients after reduction. For an equiprojectable point set supporting interpolation, Bostan et al.\ \cite[Section 3.4, Proposition 3]{bost} already construct the associated triangular set by interpolating the coefficients of the monic polynomials of successive fibers. We use the structure of those coefficients on a path to estimate their support after full reduction.
+
+The binary path is a component of the joined systems in \cite{fill,joined}. The former gives a quadratic lower bound on a path for every order. The latter studies all orders with a common bound on fill in the presence of a join. We use the same one-step remainder identity, recalled below with its earlier Schur function interpretation. Here the objective is the optimum on a single path, including the first saving below the quadratic term. We first estimate the cost of any prescribed order. For the sharp constant in \eqref{eq:saving} we then count specific terms exactly.
+
+\section{A recurrence for an arbitrary order}
+Consider the more general factored input
+\begin{equation}\label{eq:path}
+ \prod_{k=1}^{b_i}(x_i-a_i x_{i-1}-e_{ik})=0,\qquad
+ a_i>0,\quad 0<e_{i1}<\cdots<e_{ib_i},\quad x_0=0 .
+\end{equation}
+All parameters are rational, all $b_i\ge2$ are even, and each choice is available at every parent. Assume that the children of a smaller parent are strictly below all children of a larger parent. This can be checked without listing points. Let $g_i$ be the smallest adjacent gap among the $e_{ik}$ and $\sigma_i$ their span. Start with $\delta_1=g_1$. At step $i>1$ require $a_i\delta_{i-1}>\sigma_i$, then put
+$\delta_i=\min(g_i,a_i\delta_{i-1}-\sigma_i)$. These tests are exact since the smallest gap occurs within one block or between adjacent blocks. In particular every value determines its entire history. In \eqref{eq:binary} the smallest gap is one at every step.
+
+For the record variables $X_i=x_{r_i}$ define $D_i=\prod_{r_{i-1}<j\le r_i}b_j$. Put $F_0(t)=1$ for integers $t\ge0$ and
+\begin{equation}\label{eq:F}
+ F_i(t)=
+ \begin{cases}
+ t+1&t<D_i,\\
+ \displaystyle\sum_{l=0}^{D_i-1}F_{i-1}(t-l)&t\ge D_i .
+ \end{cases}
+\end{equation}
+Define the count
+\begin{equation}\label{eq:W}
+ W=\sum_{i=1}^s\left[
+ 1+\sum_{t=1}^{D_i} F_{i-1}(t)
+ +(d_i-1)\left(1+\sum_{t=0}^{D_i-1}F_{i-1}(t)\right)\right].
+\end{equation}
+
+\begin{theorem}\label{th:rec}
+For each fixed input \eqref{eq:path} satisfying the assumptions above, the record indices determine the entire reduced basis, up to listing its equations. We have $W/2\le C(\pi)\le W$. For any rational $0<\varepsilon\le1$ one can compute $\widetilde W$ with
+\[
+ \widetilde W\le W\le(1+\varepsilon)\widetilde W
+\]
+in time polynomial in the bit length of the explicit parameters, order and precision input, and in $1/\varepsilon$. Selecting the least estimate on a supplied nonempty finite list gives a $2(1+\varepsilon)$ approximation to the best term count on that list.
+\end{theorem}
+
+\subsection{Record equations and skipped variables}
+The increments are invertible linear coordinates, so the input ideal is radical with $\prod_i b_i$ rational points. Between consecutive records $u=X_{i-1}$ and $v=X_i$, with $X_0=0$, the possible values are $v=A u+c_j$ for $1\le j\le D_i$, with $A>0$ and $0<c_1<\cdots<c_{D_i}$. Every skipped variable $x_h$, $r_{i-1}<h<r_i$, occurs later in the reading order. Its value corresponding to the same choice is $B_h u+q_j$, where $B_h>0$ and the $q_j$ form a positive nondecreasing staircase with at least one jump. In fact the choices are ordered lexicographically by their successive digits, so the equal runs have length $\prod_{h<l\le r_i}b_l$, an even number.
+
+Let $p_h$ of degree below $D_i$ interpolate $q_j$ at $c_j$. The equations
+\begin{equation}\label{eq:polys}
+ \prod_j(v-Au-c_j),\qquad x_h-B_hu-p_h(v-Au)
+\end{equation}
+vanish on the points. Their pairwise coprime leading monomials $v^{D_i}$ and $x_h$ leave exactly $\prod_i D_i$ standard monomials, the dimension of the coordinate ring. Hence these equations give a \GB{} of the input ideal. Only earlier records are needed to reduce their tails. In particular the order of reading back the skipped indices has no effect on the result.
+
+\begin{lemma}\label{le:stairs}
+Every coefficient of $p_h(-t)$ through degree $D_i-1$ is strictly positive.
+\end{lemma}
+\begin{proof}
+Decompose the data into a positive constant and positive multiples of steps from zero to one after an even index $l$. For a step, factor out $Q(x)=\prod_{j\le l}(x-c_j)$. The remaining factor interpolates $1/Q$ at the right nodes. On $x>c_l$ its target function has derivatives of order $r$ of strict sign $(-1)^r$ by the product rule. Thus each order-$r$ Newton coefficient has that sign by the divided difference mean value theorem. At $x=-t$ the corresponding Newton product has every coefficient of sign $(-1)^r$. The last product supplies every degree through $D_i-l-1$, and $Q(-t)$ has positive coefficients since $l$ is even. This proves the claim.
+\end{proof}
+
+\subsection{Reduction and the factor two}
+Call a polynomial of positive degree $t$ admissible if its coefficients at powers one through $t$ are nonzero of one sign, with arbitrary constant. At degree zero require a nonzero constant.
+\Needspace{9\baselineskip}
+\begin{lemma}\label{le:prop}
+For $i\ge1$ the standard remainder of an admissible $P(X_i)$ of degree $t$ has between $F_i(t)/2$ and $F_i(t)$ terms.
+\end{lemma}
+\begin{proof}
+If $t<D_i$ this follows by counting the positive powers and the possible constant. For $t\ge D_i$ at the first record, let $G$ be the remainder. The nonzero difference $P-G$ has $D_1$ positive roots. Since $P$ has at most one sign variation, changing $|\supp G|$ coefficients gives at most $1+2|\supp G|$ variations. Descartes' rule and parity of $D_1$ give $|\supp G|\ge D_1/2$. The upper bound is $D_1$.
+
+For $i>1$ write $D=D_i$, $\rho_j=A u+c_j$. For $p\ge D$ and $0\le l<D$ the remainder of $v^p$ has coefficient at $v^l$ equal to $(-1)^{D-1-l}$ times the Schur polynomial of hook shape $(p-D+1,1^{D-1-l})$ in these roots, by Wu and Yang \cite[(17)--(19)]{wu} with indices $n=D$, $k=p$ and their $l$ equal to our $l+1$. We derive the signs directly to track support through successive reductions. The generating function of the remainders of $v^p$ is
+\[
+ \frac{1-w^D\prod_j(v-\rho_j)/\prod_j(1-w\rho_j)}{1-wv},
+\]
+as is seen by divisibility at $v=1/w$ and evaluation at the roots. For $p\ge D$ the coefficient at $v^l$, $0\le l<D$, is $\sum_{j=0}^{D-1-l}(-1)^j e_j h_{p-l-j}$ in the elementary and complete homogeneous symmetric functions of the roots. Put $q=D-1-l$. After multiplying by $(-1)^q$, the coefficient of each monomial of degree $p-l$ supported on $\nu$ distinct roots is
+\[
+ \sum_{j=0}^q(-1)^{q-j}\binom{\nu}j=\binom{\nu-1}q .
+\]
+This is nonnegative, and positive for $\nu=q+1$, possible since $p-l\ge q+1$. Substituting the strictly positive slopes and intercepts supplies all powers in $u$ through degree $p-l$ with the indicated common sign.
+
+Consequently the coefficient at $v^l$ after reducing $P$ is admissible of degree $t-l$. The terms from $p<D$ can affect only its constant. Distinct $l$ give disjoint supports after any earlier reductions, so adding the induction bounds gives \eqref{eq:F}. The factor two is paid only at termination.
+\end{proof}
+
+In the record equation the coefficient of $v^{D_i-t}$ for $1\le t\le D_i$ is a signed elementary symmetric polynomial in the roots. It is admissible of degree $t$ in $u$. In the skipped equation the coefficient at $v^l$ in $p_h(v-Au)$ has sign $(-1)^l$ throughout and degree $D_i-1-l$ in $u$ by Lemma~\ref{le:stairs}. At $l=0$ the added $B_hu$ has the same sign. At the initial record $u=0$, the constant in each of these coefficient polynomials is nonzero, justifying $F_0=1$ for this use. Adding one leading term per equation proves the bounds in Theorem~\ref{th:rec}.
+
+\subsection{Compressed evaluation}
+The functions in \eqref{eq:F} are nondecreasing, including the seam since $F_i(D_i)$ sums $D_i$ positive integers. They lie between one and $\prod_{j\le i}D_j$. For background on approximating monotone functions see Halman \cite[Section 2.1]{halman}, who uses upper approximations. Here we round down. Put $U=\max_iD_i$, $M=\prod_iD_i$ and $q=1+\varepsilon/(2s)$. On the integer interval $[0,U]$ start with $G_0=1$. Use $G_{i-1}$ on the right of \eqref{eq:F} and round each output down to the nearest power $q^a$ with integer $a\ge0$. This defines $G_i$. Positivity and induction give
+\[
+ G_i\le F_i\le q^iG_i,\qquad q^s\le e^{\varepsilon/2}\le1+\varepsilon.
+\]
+The unrounded update remains nondecreasing by the same seam check. For each power up to $M$ use binary search to find the first argument where the unrounded update is at least that power. Ignore thresholds above the maximum. At a shared breakpoint keep only the largest power reached there. There are $O(1+s\log M/\varepsilon)$ levels. Each update query needs only a range sum of the preceding step function, computed by counting the length of intersection with each constant interval. The same range sums evaluate \eqref{eq:W} with $G$ in place of $F$, giving $\widetilde W$.
+
+Each search takes $O(1+\log U)$ evaluations. For $q=p/r$ use denominator $r^k$ for all powers through the largest exponent $k$ needed. The sums use $O(k\log(pr)+\log(MU)+\log(n+1))$ bits. The gap test uses only products and sums of the given rationals along a path, with bit lengths bounded by a polynomial in their explicit description length. This proves the time claim without enumerating the roots. For each listed order,
+$\widetilde W/2\le C\le(1+\varepsilon)\widetilde W$, giving the selection claim. This completes Theorem~\ref{th:rec}.
+
+\section{What a jump can cost}
+For binary branching ($b_i=2$) in \eqref{eq:path} and an integer $1\le g\le n$, let $C_{\max}(n,g)$ denote the largest cost subject to $d_i\le g$ for all steps including the first. Write $H$ for binary entropy in bits.
+\begin{proposition}\label{pr:gap}
+Uniformly for integers $1\le g\le n$, with $D=2^g$,
+\[
+ \log C_{\max}(n,g)=nH(\min(D/n,1/2))+O(\log(n+1)).
+\]
+\end{proposition}
+\begin{proof}
+All polynomials in \eqref{eq:polys} have total degree at most $D$, and record reduction cannot increase it. A standard monomial has exponents below $2^{d_i}$ on the records and uses no skipped variable. Concatenating the $d_i$-bit exponents gives an $n$-bit string of weight at most the total degree. Thus each tail has at most $\sum_{k\le D}\binom nk$ terms. Estimating by the largest summand within a factor $n+1$ and using the usual binomial entropy bounds gives the upper estimate.
+
+Read $1,\ldots,n-g$, then $n$, then the skipped variables. Put $m=n-g$. For $m\ge1$ the unit-step prefix gives by Pascal's identity
+\[
+ F_m(t)=2\sum_{l=0}^{\min(t-1,m-1)}\binom{m-1}l\qquad(t\ge1).
+\]
+The constant coefficient in the last record variable contributes at least $F_m(D)/2$. For $D<n$, deleting $g+1$ bits maps every string of weight at most $D$ to a string of length $m-1$ of weight at most $D$, with at most $2^{g+1}$ preimages. Thus $\sum_{k=0}^D\binom nk\le 2^{g+1}\sum_{l=0}^D\binom{m-1}l$. The term at $l=D$ is at most $n$ times its predecessor (out-of-range terms are zero), and $2^g<n$. For $D\ge n$ use the same construction with $g'=\ceil{\log n}\le g$ for sufficiently large $n$. Its lower bound is $2^{n-O(\log n)}$. Small $n$ are absorbed in the error.
+\end{proof}
+
+\paragraph{Fill accounting.}
+The path criterion for fill \cite[Lemma 4]{rtl} simplifies here. Every order needs at least $\sum_{i\ge2}(d_i-1)$ fill edges. Between successive records all internal vertices are deleted before either endpoint. At each internal deletion the nearest surviving vertices to either side become adjacent, adding one edge on a path. The intervals have disjoint interiors and their bridges are distinct. Conversely read each record and immediately read back its skipped indices in decreasing order. In reverse, the intervals are processed from right to left, deleting their interiors then their right endpoints. The initial interval peels from its free end. This attains the bound with width at most two. Theorem~\ref{th:rec} shows that this rearrangement has exactly the same reduced basis.
+
+For $g=\ceil{\log n}$ and large $n$, compare two record lists. The early list is $1,g+1,g+2,\ldots,n$ and the late list is $1,2,\ldots,n-g,n$. In both orders read back skipped variables immediately. Both have fill $g-1$, width two and the same leading degree multiset. In the early order just one binary record precedes the jump, so the jump costs $O(g2^g)$ by \eqref{eq:W}. Later quadratic steps cost $O(n)$ each by \eqref{eq:F}, giving $O(n^2)$ overall. In the late order put $m=n-g$ and $D=2^g$. The Pascal sum above gives $F_m(t)\le 2^m$ for all $t\ge1$, with $F_m(t)\ge 2^{m-1}$ for $\ceil{m/2}+1\le t<D$ by symmetry. There are $\Theta(D)$ such arguments. Since $F_m(0)=1$, the $g-1$ skipped equations therefore contribute $\Theta(gD2^m)$ to $W$, and the last record contributes $O(D2^m)$. Including the quadratic prefix and applying Theorem~\ref{th:rec}, the late cost is $\Theta(2^n\log n)$.
+
+\section{Unit steps and quartic equations}
+From now on use \eqref{eq:binary}. Charge a step for its record equation and the $d_i-1$ equations of its skipped variables. A long step has length at least two. A step of length two gives a quartic record equation and one skipped variable.
+\Needspace{12\baselineskip}
+\paragraph{A run of unit steps.}
+If $m$ consecutive unit steps start at the beginning or just after a long step, their total cost is
+\begin{equation}\label{eq:tail}
+ m^2+O(m).
+\end{equation}
+Indeed the current quadratic is
+$v^2-(4u+3)v+4u^2+6u+2$.
+When $u$ also has a quadratic equation, substitute
+$u^2=(4z+3)u-4z^2-6z-2$
+with $z$ the preceding record or zero. Then $4u^2+6u+2=16zu+18u-16z^2-24z-6$, with the mixed term present when $z$ is a variable. The remaining square and linear term in $z$ have the original ratio, scaled together by $-4$. At each further substitution the new linear and adjacent mixed terms have distinct supports and nonzero coefficients. At the first record or a preceding long step only a bounded number of terms remain, since a square at a long step is standard. Thus the $j$th quadratic in the run has $2j+O(1)$ terms.
+
+\begin{lemma}\label{le:quartic}
+In the subsequence of long steps, take $h\ge1$ successive members all of length two. Unit steps may intervene in the full sequence. Write $R_j$ for the number of unit steps immediately preceding the $j$th of these long steps, and $w_j=h-j+1$. Write $x_+=\max(x,0)$. The $h$ record equations alone cost at least
+\begin{equation}\label{eq:lower}
+ \frac13\sum_{j=1}^h w_j(R_j-3)_+^3 .
+\end{equation}
+If these are all the long steps, the cost of the entire path up to and including the last of them is at most
+\begin{equation}\label{eq:upper}
+ \sum_{j=1}^h w_j\big(R_j^3/3+O((R_j+1)^2)\big).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix the $l$th quartic equation and consider its coefficient of the zeroth power of the record variable. For each $j\le l$ with $R_j\ge4$, this coefficient starts as a polynomial of degree four with positive coefficients in the preceding record. Reduce toward the left, retaining exponent zero at every intervening record down to the run of $R_j$ unit steps. By the proof of Lemma~\ref{le:prop} the degree stays four, since each record passed has degree two or four.
+
+Choose three positions in that run, excluding the leftmost position. Read the run from right to left, retaining exponent one at each chosen position and zero at all others until the third choice. The degrees just before the choices are four, three and two. At the last choice the input is $P(v)=Av^2+Bv+C$ with $AB>0$. The coefficient of $v$ after reduction is exactly
+\[
+ P(2u+2)-P(2u+1)=4Au+3A+B.
+\]
+Both terms survive. The excluded position ensures there is still a variable $u$, and its first power is standard. The three rightmost positive exponents recover the chosen positions and hence their run. No other reduction branch can cancel these terms, since branches separated by a retained exponent stay disjoint. This gives at least $2\binom{(R_j-1)_+}{3}\ge (R_j-3)_+^3/3$ terms in equation $l$ from run $j$. Summing over $l$ proves \eqref{eq:lower}. Using only the factor two in Theorem~\ref{th:rec} here would lose the leading constant.
+
+For the upper estimate let $F$ and $F'$ be the functions just before and after $R$ unit steps following a quartic or the origin. Initially $F(t)\le t+1$ for $t<4$. Each unit step adds the preceding value at $t-1$ to the value at $t$ for $t=2,3,4$, and sets the value at one to two. Summing successively gives
+\[
+ F'(2)\le 2R+O(1),\quad F'(3)\le R^2+O(R+1),\quad
+ F'(4)\le F(4)+R^3/3+O((R+1)^2).
+\]
+At the following quartic step the value at four rises by $F'(1)+F'(2)+F'(3)$, and the lower values reset to $t+1$. By \eqref{eq:W} this step, including its skipped variable, costs at most $F'(4)+O((R+1)^2)$. The preceding run costs $O((R+1)^2)$ by \eqref{eq:tail}. Starting with $F_0(4)=1$, each increment from run $j$ is thus counted at most $w_j$ times. This proves \eqref{eq:upper}.
+\end{proof}
+
+\paragraph{Construction for Theorem~\ref{th:saving}.}
+Take $h=b$ and $R_j=\floor{\sqrt{2n/w_j}}$. The length through the last long step is $2b+\sum_j R_j=O(\sqrt{nb})=o(n)$. For large $n$ the first step is a unit step, so reading back skipped indices immediately realizes exactly $b$ fill edges. Finish with $m=n-2b-\sum_j R_j$ unit steps. By \eqref{eq:tail} and \eqref{eq:upper} the cost is at most
+\begin{equation}\label{eq:construct}
+ n^2+\sum_{j=1}^b (w_j R_j^3/3-2nR_j)+O(nb)
+\end{equation}
+since $(n-m)^2$ and $\sum_j w_j(R_j+1)^2$ are both $O(nb)$. For $w>0$, put $y=\sqrt{2n/w}$. Then
+\begin{equation}\label{eq:min}
+ wr^3/3-2nr=-\frac{4\sqrt2}{3}\frac{n^{3/2}}{\sqrt w}
+                 +\frac{w}{3}(r-y)^2(r+2y).
+\end{equation}
+Rounding down from $y$ costs $O(n)$ for each $w\le b$. As $nb=o(n^{3/2}\sqrt b)$, this proves the lower bound on the saving in \eqref{eq:saving}.
+
+\section{Bounds for all competing orders}
+A longer step could replace several quartic equations and shorten the final run of unit steps. We bound how many unit steps can lie to its left.
+
+\begin{lemma}\label{le:prefix}
+Let $1\le b=o(n)$ be integral. Consider any sequence of feasible orders with $C(\pi)\le n^2+Kn$ for a fixed $K>0$. Write $m$ for the number of final consecutive unit steps and $P$ for the cost of all earlier steps. Let $U$ count unit steps before the last step of length at least three, or zero if there is no such step. Then
+\[
+ n-m=O(\sqrt{nb}),\qquad P=O(n^{3/2}\sqrt b),\qquad U=o(\sqrt{nb}).
+\]
+\end{lemma}
+\begin{proof}
+The initial step of length $g$ costs exactly $g(2^g+1)$, by positivity of the roots and Lemma~\ref{le:stairs} at $u=0$. Thus $g=O(\log n)$. There are at most $b+1$ long steps and their lengths sum to at most $2b+O(\log n)$.
+
+Fix a threshold $a=2$ or $3$. Select the steps of length at least $a$ whose length is at least every later length, including ties. List them from left to right, grouped by their nonincreasing lengths $d$. Let $h_d$ be the size of group $d$. Let $u_{d,j}$ count unit steps in the interval preceding its $j$th selected step, starting just after the previous selected step of any group, or at the beginning. These intervals cover all unit steps before the last step of length at least $a$.
+
+Put $D=2^d$. For any fixed choice of positive integers $q_d$ with $D-q_d+1\ge D/2$ we have
+\begin{equation}\label{eq:paths}
+ 2P\ge\sum_{d\ge a}\sum_{j=1}^{h_d}(h_d-j+1)\binom{u_{d,j}}{q_d}.
+\end{equation}
+Indeed start at the zeroth coefficient of the $l$th selected record in group $d$, where $l\ge j$. Count paths in the corresponding $F$ term of \eqref{eq:W}. Retain zero back to interval $j$ of that group since intervening degrees are at most $D$. Within the interval all degrees are at most $D/2$. Otherwise the rightmost occurrence of its maximum length would itself be selected. Choose $q_d$ unit steps there, retaining one at those steps and zero at all other steps until the last choice. The current degree before each choice and on the way to it is at least $D-q_d+1$, so every required branch exists. Extend each path to a leaf in any one way. The first $q_d$ choices of exponent one identify the selected subset. This counts formal paths even at the first record, where the recursion ends at $F_0$. The lower estimate of Lemma~\ref{le:prop} for these coefficients pays the factor two in \eqref{eq:paths}. An initial selected record with empty preceding interval contributes zero to the right side.
+
+Use $(a,p)=(2,3)$ or $(3,5)$, taking $q_a=p$ and $q_d=p+2$ for $d>a$. The degree condition holds in each case. With $v_{d,j}=(u_{d,j}-d-7)_+$,
+\[
+ \binom{u_{d,j}}{q_d}\ge c\,d^2v_{d,j}^p
+\]
+for an absolute $c>0$. For $d=a$ the factor $d^2$ is bounded, and otherwise two extra factors in the falling factorial are at least $d$ whenever $v_{d,j}>0$. H\"older's inequality gives
+\begin{align*}
+ \sum_{d,j}v_{d,j}
+ &\le C P^{1/p}
+ \left(\sum_{d,j} d^{-2/(p-1)}(h_d-j+1)^{-1/(p-1)}\right)^{(p-1)/p}\\
+ &\le C' P^{1/p}
+ \left(\sum_d d^{-2/(p-1)}h_d^{(p-2)/(p-1)}\right)^{(p-1)/p}\\
+ &\le C'' P^{1/p}(b+1)^{(p-2)/p}.
+\end{align*}
+The last line uses H\"older again with $\sum_d d^{-2}<\infty$ and $\sum_d h_d\le b+1$. The subtracted $d+7$ sum to $O(b+\log n)$. Applying the two estimates separately, including the long steps themselves in the first bound, gives
+\begin{align*}
+ n-m&=O(b+\log n+P^{1/3}b^{1/3}),\\
+ U&=O(b+\log n+P^{1/5}b^{3/5}).
+\end{align*}
+By \eqref{eq:tail}, $P\le 2n(n-m)+O(n)$. If $n-m$ exceeds twice the additive bound in the first estimate, cubing and dividing by $n-m$ gives $(n-m)^2=O(nb)$. Otherwise the same conclusion follows from $b+\log n=O(\sqrt{nb})$. Substituting this and the resulting bound on $P$ into the second estimate gives
+$U=O(b+\log n+n^{3/10}b^{7/10})=o(\sqrt{nb})$.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{th:saving}]
+Increasing order has cost $n^2+O(n)$ by \eqref{eq:tail}. Apply Lemma~\ref{le:prefix} to any sequence of feasible orders of cost at most $n^2+O(n)$, in particular to a minimizing sequence. Keep the long steps after the last step of length at least three, starting at the beginning if there is no such step. Omit the free initial step if it is itself quartic. The remaining $h\le b$ long steps are paid quartics. For $h>0$ use $R_j,w_j$ as in Lemma~\ref{le:quartic} and set $\eta_j=(R_j-3)_+$. All long steps together have length $O(b+\log n)$, and the earlier unit steps omitted from the count number $U$. Hence
+\[
+ n-m=\sum_{j=1}^h \eta_j+o(\sqrt{nb}).
+\]
+For $h=0$ the sums are empty and \eqref{eq:tail} alone suffices. For $h>0$ add \eqref{eq:lower} to \eqref{eq:tail}. Discarding the other costs gives
+\[
+ C(\pi)\ge n^2+\sum_{j=1}^h(w_j \eta_j^3/3-2n\eta_j)-o(n^{3/2}\sqrt b).
+\]
+Use \eqref{eq:min} and extend the sum of negative minima from $h$ to $b$. Together with \eqref{eq:construct} this gives \eqref{eq:saving}, since $\sum_{w\le b}w^{-1/2}$ is of order $\sqrt b$.
+
+For fixed $b$, omitting even one minimum loses a positive constant times $n^{3/2}$. Thus any sequence attaining the leading saving eventually has $h=b$. This exhausts the budget, leaving no other paid long step. The nonnegative excesses in \eqref{eq:min} must each be $o(n^{3/2})$, which forces $\eta_j/\sqrt n\to\sqrt{2/w_j}$ and the same limit for $R_j/\sqrt n$. No individual convergence claim for growing $b$ is needed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:zero}]
+At zero fill the only possible step sequences are $g,1,\ldots,1$, and all are realizable. Their costs are
+\[
+ g(2^g+1)+(n-g)^2+O(n-g).
+\]
+For $g=1$ one may also apply \eqref{eq:tail} to the full run and subtract the first equation. Put $t=\log n-\log\log n$ for large $n$. Taking $g=\floor t$ gives $n^2-2nt+O(n)$. Moving left to $g=t-v$, $v\ge0$, incurs at least $2nv-O(n)$ over this benchmark. Moving right to $g=t+v$ gives $g2^g\ge c n2^v$ for an absolute $c>0$, against a saving of at most $2nv+O(n)$. Either way an optimizer has $v=O(1)$, proving the first assertion.
+
+The zero-fill estimate and Theorem~\ref{th:saving} imply convergence of the ratio to one for $b=o(n)$, including sequences with both zero and positive budgets. Otherwise along a subsequence take $h=\floor{cn}$ consecutive steps of length two at the start and finish with unit steps, with $0<c<8/17$ so small that $h\le b$. This needs $h-1$ fill edges for large $n$. From the second quartic onward the increment at argument four in \eqref{eq:F} equals $2+3+4=9$. Thus \eqref{eq:W} charges the first $h$ steps at most $9h^2/2+O(h)$. The remaining cost is $(n-2h)^2+O(n)$ by \eqref{eq:tail}. The upper limit of the optimal ratio on this subsequence is at most $1-4c+17c^2/2<1$.
+\end{proof}
+
+\paragraph{Scope.}
+The threshold in Theorem~\ref{th:zero} concerns preservation of the leading coefficient. It does not determine the optimum coefficient at positive fill density. Theorem~\ref{th:saving} gives an asymptotically optimal saving, without identifying an exact optimizer at each finite length. Theorem~\ref{th:rec} estimates support sizes for given orders. Its bit bound covers the estimate, without requiring the algorithm to write the reduced basis.
+\Needspace{10\baselineskip}
+\paragraph{Verification and disclosure.}
+Local Lean checks cover monotonicity of the recurrence, propagation of conditional bounds, error propagation under assumed one-step rounding bounds and a selection inequality, the last quadratic difference, and several algebraic identities in the cost optimization. The concrete rounding procedure, interpolation argument, correspondence between reductions and paths, bit complexity and asymptotic estimates rely on the proofs above.
+Generative AI tools were used in developing theorem proofs, writing Lean code, and drafting the manuscript.
+
+\small\begin{thebibliography}{9}\setlength{\itemsep}{2pt}
+\bibitem{cp}
+D. Cifuentes and P. A. Parrilo.
+\href{https://doi.org/10.1137/151002666}{Exploiting chordal structure in polynomial ideals: A Gr\"obner bases approach}.
+\emph{SIAM J. Discrete Math.} \textbf{30} (2016), 1534--1570.
+Numbering from \href{https://arxiv.org/abs/1411.1745v2}{arXiv:1411.1745v2}.
+
+\bibitem{ck}
+C. Condrat and P. Kalla.
+\href{https://my.ece.utah.edu/~kalla/papers/tacas07_grobner.pdf\#page=8}{A Gr\"obner basis approach to CNF-formulae preprocessing}.
+\href{https://doi.org/10.1007/978-3-540-71209-1_48}{TACAS 2007}, LNCS 4424, 618--631.
+
+\bibitem{lexgame}
+B. Felszeghy, B. R\'ath and L. R\'onyai.
+\href{https://doi.org/10.1016/j.jsc.2005.11.003}{The lex game and some applications}.
+\emph{J. Symbolic Comput.} \textbf{41} (2006), 663--681.
+Numbering from the \href{https://math.bme.hu/~fbalint/publ/lexgame.pdf}{author version}.
+
+\bibitem{halman}
+N. Halman.
+\href{https://doi.org/10.1016/j.tcs.2016.06.015}{A deterministic fully polynomial time approximation scheme for counting integer knapsack solutions made easy}.
+\emph{Theoret. Comput. Sci.} \textbf{645} (2016), 41--47.
+
+\bibitem{rtl}
+D. J. Rose, R. E. Tarjan and G. S. Lueker.
+\href{https://doi.org/10.1137/0205021}{Algorithmic aspects of vertex elimination on graphs}.
+\emph{SIAM J. Comput.} \textbf{5} (1976), 266--283.
+
+\bibitem{fill}
+J. Zhang.
+Fill budgets and the size of triangular and lexicographic representations.
+\href{https://github.com/ypp6rc46vr-commits/triangular-decomposition-ordering/tree/4de0a3f9c7e3f4a0b5d1ea302db5dd7be1abf2dc/papers/fill-budgets/v06/en}{Preprint, version 6} (2026).
+
+\bibitem{joined}
+J. Zhang.
+How much fill preserves the size of a reduced lexicographic basis on two joined paths?
+Companion manuscript, version 2 (2026).
+\bibitem{bost}
+A. Bostan, M. F. I. Chowdhury, J. van der Hoeven and \'E. Schost.
+\href{https://doi.org/10.1016/j.jsc.2011.08.015}{Homotopy techniques for multiplication modulo triangular sets}.
+\emph{J. Symbolic Comput.} \textbf{46} (2011), 1378--1402.
+Numbering from the \href{https://cs.uwaterloo.ca/~eschost/publications/mul.pdf\#page=9}{author version}.
+\bibitem{wu}
+S. Y. J. Wu and A. L. B. Yang.
+\href{https://doi.org/10.1016/j.laa.2005.04.027}{Division and the Giambelli identity}.
+\emph{Linear Algebra Appl.} \textbf{406} (2005), 301--309.
+Numbering from the \href{https://cfc.nankai.edu.cn/_upload/article/files/51/85/f93474b642b19b7452a2005acc83/55a7274c-f449-40f9-812f-ff189aba7b07.pdf\#page=6}{author version}.
+\end{thebibliography}
+\end{document}
